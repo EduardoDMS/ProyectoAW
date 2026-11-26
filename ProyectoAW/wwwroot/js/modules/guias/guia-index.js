@@ -37,10 +37,19 @@ function inicializarTabla() {
             { title: 'Fecha programada', field: 'fechaProgramada' },
             {
                 title: 'Estado',
-                field: 'activo',
-                formatter: (cell) => cell.getValue()
-                    ? '<span class="badge bg-success">Activo</span>'
-                    : '<span class="badge bg-danger">Inactivo</span>'
+                field: 'estado',
+                formatter: function (cell) {
+                    const estado = cell.getValue();
+
+                    const estados = {
+                        'Pendiente': '<span class="badge bg-warning"> Pendiente </span>',
+                        'En proceso': '<span class="badge bg-primary"> En proceso </span>',
+                        'Atendido': '<span class="badge bg-success"> Atendido </span>',
+                        'Cancelado': '<span class="badge bg-danger"> Cancelado </span>'
+                    };
+
+                    return estados[estado] || '<span class="badge bg-secondary">Desconocido</span>'
+                }
             },
             {
                 title: 'Acciones',
@@ -50,7 +59,7 @@ function inicializarTabla() {
                     return `
                         <div class="d-flex justify-content-center gap-2">
                             <button class="btn btn-sm btn-primary btn-ver" title="Ver">
-                                <i class="ti ti-eye-search"></i>
+                                <i class="ti ti-eye"></i>
                             </button>
 
                             <button class="btn btn-sm btn-primary btn-editar" title="Editar">
@@ -97,9 +106,10 @@ async function cargarGuias() {
         if (resultado.exito) {
             const guias = resultado.datos;
 
-            console.log(guias);
-            console.log(resultado.mensaje);
+            // console.log(guias);
+            // console.log(resultado.mensaje);
 
+            guias.sort((a, b) => b.idGuia - a.idGuia);
             tablaGuias.setData(guias);
         }
 
@@ -115,7 +125,7 @@ async function cargarMotivosGuiaSelect() {
         const response = await fetch('/api/MotivoGuiaApi');
 
         const resultado = await response.json();
-        console.log(resultado);
+        
         if (!response.ok) {
             throw new Error(resultado.mensaje || 'Error al cargar los motivos de guía');
         }
@@ -124,14 +134,14 @@ async function cargarMotivosGuiaSelect() {
             motivosGuia = resultado.datos;
             const selects = [
                 document.getElementById('slcMotivoGuia'),
-                //document.getElementById('slcComportamientoEditar')
+                document.getElementById('slcMotivoGuiaEditar')
             ];
 
             selects.forEach(select => {
                 // Limpiar opciones anteriores
                 select.innerHTML = '<option value="0">Ninguno</option>';
 
-                // Recorrer los almacenes
+                // Recorrer los motivos
                 motivosGuia
                     .filter(motivo=>motivo.activo)
                     .forEach(motivoGuia => {
@@ -143,6 +153,7 @@ async function cargarMotivosGuiaSelect() {
                         select.appendChild(option);
                     });
             });
+            
         }
 
     } catch (error) {
@@ -164,7 +175,7 @@ async function cargarProveedoresSelect() {
             const proveedores = resultado.datos;
             const selects = [
                 document.getElementById('slcProveedor'),
-                //document.getElementById('slcProveedorEditar')
+                document.getElementById('slcProveedorEditar')
             ];
 
             selects.forEach(select => {
@@ -203,8 +214,8 @@ async function cargarAlmacenesSelect() {
             const selects = [
                 document.getElementById('slcAlmacenOrigen'),
                 document.getElementById('slcAlmacenDestino'),
-                //document.getElementById('slcAlmacenOrigenEditar'),
-                //document.getElementById('slcAlmacenDestinoEditar')
+                document.getElementById('slcAlmacenOrigenEditar'),
+                document.getElementById('slcAlmacenDestinoEditar')
             ];
 
             selects.forEach(select => {
@@ -242,7 +253,7 @@ async function cargarClientesSelect() {
             const clientes = resultado.datos;
             const selects = [
                 document.getElementById('slcCliente'),
-                //document.getElementById('slcClienteEditar')
+                document.getElementById('slcClienteEditar')
             ];
 
             selects.forEach(select => {
@@ -278,6 +289,7 @@ async function cargarProductosGuia() {
 
         if (resultado.exito) {
             productosGuia = resultado.datos;
+            //console.log(productosGuia);
         }
 
     } catch (error) {
@@ -299,16 +311,26 @@ function cargarProductosSelect(fila) {
 
 // EVENTOS
 function inicializarEventos() {
-
-
+    document.getElementById('txtBuscarGuia').addEventListener('input', filtrarGuia);
+    document.getElementById('slcOperacion').addEventListener('change', filtrarGuia);
+    document.getElementById('slcEstado').addEventListener('change', filtrarGuia);
+    document.getElementById('btnLimpiarFiltros').addEventListener('click', limpiarFiltros);
     document.getElementById('slcMotivoGuia').addEventListener('change', actualizarCamposMotivo);
-    document.getElementById('btnAgregarProducto').addEventListener('click', agregarProductoGuia);
+
+    document.getElementById('btnAgregarProducto').addEventListener('click', () => {
+        agregarProductoGuia('tbodyProductosGuia');
+    });
     document.getElementById('tbodyProductosGuia').addEventListener('click', eliminarProductoGuia);
+
+    document.getElementById('btnAgregarProductoEditar').addEventListener('click', () => {
+        agregarProductoGuia('tbodyProductosGuiaEditar');
+    });
+    document.getElementById('tbodyProductosGuiaEditar').addEventListener('click', eliminarProductoGuia);
 }
 
 function actualizarCamposMotivo() {
     const idMotivo = Number(document.getElementById('slcMotivoGuia').value);
-
+    
     const motivo = motivosGuia.find(item => item.idMotivoGuia == idMotivo);
 
     const campos = [
@@ -332,8 +354,9 @@ function actualizarCamposMotivo() {
     });
 }
 
-function agregarProductoGuia() {
-    const tbody = document.getElementById('tbodyProductosGuia');
+// Para crear y editar
+function agregarProductoGuia(idTbody, detalle=null) {
+    const tbody = document.getElementById(idTbody);
     const fila = document.createElement('tr');
 
     fila.innerHTML = `
@@ -357,6 +380,14 @@ function agregarProductoGuia() {
     tbody.appendChild(fila);
 
     cargarProductosSelect(fila);
+
+    if (detalle) {
+        const select = fila.querySelector('.slcProducto');
+        const input = fila.querySelector('.txtCantidad');
+
+        select.value = detalle.idProducto;
+        input.value = detalle.cantidad;
+    }
 }
 
 function eliminarProductoGuia(event) {
@@ -368,3 +399,44 @@ function eliminarProductoGuia(event) {
 }
 
 // FILTROS
+function filtrarGuia() {
+    const numeroGuia = document.getElementById('txtBuscarGuia').value.trim();
+    const operacion = document.getElementById('slcOperacion').value;
+    const estado = document.getElementById('slcEstado').value;
+
+    const filtros = [];
+
+    if (numeroGuia !== "") {
+        filtros.push({
+            field: 'numeroGuia',
+            type: 'like',
+            value: numeroGuia
+        });
+    }
+
+    if (operacion !== "0") {
+        filtros.push({
+            field: 'idTipoOperacionGuia',
+            type: '=',
+            value: Number(operacion)
+        });
+    }
+
+    if (estado !== '0') {
+        filtros.push({
+            field: 'estado',
+            type: '=',
+            value: estado
+        });
+    }
+
+    tablaGuias.setFilter(filtros);
+}
+
+function limpiarFiltros() {
+    document.getElementById('txtBuscarGuia').value = "";
+    document.getElementById('slcOperacion').value = 0;
+    document.getElementById('slcEstado').value = 0;
+
+    tablaGuias.clearFilter();
+}
