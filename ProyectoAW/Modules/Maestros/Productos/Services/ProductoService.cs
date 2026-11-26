@@ -4,6 +4,7 @@ using ProyectoAW.Modules.Maestros.Productos.DTOs.Requests;
 using ProyectoAW.Modules.Maestros.Productos.DTOs.Responses;
 using ProyectoAW.Modules.Maestros.Productos.Entities;
 using ProyectoAW.Modules.Maestros.Productos.Repositories;
+using ProyectoAW.Modules.Seguridad.Security_Session.Permisos.HttpAuth;
 using ProyectoAW.Modules.Stocks.Dtos.Response;
 using ProyectoAW.Modules.Stocks.Entities;
 //using ProyectoAW.Infrastructure.Errors;
@@ -13,6 +14,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Services;
 public class ProductoService : IProductoService
 {
     private readonly IProductoRepository _repository;
+
 
     public ProductoService(IProductoRepository repository)
     {

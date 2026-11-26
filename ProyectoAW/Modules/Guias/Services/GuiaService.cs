@@ -111,6 +111,7 @@ public class GuiaService : IGuiaService
 
         return new GuiaDto
         {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,

@@ -146,6 +146,23 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
             };
 
         }
+
+        public async Task EliminarAsync(int idEliminar)
+        {
+            var ubicaciones = await _repository.ObtenerUbicacionPorIdAsync(idEliminar);
+            // falta validar que no se pueda eliminar la ubicacion cuando no tenga stocks 
+
+            if (ubicaciones == null)
+                throw new NegocioException("La ubicacion no fue encontrada");
+
+            if (await _repository.TieneGuiaAsignadaAsync(idEliminar))
+                throw new NegocioException("No se puede eliminar la ubicación porque está asociada a una guía pendiente o en proceso.");
+
+            await _repository.UbicacionEliminarAsync(ubicaciones);
+        }
+
+
+     
     }
 }
 

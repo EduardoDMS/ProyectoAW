@@ -42,5 +42,11 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Repositories
             _context.Clientes.Update(cliente);
             await _context.SaveChangesAsync();
         }
+
+        public async Task EliminarAsync(Cliente cliente)
+        {
+            _context.Clientes.Remove(cliente);
+            await _context.SaveChangesAsync();
+        }
     }
 }

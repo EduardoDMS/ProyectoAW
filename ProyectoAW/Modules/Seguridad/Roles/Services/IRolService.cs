@@ -10,5 +10,6 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Services
         Task<RolDto?> ObtenerRolPorNombreAsync(string nombre);
         Task<RolDto> CrearRolAsync(CrearRolDto dto);
         Task<bool> ActualizarRolAsync(int id, ActualizarRolDto dto);
+        Task EliminarRol(int idRol);
     }
 }

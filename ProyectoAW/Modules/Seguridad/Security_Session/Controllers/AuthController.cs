@@ -35,19 +35,13 @@ public class AuthController : Controller
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Login(
-        LoginRequest request,
-        string? returnUrl = null)
+    public async Task<IActionResult> Login(LoginRequest request, string? returnUrl = null)
     {
         var sesion = await _service.ValidarCredencialAsync(request);
 
         if (sesion is null)
         {
-            ModelState.AddModelError(
-                string.Empty,
-                "Usuario o contraseña incorrectos."
-            );
-
+            ModelState.AddModelError( string.Empty, "Usuario o contraseña incorrectos." );
             ViewBag.ReturnUrl = returnUrl;
             return View(request);
         }
@@ -59,12 +53,10 @@ public class AuthController : Controller
             new Claim(ClaimTypes.Role, sesion.Rol),
             new Claim("IdRol", sesion.IdRol.ToString())
         };
+
         claims.AddRange(sesion.Permisos.Select(permiso => new Claim("Permiso", permiso)));
 
-        var identity = new ClaimsIdentity(
-            claims,
-            CookieAuthenticationDefaults.AuthenticationScheme
-        );
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
         var principal = new ClaimsPrincipal(identity);
 
@@ -89,10 +81,7 @@ public class AuthController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await HttpContext.SignOutAsync(
-            CookieAuthenticationDefaults.AuthenticationScheme
-        );
-
+        await HttpContext.SignOutAsync( CookieAuthenticationDefaults.AuthenticationScheme );
         return RedirectToAction("Login");
     }
 }

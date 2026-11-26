@@ -190,5 +190,39 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Controllers
                 });
             }
         }
+
+        [Authorize(Policy ="Proveedores.Eliminar")]
+        [HttpDelete]
+        public async Task<IActionResult> EliminarAsync(int idProve)
+        {
+            try
+            {
+                await _service.EliminarAsync(idProve);
+                return Ok(new Respuesta
+                {
+                    Exito = true,
+                    Mensaje = "Se elimino con exito el Proveedor"
+                });
+            }
+            catch(NegocioException ex)
+            {
+                return BadRequest(new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = ex.Message
+                });
+            }
+            catch(Exception)
+            {
+                return StatusCode(500, new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = "Error se escapa de mis limite contacte a dms"
+                });
+            }
+        }
+    
+    
+    
     }
 }

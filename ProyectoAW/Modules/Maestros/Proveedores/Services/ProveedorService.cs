@@ -99,6 +99,16 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Services
             };
         }
 
+        public async Task EliminarAsync(int idEliminado)
+        {
+            var id = await _repository.ObtenerPorIdAsync(idEliminado);
+
+            if (id == null)
+                throw new NegocioException("No se encontro Proveedor");
+            
+            await _repository.EliminarAsync(id);
+        }
+
         public async Task<ProveedorDto?> ObtenerPorIdAsync(int id)
         {
             var proveedor = await _repository.ObtenerPorIdAsync(id);
