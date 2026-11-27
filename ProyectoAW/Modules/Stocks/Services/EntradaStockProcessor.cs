@@ -63,12 +63,15 @@ namespace ProyectoAW.Modules.Stocks.Services
                 {
                     IdAlmacen = idAlmacen,
                     IdProducto = detalle.IdProducto,
-                    CantidadActual = checked((int)cantidadTotal)
+                    StockActual = checked((int)cantidadTotal),
+                    StockComprometido = 0,
+                    StockDisponible = checked((int)cantidadTotal)
                 });
                 return;
             }
 
-            stockAlmacen.CantidadActual = checked(stockAlmacen.CantidadActual + (int)cantidadTotal);
+            stockAlmacen.StockActual = checked(stockAlmacen.StockActual + (int)cantidadTotal);
+            stockAlmacen.StockDisponible = stockAlmacen.StockActual - stockAlmacen.StockComprometido;
             stockAlmacen.FechaUltimoRegitro = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
             await _stockRepository.ActualizarSaldoAlmacenAsync(stockAlmacen);
         }

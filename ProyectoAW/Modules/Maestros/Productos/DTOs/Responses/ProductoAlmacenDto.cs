@@ -9,6 +9,8 @@
         public string Serie { get; set; } = string.Empty;
         public string NombreCategoria { get; set; } = string.Empty;
         public string NombreUnidadMedida { get; set; } = string.Empty;
-        public int CantidadActual { get; set; }
+        public int StockActual { get; set; }
+        public int StockComprometido { get; set; }
+        public int StockDisponible { get; set; }
     }
 }

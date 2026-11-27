@@ -72,7 +72,7 @@ public class ProductoRepository : IProductoRepository
                                           .Include(p => p.Categoria)
                                           .Include(p => p.UnidadMedida)
                                           .Include(p => p.StockAlmacen!.Where(s => s.IdAlmacen == idAlmacenOrigen))
-                                          .Where(p => p.Activo && p.StockAlmacen!.Any(s => s.IdAlmacen == idAlmacenOrigen && s.CantidadActual > 0))
+                                          .Where(p => p.Activo && p.StockAlmacen!.Any(s => s.IdAlmacen == idAlmacenOrigen && s.StockDisponible > 0))
                                           .OrderBy(p => p.Nombre)
                                           .ToListAsync();
     }
