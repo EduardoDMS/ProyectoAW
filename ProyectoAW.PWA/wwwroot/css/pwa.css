@@ -1,6 +1,7 @@
 ﻿/* Navegacion inferior*/
 body {
-    padding-bottom:75px;
+    padding-bottom: 65px !important;
+    background-color: #f4f7fb;
 }
 
 /* Navegacion inferior */
