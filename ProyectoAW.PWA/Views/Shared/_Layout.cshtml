@@ -22,23 +22,24 @@
         </nav>
     </header> *@
 
-    <div class="container-fluid p-3">
+    <div class="container-fluid min-vh-100 d-flex flex-column p-5">
         @RenderBody()
     </div>
 
     <nav class="navbar fixed-bottom bg-white border-top">
         <div class="container-fluid d-flex justify-content-around">
-            <a class="nav-link text-center">
+            <a class="nav-link text-center" asp-controller="Ajustes" asp-action="Index">
                 <i class="ti ti-settings fs-6 d-block"></i>
                 <small>Ajustes</small>
             </a>
 
-            <a class="nav-link text-center active">
+            <a class="nav-link text-center active" asp-controller="Home" asp-action="Index">
                 <i class="ti ti-home fs-6 d-block"></i>
                 <small>Inicio</small>
             </a>
 
-            <a class="nav-link text-center">
+            <a class="nav-link text-center" asp-controller="Consultas" asp-action="Index
+">
                 <i class="ti ti-search fs-6 d-block"></i>
                 <small>Consultar</small>
             </a>
@@ -50,6 +51,7 @@
 
     <!-- JS PROPIOS -->
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/modules/config/api.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

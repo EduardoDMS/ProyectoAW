@@ -8,12 +8,9 @@
 
   <ItemGroup>
     <Folder Include="Infrastructure\Api\" />
-    <Folder Include="Infrastructure\MVC\" />
     <Folder Include="Modules\Home\" />
-    <Folder Include="Modules\Ajustes\" />
     <Folder Include="Modules\Seguridad\" />
     <Folder Include="wwwroot\js\modules\ajustes\" />
-    <Folder Include="wwwroot\js\modules\home\" />
     <Folder Include="wwwroot\js\modules\seguridad\" />
   </ItemGroup>
 

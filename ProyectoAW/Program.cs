@@ -229,6 +229,18 @@ builder.Services.AddAuthorization(options =>
     }
 });
 
+// CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("PWA", policy =>
+    {
+        policy
+            .WithOrigins("https://localhost:7204")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
 
 
 var app = builder.Build();
@@ -257,6 +269,8 @@ else
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseCors("PWA");
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -271,5 +285,3 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
-
-

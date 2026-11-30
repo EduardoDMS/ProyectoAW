@@ -1,7 +1,13 @@
+using ProyectoAW.PWA.Infrastructure.MVC;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+//builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews().AddRazorOptions(options =>
+{
+    options.ViewLocationExpanders.Add(new ModuleViewLocationExpander());
+});
 
 var app = builder.Build();
 

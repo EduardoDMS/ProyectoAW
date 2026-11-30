@@ -1,8 +1,106 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Inicio";
+    ViewData["Description"] = "Registra guías de remisión para el ingreso y salida de productos en tus almacenes";
+    Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Titulo -->
+<div class="row mb-3">
+    <h2 class="text-center">¿Qué operación realizarás</h2>
 </div>
+
+<!-- Recepcion y despacho -->
+<div class="row">
+    <div class="col-md-6 d-flex align-items-stretch">
+        <a class="w-100">
+            <div class="card w-100 shadow">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-package-export fs-10 text-success"></i>
+                        <div class="ms-auto">
+                            <i class="ti ti-arrow-narrow-right fs-8"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <h4 class="card-title mb-1">
+                            Recepción
+                        </h4>
+                        <p class="card-text fw-normal">
+                            Guías de entrada
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <h2 class="fw-bolder mb-1">
+                            0
+                        </h2>
+                        <p class="card-text fw-normal">
+                            pendientes
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </a>        
+    </div>
+
+    <div class="col-md-6 d-flex align-items-stretch">
+        <a class="w-100"> 
+            <div class="card w-100 shadow">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-package-import fs-10 text-warning"></i>
+                        <div class="ms-auto">
+                            <i class="ti ti-arrow-narrow-right fs-8"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <h4 class="card-title mb-1">
+                            Despacho
+                        </h4>
+                        <p class="card-text fw-normal">
+                            Guías de salida
+                        </p>
+                    </div>
+                    <div class="mt-4">
+                        <h2 class="fw-bolder mb-1">
+                            0
+                        </h2>
+                        <p class="card-text fw-normal">
+                            pendientes
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Mis guias -->
+<div class="row mt-auto">
+    <div class="col-md-12">
+        <a class="w-100">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex flex-row">
+                        <div class="round-40 rounded-circle text-white d-flex align-items-center justify-content-center text-bg-success">
+                            <i class="ti ti-checklist fs-6"></i>
+                        </div>
+                        <div class="ms-3 align-self-center">
+                            <h4 class="mb-0 fs-5">Mis guías</h4>
+                            <span>Consulta tus guías atendidas</span>
+                        </div>
+                        <div class="ms-auto align-self-center">
+                            <h2 class="fs-7 mb-0">0</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+
+    </div>
+</div>
+
+
+@section Scripts{
+    <script src="~/js/modules/home/index.js" asp-append-version="true"></script>
+}
+
