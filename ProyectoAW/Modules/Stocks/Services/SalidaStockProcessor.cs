@@ -49,10 +49,21 @@ public class SalidaStockProcessor : IGuiaStockProcessor
         var stockAlmacen = (await _stockRepository.ObtenerStockAlmacenAsync(
             idAlmacen, detalle.IdProducto)).FirstOrDefault();
 
-        if (stockAlmacen is null || stockAlmacen.CantidadActual < cantidadTotal)
+        var cantidadEsperada = checked((int)detalle.Cantidad);
+        if (stockAlmacen is null || stockAlmacen.StockActual < cantidadTotal)
             throw new NegocioException($"No hay stock suficiente del producto {detalle.IdProducto} en el almacén {idAlmacen}.");
+        if (stockAlmacen.StockComprometido < cantidadEsperada)
+            throw new NegocioException($"La guía no tiene comprometida la cantidad esperada del producto {detalle.IdProducto}.");
 
-        stockAlmacen.CantidadActual -= (int)cantidadTotal;
+        var disponibleTrasLiberarCompromiso = stockAlmacen.StockActual -
+            (stockAlmacen.StockComprometido - cantidadEsperada);
+        if (cantidadTotal > disponibleTrasLiberarCompromiso)
+            throw new NegocioException(
+                $"La cantidad leída del producto {detalle.IdProducto} excede el stock libre de otros compromisos en el almacén {idAlmacen}.");
+
+        stockAlmacen.StockActual -= (int)cantidadTotal;
+        stockAlmacen.StockComprometido -= cantidadEsperada;
+        stockAlmacen.StockDisponible = stockAlmacen.StockActual - stockAlmacen.StockComprometido;
         stockAlmacen.FechaUltimoRegitro = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
         await _stockRepository.ActualizarSaldoAlmacenAsync(stockAlmacen);
     }

@@ -10,7 +10,6 @@ namespace ProyectoAW.Modules.Seguridad.Security_Session.Services
     {
         private readonly IConfiguration _config;
 
-
         public JwtService(IConfiguration configuration)
         {
             _config = configuration;

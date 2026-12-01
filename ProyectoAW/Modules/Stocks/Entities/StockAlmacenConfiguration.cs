@@ -14,9 +14,18 @@ namespace ProyectoAW.Modules.Stocks.Entities
             builder.HasIndex(s => new { s.IdAlmacen, s.IdProducto }).IsUnique();
 
             builder.ToTable("StockAlmacen", table =>
-                                       table.HasCheckConstraint("CK_StockAlmacen_CantidadActual", "CantidadActual >= 0"));
+            {
+                table.HasCheckConstraint("CK_StockAlmacen_StockActual_NoNegativo", "StockActual >= 0");
+                table.HasCheckConstraint("CK_StockAlmacen_StockComprometido_NoNegativo", "StockComprometido >= 0");
+                table.HasCheckConstraint("CK_StockAlmacen_StockDisponible_NoNegativo", "StockDisponible >= 0");
+                table.HasCheckConstraint(
+                    "CK_StockAlmacen_StockDisponible_Calculado",
+                    "StockDisponible = StockActual - StockComprometido");
+            });
 
-            builder.Property(s => s.CantidadActual);
+            builder.Property(s => s.StockActual);
+            builder.Property(s => s.StockComprometido).HasDefaultValue(0);
+            builder.Property(s => s.StockDisponible).HasDefaultValue(0);
 
             builder.Property(s => s.FechaUltimoRegitro)
                    .HasMaxLength(16)

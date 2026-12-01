@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
 {
+    // El rol no tiene un acceso directo a la pantalla de los endpoints
     [ApiController]
     [Route("api/[controller]")]
     public class RolApiController : ControllerBase
@@ -160,6 +161,37 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
                 {
                     Exito = false,
                     Mensaje = "Error al intentar actualizar el producto , verificar el servidor"
+                });
+            }
+        }
+
+        [Authorize(Policy = "Roles.Eliminar")]
+        [HttpDelete]
+        public async Task<IActionResult> Eliminar(int idRol)
+        {
+            try
+            {
+                await _service.EliminarRol(idRol);
+                return Ok(new Respuesta
+                {
+                    Exito = true,
+                    Mensaje = "Se logro eliminar el producto seleccionado"
+                }); 
+            }
+            catch(NegocioException ex)
+            {
+                return BadRequest(new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = ex.Message
+                });
+            }
+            catch(Exception)
+            {
+                return StatusCode(500, new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = "Error inesperado, reintentelo u comuniquese con DMS"
                 });
             }
         }

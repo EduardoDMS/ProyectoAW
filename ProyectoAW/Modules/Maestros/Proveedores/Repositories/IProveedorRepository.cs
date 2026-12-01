@@ -9,5 +9,6 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Repositories
         Task<Proveedor?> ObtenerPorNumeroDocumentoAsync(string numeroDocumento);
         Task CrearAsync(Proveedor proveedor);
         Task ActualizarAsync(Proveedor proveedor);
+        Task EliminarAsync(Proveedor proveedor);
     }
 }

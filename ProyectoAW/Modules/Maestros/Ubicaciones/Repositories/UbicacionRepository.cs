@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ProyectoAW.Infrastructure.Data;
+using ProyectoAW.Modules.Maestros.Estados.Entities;
 using ProyectoAW.Modules.Maestros.Ubicaciones.Entities;
 
 namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
@@ -7,6 +8,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
     public class UbicacionRepository : IUbicacionRepository
     {
         private readonly AppDbContext _context;
+
         public UbicacionRepository(AppDbContext context)
         {
             _context = context;
@@ -49,6 +51,22 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
         public async Task<Ubicacion?> ObtenerUbicacionPorIdAsync(int id)
         {
             return await _context.Ubicaciones.AsNoTracking().Include(u => u.UbicacionesDespacho).FirstOrDefaultAsync(u => u.IdUbicacion == id);
+        }
+
+        public Task<bool> TieneGuiaAsignadaAsync(int idUbicacion)
+        {
+            return _context.LecturasGuia
+                .AsNoTracking()
+                .AnyAsync(lectura =>
+                    (lectura.IdUbicacionOrigen == idUbicacion || lectura.IdUbicacionDestino == idUbicacion) &&
+                    lectura.Guia != null &&
+                    (lectura.Guia.IdEstadoGuia == EstadoGuiasIds.Pendiente || lectura.Guia.IdEstadoGuia == EstadoGuiasIds.EnProceso));
+        }
+
+        public async Task UbicacionEliminarAsync(Ubicacion ubicacion)
+        {
+            _context.Ubicaciones.Remove(ubicacion);
+            await _context.SaveChangesAsync();
         }
     }
 }

@@ -21,6 +21,10 @@ public class GuiaDto
     public string FechaProgramada { get; set; } = string.Empty;
     public string TipoDocumentoReferencia { get; set; } = string.Empty;
     public string NumeroDocumentoReferencia { get; set; } = string.Empty;
+    
+    
+    public int IdUsuarioRegistro { get; set; }
+    public string UsuarioNombre { get; set; } = string.Empty;
 
     public string? Observacion { get; set; }
     public List<DetalleGuiaDto> Detalles { get; set; } = new();

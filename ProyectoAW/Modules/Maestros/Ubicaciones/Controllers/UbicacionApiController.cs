@@ -9,10 +9,10 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
 {
-    
+
     [ApiController]
     [Route("api/[controller]")]
-   // [EnableCors("PwaRead")]
+    // [EnableCors("PwaRead")]
     public class UbicacionApiController : ControllerBase
     {
         private readonly IUbicacionService _service;
@@ -36,7 +36,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Datos = ubicaciones
                 });
             }
-            catch(NegocioException ex)
+            catch (NegocioException ex)
             {
                 return BadRequest(new Respuesta
                 {
@@ -187,7 +187,38 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Exito = false
                 });
             }
-            
+
+        }
+
+        [Authorize(Policy = "Ubicaciones.Eliminar")]
+        [HttpDelete]
+        public async Task<IActionResult> Eliminar(int idUbicaciones)
+        {
+            try
+            {
+                await _service.EliminarAsync(idUbicaciones);
+                return Ok(new Respuesta
+                {
+                    Exito = true,
+                    Mensaje = "Se elimino la ubicacion correctamente "
+                });
+            }
+            catch(NegocioException ex)
+            {
+                return BadRequest(new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = ex.Message
+                });
+            }
+            catch(Exception)
+            {
+                return StatusCode(500, new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = "Error no encontrado, contactese con dms"
+                });
+            }
         }
 
     }

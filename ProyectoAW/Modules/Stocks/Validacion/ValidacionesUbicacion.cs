@@ -12,8 +12,12 @@ namespace ProyectoAW.Modules.Stocks.Validacion
 {
     public class ValidacionesUbicacion : ValidacionesBase
     {
-        public ValidacionesUbicacion(ILecturaGuiaRepository repository, ICurrentUserService currentUser, ITransactionManager transactions, IEnumerable<IGuiaStockProcessor> stockProcessors) : base(repository, currentUser, transactions, stockProcessors)
-        { }
+        private readonly ILogger<ValidacionesUbicacion> _logger;
+
+        public ValidacionesUbicacion(ILecturaGuiaRepository repository, ICurrentUserService currentUser, ITransactionManager transactions, IEnumerable<IGuiaStockProcessor> stockProcessors, ILogger<ValidacionesUbicacion> logger) : base(repository, currentUser, transactions, stockProcessors)
+        {
+            _logger = logger;
+        }
 
         public async Task ValidarUbicacionesAsync(Guia guia, int? origen, int? destino)
         {
@@ -63,8 +67,27 @@ namespace ProyectoAW.Modules.Stocks.Validacion
             if (!processor.RequiereUbicacionOrigen)
                 return;
 
-            if (guia.IdAlmacenOrigen is not int idAlmacenOrigen || !await UbicacionActivaAsync(idAlmacenOrigen, origen!.Value, false))
+            if (guia.IdAlmacenOrigen is not int idAlmacenOrigen)
                 throw new NegocioException("La ubicacion de origen no esta activa o no pertenece al almacen de origen");
+
+            if (!await UbicacionActivaAsync(idAlmacenOrigen, origen!.Value, false))
+            {
+                var ubicacion = await _repository.ObtenerUbicacionPorIdAsync(origen.Value);
+                var motivo = ubicacion == null
+                    ? "no existe"
+                    : !ubicacion.Activo
+                        ? "está inactiva"
+                        : ubicacion.IdAlmacen != idAlmacenOrigen
+                            ? "pertenece a otro almacén"
+                            : "no cumple los criterios de ubicación activa del almacén";
+
+                _logger.LogWarning(
+                    "Lectura de guía rechazada por ubicación origen. GuiaId={GuiaId}, IdAlmacenOrigenGuia={IdAlmacenOrigenGuia}, IdUbicacionOrigenSolicitada={IdUbicacionOrigen}, UbicacionEncontrada={UbicacionEncontrada}, UbicacionActiva={UbicacionActiva}, IdAlmacenUbicacion={IdAlmacenUbicacion}, Motivo={Motivo}",
+                    guia.IdGuia, idAlmacenOrigen, origen.Value, ubicacion != null,
+                    ubicacion?.Activo, ubicacion?.IdAlmacen, motivo);
+
+                throw new NegocioException($"La ubicación de origen {origen.Value} {motivo}; almacén de la guía: {idAlmacenOrigen}.");
+            }
         }
 
         public async Task ValidarUbicacionesDespachoAsync(Guia guia, bool salida, bool requiereUbicaionDespacho, int? destino)

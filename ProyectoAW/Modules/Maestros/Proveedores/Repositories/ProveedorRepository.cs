@@ -41,6 +41,12 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Repositories
         {
             _context.Proveedores.Update(proveedor);
             await _context.SaveChangesAsync();
-        } 
+        }
+
+        public async Task EliminarAsync(Proveedor proveedor)
+        {
+            _context.Proveedores.Remove(proveedor);
+            await _context.SaveChangesAsync();
+        }
     }
 }

@@ -95,6 +95,15 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Services
             };
         }
 
+        public async Task EliminarAsync(int id)
+        {
+            var cliente = await _repository.ObtenerPorIdAsync(id);
+
+            if (cliente == null)
+                throw new NegocioException("No se encontro el Cliente para Eliminarlo");
+            await _repository.EliminarAsync(cliente);
+        }
+
         public async Task<ClienteDto?> ObtenerPorIdAsync(int id)
         {
             var cliente = await _repository.ObtenerPorIdAsync(id);

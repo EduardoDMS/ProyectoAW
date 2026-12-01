@@ -163,8 +163,7 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Services
                 throw new NegocioException("El código del almacén ya existe.");
         }
 
-        private async Task ValidarUbicacionesDespachoAsync(
-            int idAlmacen, IReadOnlySet<int> idsSeleccionados)
+        private async Task ValidarUbicacionesDespachoAsync( int idAlmacen, IReadOnlySet<int> idsSeleccionados)
         {
             var idsValidos = await _repository.ListarUbicacionesDelAlmacenAsync(
                 idAlmacen, idsSeleccionados);

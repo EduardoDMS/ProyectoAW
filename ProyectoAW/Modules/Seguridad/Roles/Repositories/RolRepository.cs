@@ -26,6 +26,12 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task EliminarAsync(Rol rol)
+        {
+            _context.Roles.Remove(rol);
+            await _context.SaveChangesAsync();
+        }
+
         public async Task<List<Rol>> GetAllAsync()
         {
             return await _context.Roles.AsNoTracking().ToListAsync();

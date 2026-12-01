@@ -10,26 +10,34 @@ using ProyectoAW.Modules.Maestros.MotivosGuia.Repositories;
 using ProyectoAW.Modules.Maestros.Operaciones.Entities;
 using ProyectoAW.Modules.Maestros.TipoComportamientos.Entities;
 using ProyectoAW.Modules.Seguridad.Security_Session.Permisos.HttpAuth;
+using ProyectoAW.Modules.Stocks.Entities;
+using ProyectoAW.Modules.Stocks.Repositories;
+using ProyectoAW.Modules.Stocks.Validacion;
 
 namespace ProyectoAW.Modules.Guias.Services;
 
 public class GuiaService : IGuiaService
 {
+    private readonly ValidacionesGuia _validacionesGuia;
     private readonly IGuiaRepository _repository;
     private readonly IMotivoGuiaRepository _motivoRepository;
     private readonly ICurrentUserService _currentUser;
     private readonly ITransactionManager _transactions;
+    private readonly IStockBalanceRepository _stockRepository;
 
-    public GuiaService(
-        IGuiaRepository repository,
-        IMotivoGuiaRepository motivoRepository,
-        ICurrentUserService currentUser,
-        ITransactionManager transactions)
+    public GuiaService(ValidacionesGuia validacionesGuia,
+                       IGuiaRepository repository,
+                       IMotivoGuiaRepository motivoRepository,
+                       ICurrentUserService currentUser,
+                       ITransactionManager transactions,
+                       IStockBalanceRepository stockRepository)
     {
+        _validacionesGuia = validacionesGuia;
         _repository = repository;
         _motivoRepository = motivoRepository;
         _currentUser = currentUser;
         _transactions = transactions;
+        _stockRepository = stockRepository;
     }
     // ConvertirADto eliminar
 
@@ -111,6 +119,7 @@ public class GuiaService : IGuiaService
 
         return new GuiaDto
         {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -143,17 +152,20 @@ public class GuiaService : IGuiaService
     
     public async Task<GuiaDto> CrearAsync(CrearGuiaDto request)
     {
+        // obtienes el valor del usuario que esta en sesion 
         var idUsuarioRegistro = _currentUser.IdUsuario;
         if (idUsuarioRegistro <= 0)
             throw new NegocioException("No se pudo identificar al usuario que registra la guía. Inicia sesión nuevamente.");
-
+        //obtienes fecha por medio de texto 
         if (!ProyectoAW.Infrastructure.Data.DateTimeText.TryNormalize(request.FechaProgramada, out var fechaProgramada))
             throw new NegocioException("La fecha programada no tiene un formato válido.");
-
+        //compruebas si el motivo guia enviado es valido 
         if (request.IdMotivoGuia <= 0)
             throw new NegocioException("Debe seleccionar un motivo de guía válido.");
 
+        // esos 3 metodos seguidos son para habilitar que campos requiere y que campos no requiere pasar en la guia 
         var motivo = await ObtenerMotivoActivoAsync(request.IdMotivoGuia);
+        ValidarOperacionSolicitada(request.IdTipoOperacion, motivo);
         ValidarDatosMotivo(
             motivo,
             request.IdProveedor,
@@ -161,10 +173,12 @@ public class GuiaService : IGuiaService
             request.IdAlmacenOrigen,
             request.IdAlmacenDestino);
 
+        //comprueba si es traslado interno 
         var esTrasladoInterno = motivo.IdTipoComportamiento == TipoComportamientoGuiaIds.TrasladoInterno;
         if (esTrasladoInterno)
             ValidarMotivoTraslado(motivo, request.IdProveedor, request.IdCliente, request.IdAlmacenOrigen, request.IdAlmacenDestino);
 
+        // crea una primera instancia de guia 
         var guia = new Guia
         {
             IdUsuarioRegistro = idUsuarioRegistro,
@@ -180,28 +194,30 @@ public class GuiaService : IGuiaService
             TipoDocumentoReferencia = request.TipoDocumentoReferencia,
             NumeroDocumentoReferencia = request.NumeroDocumentoReferencia,
             Observacion = request.Observacion?.Trim(),
-            Detalles = request.Detalles.Select(detalle => new DetalleGuia
-            {
-                IdProducto = detalle.IdProducto,
-                Cantidad = detalle.Cantidad
-            }).ToList()
+            Detalles = CrearDetallesNormalizados(request.Detalles)
         };
 
-        await _transactions.ExecuteAsync(async _ =>
+        // una vez pasa ejecutara todo este bloque 
+        await _transactions.ExecuteSerializableAsync(async _ =>
         {
             var errorReferencias = await _repository.ValidarReferenciasAsync(guia);
             if (errorReferencias != null)
                 throw new NegocioException(errorReferencias);
 
+            if (guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida)
+                await ReemplazarCompromisoAsync(null, guia);
+            // todo lo operado fue solo este metodo asi de extensa es la logica planteada
+
             await _repository.CrearAsync(guia);
             guia.NumeroGuia = $"{motivo.TipoOperacionGuia!.Codigo}-{guia.IdGuia:D6}";
-            // validar si es traslado interno 
+            // si es traslado interno ingresas a ese bloque de codigo si no lo es no ingresas
             if (esTrasladoInterno)
             {
                 var guiaEntrada = new Guia
                 {
                     IdUsuarioRegistro = idUsuarioRegistro,
                     IdTipoOperacionGuia = TipoOperacionGuiaIds.Entrada,
+                    IdMotivoGuia = motivo.IdMotivoGuia,
                     IdEstadoGuia = EstadoGuiasIds.Pendiente,
                     IdAlmacenOrigen = request.IdAlmacenOrigen,
                     IdAlmacenDestino = request.IdAlmacenDestino,
@@ -209,17 +225,13 @@ public class GuiaService : IGuiaService
                     TipoDocumentoReferencia = request.TipoDocumentoReferencia,
                     NumeroDocumentoReferencia = request.NumeroDocumentoReferencia,
                     Observacion = $"Recepción del traslado {guia.NumeroGuia}. {request.Observacion?.Trim()}".Trim(),
-                    Detalles = request.Detalles.Select(detalle => new DetalleGuia
-                    {
-                        IdProducto = detalle.IdProducto,
-                        Cantidad = detalle.Cantidad
-                    }).ToList()
+                    Detalles = CrearDetallesNormalizados(request.Detalles)
                 };
 
                 errorReferencias = await _repository.ValidarReferenciasAsync(guiaEntrada);
                 if (errorReferencias != null)
                     throw new NegocioException(errorReferencias);
-
+                // aqui es donde le asignas la otra guia de entrada a la guia de salida // falta colocarle el motivo tambien 
                 await _repository.CrearAsync(guiaEntrada);
                 guiaEntrada.NumeroGuia = $"ENT-{guiaEntrada.IdGuia:D6}";
                 guiaEntrada.IdGuiaRelacionada = guia.IdGuia;
@@ -267,80 +279,245 @@ public class GuiaService : IGuiaService
         };
     }
     
+
+
+
     public async Task<bool> ActualizarAsync(int id, ActualizarGuiaDto request)
     {
         if (!ProyectoAW.Infrastructure.Data.DateTimeText.TryNormalize(request.FechaProgramada, out var fechaProgramada))
             throw new NegocioException("La fecha programada no tiene un formato válido.");
-
-        var guia = await _repository.ObtenerPorIdAsync(id);
-
-        if (guia == null)
-            throw new NegocioException($"No se encontro la guia con id {id}.");
-
-        if (guia.IdGuiaRelacionada.HasValue)
-            throw new NegocioException("Las guías de un traslado interno están vinculadas y no se pueden editar por separado.");
-
         var motivo = await ObtenerMotivoActivoAsync(request.IdMotivoGuia);
+        ValidarOperacionSolicitada(request.IdTipoOperacion, motivo);
         ValidarDatosMotivo(
             motivo,
             request.IdProveedor,
             request.IdCliente,
             request.IdAlmacenOrigen,
             request.IdAlmacenDestino);
-
-        guia.IdTipoOperacionGuia = motivo.IdTipoOperacionGuia;
-        guia.IdMotivoGuia = motivo.IdMotivoGuia;
-        guia.NumeroGuia = $"{motivo.TipoOperacionGuia!.Codigo}-{guia.IdGuia:D6}";
-        guia.IdProveedor = motivo.RequiereProveedor ? request.IdProveedor : null;
-        guia.IdCliente = motivo.RequiereCliente ? request.IdCliente : null;
-        guia.IdAlmacenOrigen = motivo.RequiereAlmacenOrigen ? request.IdAlmacenOrigen : null;
-        guia.IdAlmacenDestino = motivo.RequiereAlmacenDestino ? request.IdAlmacenDestino : null;
-        guia.FechaProgramada = fechaProgramada;
-        guia.TipoDocumentoReferencia = request.TipoDocumentoReferencia;
-        guia.NumeroDocumentoReferencia = request.NumeroDocumentoReferencia;
-        guia.Observacion = request.Observacion?.Trim();
-        guia.Detalles.Clear();
-
-        foreach (var detalle in request.Detalles)
+            
+        var detallesNuevos = CrearDetallesNormalizados(request.Detalles);
+        await _transactions.ExecuteSerializableAsync(async _ =>
         {
-            guia.Detalles.Add(new DetalleGuia
-            {
-                IdProducto = detalle.IdProducto,
-                Cantidad = detalle.Cantidad
-            });
-        }
+            var guia = await _repository.ObtenerPorIdAsync(id)
+                ?? throw new NegocioException($"No se encontro la guia con id {id}.");
 
-        await _repository.ActualizarAsync(guia);
+            if (guia.IdGuiaRelacionada.HasValue)
+                throw new NegocioException("Las guías de un traslado interno están vinculadas y no se pueden editar por separado.");
+            if (guia.IdEstadoGuia != EstadoGuiasIds.Pendiente)
+                throw new NegocioException("Solo se pueden editar guías pendientes que ningún operador haya tomado.");
+
+            var guiaPropuesta = new Guia
+            {
+                IdUsuarioRegistro = guia.IdUsuarioRegistro,
+                IdTipoOperacionGuia = motivo.IdTipoOperacionGuia,
+                IdProveedor = motivo.RequiereProveedor ? request.IdProveedor : null,
+                IdCliente = motivo.RequiereCliente ? request.IdCliente : null,
+                IdAlmacenOrigen = motivo.RequiereAlmacenOrigen ? request.IdAlmacenOrigen : null,
+                IdAlmacenDestino = motivo.RequiereAlmacenDestino ? request.IdAlmacenDestino : null,
+                Detalles = detallesNuevos
+            };
+            var errorReferencias = await _repository.ValidarReferenciasAsync(guiaPropuesta);
+            if (errorReferencias != null)
+                throw new NegocioException(errorReferencias);
+
+            await ReemplazarCompromisoAsync(guia, guiaPropuesta);
+
+            guia.IdTipoOperacionGuia = motivo.IdTipoOperacionGuia;
+            guia.IdMotivoGuia = motivo.IdMotivoGuia;
+            guia.NumeroGuia = $"{motivo.TipoOperacionGuia!.Codigo}-{guia.IdGuia:D6}";
+            guia.IdProveedor = motivo.RequiereProveedor ? request.IdProveedor : null;
+            guia.IdCliente = motivo.RequiereCliente ? request.IdCliente : null;
+            guia.IdAlmacenOrigen = motivo.RequiereAlmacenOrigen ? request.IdAlmacenOrigen : null;
+            guia.IdAlmacenDestino = motivo.RequiereAlmacenDestino ? request.IdAlmacenDestino : null;
+            guia.FechaProgramada = fechaProgramada;
+            guia.TipoDocumentoReferencia = request.TipoDocumentoReferencia;
+            guia.NumeroDocumentoReferencia = request.NumeroDocumentoReferencia;
+            guia.Observacion = request.Observacion?.Trim();
+            guia.Detalles.Clear();
+            foreach (var detalle in detallesNuevos)
+            {
+                guia.Detalles.Add(new DetalleGuia
+                {
+                    IdProducto = detalle.IdProducto,
+                    Cantidad = detalle.Cantidad
+                });
+            }
+
+            await _repository.ActualizarAsync(guia);
+        });
         return true;
     }
 
     public async Task<bool> CancelarAsync(int id)
     {
-        var guia = await _repository.ObtenerPorIdAsync(id);
-
-        if (guia == null)
-            throw new NegocioException($"No se encontro la guia con id {id}.");
-
-        if (guia.IdGuiaRelacionada.HasValue)
+        await _transactions.ExecuteSerializableAsync(async _ =>
         {
-            var relacionada = await _repository.ObtenerPorIdAsync(guia.IdGuiaRelacionada.Value)
-                ?? throw new NegocioException("No se encontró la guía relacionada al traslado.");
-            if (guia.IdEstadoGuia != EstadoGuiasIds.Pendiente || relacionada.IdEstadoGuia != EstadoGuiasIds.Pendiente)
-                throw new NegocioException("No se puede cancelar el traslado porque una de sus guías ya fue iniciada o finalizada.");
+            var guia = await _repository.ObtenerPorIdAsync(id)
+                ?? throw new NegocioException($"No se encontro la guia con id {id}.");
 
-            await _transactions.ExecuteAsync(async _ =>
+            if (guia.IdEstadoGuia != EstadoGuiasIds.Pendiente)
+                throw new NegocioException("Solo se pueden cancelar guías pendientes.");
+
+            if (guia.IdGuiaRelacionada.HasValue)
             {
+                var relacionada = await _repository.ObtenerPorIdAsync(guia.IdGuiaRelacionada.Value)
+                    ?? throw new NegocioException("No se encontró la guía relacionada al traslado.");
+                if (relacionada.IdEstadoGuia != EstadoGuiasIds.Pendiente)
+                    throw new NegocioException("No se puede cancelar el traslado porque una de sus guías ya fue iniciada o finalizada.");
+
+                var guiaSalida = guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida
+                    ? guia
+                    : relacionada;
+                await ReemplazarCompromisoAsync(guiaSalida, null);
                 guia.IdEstadoGuia = EstadoGuiasIds.Cancelada;
                 relacionada.IdEstadoGuia = EstadoGuiasIds.Cancelada;
-                await _repository.ActualizarAsync(guia);
-            });
-        }
-        else
-        {
-            guia.IdEstadoGuia = EstadoGuiasIds.Cancelada;
+                await _repository.ActualizarAsync(relacionada);
+            }
+            else
+            {
+                await ReemplazarCompromisoAsync(guia, null);
+                guia.IdEstadoGuia = EstadoGuiasIds.Cancelada;
+            }
+
             await _repository.ActualizarAsync(guia);
-        }
+        });
         return true;
+    }
+
+    public async Task<ResumenGuiasDto> ObtenerResumenGuiasAsync()
+    {
+        var conteos = await _repository.ContarGuiasPorEstadoAsync();
+
+
+        return new ResumenGuiasDto
+        {
+            Pendientes = conteos.GetValueOrDefault(EstadoGuiasIds.Pendiente),
+            EnProceso = conteos.GetValueOrDefault(EstadoGuiasIds.EnProceso),
+            Atendidas = conteos.GetValueOrDefault(EstadoGuiasIds.Atendida),
+            Canceladas = conteos.GetValueOrDefault(EstadoGuiasIds.Cancelada),
+            Total = conteos.Values.Sum()
+        };
+    }
+
+
+    public async Task<ResumenOperadorDto> ObtenerMiResumenAsync()
+    {
+        await _validacionesGuia.ExigirOperadorAsync();
+
+        var conteos = await _repository.ContarGuiasOperadorPorEstadoAsync(_currentUser.IdUsuario);
+
+        return new ResumenOperadorDto
+        {
+            EnProceso = conteos.GetValueOrDefault(EstadoGuiasIds.EnProceso),
+            Atendidas = conteos.GetValueOrDefault(EstadoGuiasIds.Atendida),
+            Total = conteos.Values.Sum()
+        };
+    }
+
+
+
+    #region Metodos de validacion
+    private async Task ReemplazarCompromisoAsync(Guia? guiaAnterior, Guia? guiaNuevo)
+    {
+        // por como vemos cuando se crea una guia de salida se esta pasando guiaAnterior como null sin embargo cuando se edita una guia esta si devuelve su estdo actual de guiaAnterior
+        var anterior = ObtenerCantidadesComprometidas(guiaAnterior);
+        var nuevo = ObtenerCantidadesComprometidas(guiaNuevo);
+        // 
+        var claves = anterior.Keys.Concat(nuevo.Keys) // junta las claves de ambos diccionarios 
+            .Distinct() // quita repetidas
+            .OrderBy(clave => clave.IdAlmacen) // ordena por almacen
+            .ThenBy(clave => clave.IdProducto)// despues por producto
+            .ToList(); // lista p 
+        // pasa id almacen y idproducto
+        foreach (var clave in claves)
+        {
+            var cantidadAnterior = anterior.GetValueOrDefault(clave); // obteniendo diccionario con clave 
+            var cantidadNueva = nuevo.GetValueOrDefault(clave); // Obteniendo diccionario con clave                 // el metodo de abajo obtienes el stock almacen por el id almacen e idproducto
+            var stock = (await _stockRepository.ObtenerStockAlmacenAsync(clave.IdAlmacen, clave.IdProducto))
+                .FirstOrDefault();
+
+            if (stock is null)
+            {
+                if (cantidadAnterior > 0 || cantidadNueva > 0)
+                    throw new NegocioException($"El saldo del producto {clave.IdProducto} no está registrado en el almacén {clave.IdAlmacen}.");
+                continue;
+            }
+
+            if (stock.StockDisponible != stock.StockActual - stock.StockComprometido)
+                throw new NegocioException($"El saldo del producto {clave.IdProducto} en el almacén {clave.IdAlmacen} está inconsistente.");
+            if (stock.StockComprometido < cantidadAnterior)
+                throw new NegocioException($"El compromiso del producto {clave.IdProducto} en el almacén {clave.IdAlmacen} no coincide con la guía.");
+
+            // validaciones para editar
+            var comprometidoSinGuia = stock.StockComprometido - cantidadAnterior;
+            var disponibleParaNuevaGuia = checked(stock.StockDisponible + cantidadAnterior);
+            if (cantidadNueva > disponibleParaNuevaGuia)
+                throw new NegocioException(
+                    $"Stock insuficiente para el producto {clave.IdProducto} en el almacén {clave.IdAlmacen}. " +
+                    $"Disponible: {disponibleParaNuevaGuia}; solicitado: {cantidadNueva}.");
+
+            stock.StockComprometido = checked(comprometidoSinGuia + cantidadNueva);
+            stock.StockDisponible = checked(stock.StockActual - stock.StockComprometido);
+            stock.FechaUltimoRegitro = DateTimeText.From(DateTime.Now);
+            await _stockRepository.ActualizarSaldoAlmacenAsync(stock);
+            // es un metodo normal solo actualiza el saldo del almacen sin mas 
+        }
+    }
+
+    private static Dictionary<(int IdAlmacen, int IdProducto), int> ObtenerCantidadesComprometidas(Guia? guia)
+    {
+        // En caso se entra primero con el idAnterior y como es una guia de salida que recien se esta creando esta misma llega null asi que solo sale de la operacion
+        // En caso opuesto si es la operacion de actualizar se hace llegar el idAnterior satisfactoriamente empezando con su comparacion entre ambos , el viejo y el nuevo 
+        var cantidades = new Dictionary<(int IdAlmacen, int IdProducto), int>();
+        if (guia is null || guia.IdTipoOperacionGuia != TipoOperacionGuiaIds.Salida)
+            return cantidades;
+        if (guia.IdAlmacenOrigen is not int idAlmacen)
+            throw new NegocioException("La guía de salida no tiene almacén de origen para comprometer el stock.");
+
+        // con foreach se hace un recorrido por todo guia.Detalles para obtener la cantidad yle id de producto 
+        foreach (var detalle in guia.Detalles)
+        {
+            var cantidad = ConvertirCantidad(detalle.Cantidad);
+            var clave = (idAlmacen, detalle.IdProducto);
+            cantidades[clave] = checked(cantidades.GetValueOrDefault(clave) + cantidad);
+        }
+        return cantidades;
+    }
+
+    private static List<DetalleGuia> CrearDetallesNormalizados(IEnumerable<CrearDetalleGuiaDto> detalles)
+    {
+        var lista = detalles.ToList();
+        if (lista.Count == 0)
+            throw new NegocioException("Agrega al menos un producto a la guía.");
+        if (lista.Any(detalle => detalle.IdProducto <= 0 || detalle.Cantidad <= 0 ||
+                                 detalle.Cantidad != decimal.Truncate(detalle.Cantidad) ||
+                                 detalle.Cantidad > int.MaxValue))
+            throw new NegocioException("Los productos y cantidades deben ser válidos; el stock solo admite unidades enteras positivas.");
+
+        var normalizados = lista.GroupBy(detalle => detalle.IdProducto)
+            .Select(grupo => new
+            {
+                IdProducto = grupo.Key,
+                Cantidad = grupo.Sum(detalle => detalle.Cantidad)
+            })
+            .ToList();
+        if (normalizados.Any(detalle => detalle.Cantidad > int.MaxValue))
+            throw new NegocioException("La cantidad total de un producto supera el máximo permitido para el stock.");
+
+        return normalizados.Select(detalle => new DetalleGuia
+        {
+            IdProducto = detalle.IdProducto,
+            Cantidad = detalle.Cantidad
+        }).ToList();
+    }
+
+    // entramos aqui en pleno proceso para obtener la cantidad que se le solicito mediante la guia para retornar el visto bueno si se cumplen las condiciones
+    // y retornar la cantidad enviada como tipo de dato int
+    private static int ConvertirCantidad(decimal cantidad)
+    {
+        if (cantidad <= 0 || cantidad != decimal.Truncate(cantidad) || cantidad > int.MaxValue)
+            throw new NegocioException("Las cantidades comprometidas deben ser unidades enteras positivas.");
+        return checked((int)cantidad);
     }
 
     private async Task<MotivoGuia> ObtenerMotivoActivoAsync(int id)
@@ -351,6 +528,12 @@ public class GuiaService : IGuiaService
             throw new NegocioException("El motivo seleccionado no existe o esta inactivo.");
 
         return motivo;
+    }
+
+    private static void ValidarOperacionSolicitada(int? idTipoOperacion, MotivoGuia motivo)
+    {
+        if (idTipoOperacion.HasValue && idTipoOperacion.Value != motivo.IdTipoOperacionGuia)
+            throw new NegocioException("El motivo seleccionado no corresponde al tipo de operación indicado.");
     }
 
     private void ValidarDatosMotivo(
@@ -393,5 +576,11 @@ public class GuiaService : IGuiaService
         if (idAlmacenOrigen == idAlmacenDestino)
             throw new NegocioException("El almacén de origen y destino del traslado deben ser diferentes.");
     }
+
+
+
+
+
+    #endregion
 
 }

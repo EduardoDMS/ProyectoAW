@@ -2,6 +2,7 @@ using ProyectoAW.Infraestructure.RP;
 using ProyectoAW.Infrastructure.Data;
 using ProyectoAW.Modules.Guias.DTOs.Responses;
 using ProyectoAW.Modules.Guias.Entities;
+using ProyectoAW.Modules.Guias.Repositories;
 using ProyectoAW.Modules.Maestros.Estados.Entities;
 using ProyectoAW.Modules.Maestros.Operaciones.Entities;
 using ProyectoAW.Modules.Seguridad.Usuarios.Entitites;
@@ -20,6 +21,7 @@ namespace ProyectoAW.Modules.Stocks.Services
         private readonly ValidacionesUbicacion _validacionesUbicacion;
         private readonly ValidacionesStock _validacionesStock;
         private readonly ILecturaGuiaRepository _repository;
+        private readonly IGuiaRepository _guiaRepository;
         private readonly IMovimientoStockRepository _movimientoStockRepo;
         private readonly ITransactionManager _transactions;
         private readonly ICurrentUserService _currentUser;
@@ -30,13 +32,15 @@ namespace ProyectoAW.Modules.Stocks.Services
                                       IMovimientoStockRepository movimientoStockRepository,
                                       ITransactionManager transactions,
                                       ICurrentUserService currentUser,
-                                      ILecturaGuiaRepository repository)
+                                      ILecturaGuiaRepository repository,
+                                      IGuiaRepository guiaRepository)
         {
             _validacionesGuia = validacionesGuia;
             _validacionesUbicacion = validacionesUbicacion;
             _validacionesStock = validacionesStock;
             _movimientoStockRepo = movimientoStockRepository;
             _repository = repository;
+            _guiaRepository = guiaRepository;
             _transactions = transactions;
             _currentUser = currentUser;
         }
@@ -284,12 +288,37 @@ namespace ProyectoAW.Modules.Stocks.Services
 
             await AplicarLecturasAsync(guia, lecturas, processor, _currentUser.IdUsuario);
 
+            if (guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida && guia.IdGuiaRelacionada.HasValue)
+                await AjustarCantidadDeRecepcionTrasladoAsync(guia.IdGuiaRelacionada.Value, lecturas);
+
             // Marca la guía como atendida únicamente después de preparar el stock y el historial.
             guia.IdEstadoGuia = EstadoGuiasIds.Atendida;
             guia.IdUsuarioModificacion = _currentUser.IdUsuario;
             guia.FechaActualizada = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
 
             await _repository.GuardarCambiosAsync();
+        }
+
+        private async Task AjustarCantidadDeRecepcionTrasladoAsync(
+            int idGuiaEntrada,
+            IReadOnlyList<LecturaGuia> lecturasSalida)
+        {
+            var guiaEntrada = await _guiaRepository.ObtenerPorIdAsync(idGuiaEntrada)
+                ?? throw new NegocioException("No se encontró la guía de entrada relacionada al traslado.");
+            if (guiaEntrada.IdTipoOperacionGuia != TipoOperacionGuiaIds.Entrada ||
+                guiaEntrada.IdEstadoGuia != EstadoGuiasIds.Pendiente)
+                throw new NegocioException("La guía de recepción del traslado no está pendiente.");
+
+            var cantidadesEnviadas = lecturasSalida
+                .GroupBy(lectura => lectura.IdProducto)
+                .ToDictionary(grupo => grupo.Key, grupo => grupo.Sum(lectura => (long)lectura.Cantidad));
+
+            foreach (var detalle in guiaEntrada.Detalles)
+            {
+                if (!cantidadesEnviadas.TryGetValue(detalle.IdProducto, out var cantidad) || cantidad > int.MaxValue)
+                    throw new NegocioException($"No se pudo determinar la cantidad enviada del producto {detalle.IdProducto}.");
+                detalle.Cantidad = cantidad;
+            }
         }
 
         public async Task<IReadOnlyList<LecturaGuia>> ObtenerLecturasValidadasAsync(

@@ -124,6 +124,13 @@ namespace ProyectoAW.Modules.Stocks.Repositories
 
         }
 
+        public Task<Ubicacion?> ObtenerUbicacionPorIdAsync(int idUbicacion)
+        {
+            return _context.Ubicaciones
+                .AsNoTracking()
+                .FirstOrDefaultAsync(ubicacion => ubicacion.IdUbicacion == idUbicacion);
+        }
+
         public async Task<bool> ExisteOperadorAsync(int idOperador)
         {
              return await _context.Set<Usuario>().AnyAsync(u => u.IdUsuario == idOperador && u.Activo && 

@@ -988,8 +988,18 @@ namespace ProyectoAW.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdStockAlmacen"));
 
-                    b.Property<int>("CantidadActual")
+                    b.Property<int>("StockActual")
                         .HasColumnType("int");
+
+                    b.Property<int>("StockComprometido")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("StockDisponible")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("FechaUltimoRegitro")
                         .IsRequired()
@@ -1013,7 +1023,10 @@ namespace ProyectoAW.Migrations
 
                     b.ToTable("StockAlmacen", null, t =>
                         {
-                            t.HasCheckConstraint("CK_StockAlmacen_CantidadActual", "CantidadActual >= 0");
+                            t.HasCheckConstraint("CK_StockAlmacen_StockActual_NoNegativo", "StockActual >= 0");
+                            t.HasCheckConstraint("CK_StockAlmacen_StockComprometido_NoNegativo", "StockComprometido >= 0");
+                            t.HasCheckConstraint("CK_StockAlmacen_StockDisponible_NoNegativo", "StockDisponible >= 0");
+                            t.HasCheckConstraint("CK_StockAlmacen_StockDisponible_Calculado", "StockDisponible = StockActual - StockComprometido");
                         });
                 });
 
