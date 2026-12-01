@@ -6,13 +6,13 @@
 
 <!-- Titulo -->
 <div class="row mb-3">
-    <h2 class="text-center">¿Qué operación realizarás</h2>
+    <h2 class="text-center">¿Qué operación realizarás?</h2>
 </div>
 
 <!-- Recepcion y despacho -->
 <div class="row">
     <div class="col-md-6 d-flex align-items-stretch">
-        <a class="w-100">
+        <a class="w-100" asp-controller="Recepcion" asp-action="Index">
             <div class="card w-100 shadow">
                 <div class="card-body">
                     <div class="d-flex align-items-center">
@@ -101,6 +101,6 @@
 
 
 @section Scripts{
-    <script src="~/js/modules/home/index.js" asp-append-version="true"></script>
+    <script src="~/js/modules/home/home-index.js" asp-append-version="true"></script>
 }
 

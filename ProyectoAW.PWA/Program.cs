@@ -1,4 +1,5 @@
 using ProyectoAW.PWA.Infrastructure.MVC;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,6 +9,8 @@ builder.Services.AddControllersWithViews().AddRazorOptions(options =>
 {
     options.ViewLocationExpanders.Add(new ModuleViewLocationExpander());
 });
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(); 
 
 var app = builder.Build();
 
