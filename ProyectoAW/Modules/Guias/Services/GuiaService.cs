@@ -388,15 +388,17 @@ public class GuiaService : IGuiaService
     {
         var conteos = await _repository.ContarGuiasPorEstadoAsync();
 
-
         return new ResumenGuiasDto
         {
             Pendientes = conteos.GetValueOrDefault(EstadoGuiasIds.Pendiente),
             EnProceso = conteos.GetValueOrDefault(EstadoGuiasIds.EnProceso),
             Atendidas = conteos.GetValueOrDefault(EstadoGuiasIds.Atendida),
             Canceladas = conteos.GetValueOrDefault(EstadoGuiasIds.Cancelada),
+            TotalEntradas = await _repository.ContarEntradasPendientesAsync(),
+            TotalSalidas = await _repository.ContarSalidasPendientesAsync(),
             Total = conteos.Values.Sum()
         };
+       
     }
 
 

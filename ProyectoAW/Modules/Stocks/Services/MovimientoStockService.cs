@@ -281,6 +281,7 @@ namespace ProyectoAW.Modules.Stocks.Services
         public async Task FinalizarLecturaEnTransaccionAsync(int idGuia)
         {
             var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
+            ValidacionesGuia.ValidarGuiaEnProceso(guia, _currentUser.IdUsuario);
             await _validacionesGuia.ValidarOrdenTrasladoAsync(guia);
             var processor = _validacionesGuia.ValidarGuiaParaFinalizar(guia);
 

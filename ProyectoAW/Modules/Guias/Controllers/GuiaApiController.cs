@@ -225,6 +225,10 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+
+
+    //lo consume unicamente Operador
+    [Authorize(Policy = "Stocks.ver")]
     [HttpGet("resumen")]
     public async Task<IActionResult> ObtenerResumen() 
     {
@@ -256,6 +260,8 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+    // Loconsumeunicamenteoperador
+    [Authorize(Policy = "Stocks.ver")]
     [HttpGet("guias-operador/resumen")]
     public async Task<IActionResult> ObtenerMiResumen()
     {

@@ -31,7 +31,8 @@ namespace ProyectoAW.Modules.Seguridad.Security_Session.Permisos.HttpAuth
             {
                 var valor = _httpContextAccesor.HttpContext?
                     .User
-                    .FindFirst(ClaimTypes.Role)
+                    //.FindFirst(ClaimTypes.Role)
+                    .FindFirst("IdRol")
                     ?.Value;
 
                 return int.TryParse(valor, out var id)
