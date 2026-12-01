@@ -11,4 +11,7 @@ public interface IGuiaService
     Task<GuiaDto> CrearAsync(CrearGuiaDto request);
     Task<bool> ActualizarAsync(int id, ActualizarGuiaDto request);
     Task<bool> CancelarAsync(int id);
+
+    Task<ResumenGuiasDto> ObtenerResumenGuiasAsync();
+    Task<ResumenOperadorDto> ObtenerMiResumenAsync();
 }

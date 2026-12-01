@@ -10,4 +10,8 @@ public interface IGuiaRepository
     Task CrearAsync(Guia guia);
     Task ActualizarAsync(Guia guia);
     Task<List<Guia>> ListarGuiasTipoOperacionAsync(int idTipoOperacion);
+
+    Task<Dictionary<int, int>> ContarGuiasPorEstadoAsync();
+    Task<Dictionary<int, int>> ContarGuiasOperadorPorEstadoAsync(int idOperador);
+
 }
