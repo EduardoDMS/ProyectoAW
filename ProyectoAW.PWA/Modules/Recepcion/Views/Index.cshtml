@@ -1,0 +1,30 @@
+﻿@{
+    ViewData["Title"] = "Guías de recepción";
+    ViewData["Description"] = "Visualice las guías pendientes a recepcionar";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Titulo -->
+<div class="row mb-3">
+    <div class="col-md-12 mb-3">
+        <a asp-controller="Home" asp-action="Index">
+            <div class="d-flex align-items-center">
+                <i class="ti ti-arrow-narrow-left fs-8"></i>
+                Atrás
+            </div>
+        </a>
+    </div>
+    <div class="col-md-12">
+        <h2 class="text-start">Recepción</h2>
+        <p>Guías de entrada</p>
+    </div>
+</div>
+
+<!-- Lista de guías -->
+<div class="row" id="contenedorGuias">
+    
+</div>
+
+@section Scripts{
+    <script src="~/js/modules/recepcion/recepcion-index.js"></script>
+}

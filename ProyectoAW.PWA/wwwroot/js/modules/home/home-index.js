@@ -2,11 +2,11 @@
 
 // INICIALIZACION
 document.addEventListener('DOMContentLoaded', () => {
-    cargarGuias();
+    cargarResumenGuias();
 });
 
 // CARGA DE DATOS
-async function cargarGuias() {
+async function cargarResumenGuias() {
     try {
         const token = localStorage.getItem('token');
         const response = await fetch(`${API_BASE_URL}/api/guias`, {
@@ -22,13 +22,16 @@ async function cargarGuias() {
         }
 
         if (resultado.exito) {
-            const guias = resultado.datos;
+            const resumenGuias = resultado.datos;
 
-            console.log(guias);
+            console.log(resumenGuias);
         }
+
     } catch (error) {
-        console.error('Error: ', error.message)
+        console.error('Error: ', error.message);
     }
 }
+
+// INICIALIZAR DATOS
 
 // EVENTOS

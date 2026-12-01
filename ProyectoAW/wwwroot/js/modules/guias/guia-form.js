@@ -270,7 +270,7 @@ async function editarGuia(guia) {
             document.getElementById('txtNumeroDocumentoEditar').value = guia.numeroDocumentoReferencia ?? '';
             document.getElementById('txtObservacionEditar').value = guia.observacion ?? '';
 
-            actualizarCamposMotivo(guia.idMotivoGuia);
+            actualizarCamposMotivo('Editar');
             cargarProductosGuiaEditar(guia.detalles);
 
             // Abrir modal
