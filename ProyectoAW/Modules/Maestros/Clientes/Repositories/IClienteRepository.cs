@@ -9,5 +9,6 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Repositories
         Task<Cliente?> ObtenerPorNumeroDocumentoAsync(string numeroDocumento);
         Task CrearAsync(Cliente cliente);
         Task ActualizarAsync(Cliente cliente);
+        Task EliminarAsync(Cliente cliente);
     }
 }

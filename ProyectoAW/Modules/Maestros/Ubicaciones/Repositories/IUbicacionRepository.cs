@@ -10,6 +10,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
         Task<Ubicacion?> ObtenerUbicacionPorCodigoAsync(string codigo);
         Task CrearUbicacionAsync(Ubicacion ubicacion);
         Task ActualizarUbicacionAsync(Ubicacion ubicacion);
-
+        Task UbicacionEliminarAsync(Ubicacion ubicacion);
+        Task<bool> TieneGuiaAsignadaAsync(int idUbicacion);
     }
 }

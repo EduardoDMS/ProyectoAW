@@ -9,5 +9,6 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Repositories
         Task<Rol?> ObtenerPorNombreAsync(string username);
         Task CrearAsync(Rol rol);
         Task ActualizarAsync(Rol rol);
+        Task EliminarAsync(Rol rol);
     }
 }

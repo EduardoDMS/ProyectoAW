@@ -4,6 +4,7 @@ using ProyectoAW.Modules.Maestros.Productos.DTOs.Requests;
 using ProyectoAW.Modules.Maestros.Productos.DTOs.Responses;
 using ProyectoAW.Modules.Maestros.Productos.Entities;
 using ProyectoAW.Modules.Maestros.Productos.Repositories;
+using ProyectoAW.Modules.Seguridad.Security_Session.Permisos.HttpAuth;
 using ProyectoAW.Modules.Stocks.Dtos.Response;
 using ProyectoAW.Modules.Stocks.Entities;
 //using ProyectoAW.Infrastructure.Errors;
@@ -13,6 +14,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Services;
 public class ProductoService : IProductoService
 {
     private readonly IProductoRepository _repository;
+
 
     public ProductoService(IProductoRepository repository)
     {
@@ -193,7 +195,9 @@ public class ProductoService : IProductoService
             Serie = p.Serie,
             NombreCategoria = p.Categoria?.Nombre ?? string.Empty,
             NombreUnidadMedida = p.Categoria?.Nombre ?? string.Empty,
-            CantidadActual = p.StockAlmacen?.Sum(s => s.CantidadActual) ?? 0
+            StockActual = p.StockAlmacen?.Sum(s => s.StockActual) ?? 0,
+            StockComprometido = p.StockAlmacen?.Sum(s => s.StockComprometido) ?? 0,
+            StockDisponible = p.StockAlmacen?.Sum(s => s.StockDisponible) ?? 0
         }).ToList();
     }
 }

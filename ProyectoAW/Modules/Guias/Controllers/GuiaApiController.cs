@@ -82,10 +82,6 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-
-
-
-    
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ObtenerPorId(int id)
@@ -117,9 +113,7 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
-
-    
-    
+  
     [Authorize(Policy = "Guias.Crear")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] CrearGuiaDto request)
@@ -162,8 +156,6 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
-
-    
     
     [Authorize(Policy = "Guias.Actualizar")]
     [HttpPut("{id:int}")]
@@ -229,6 +221,68 @@ public class GuiaApiController : ControllerBase
             {
                 Exito = false,
                 Mensaje = "No se pudo cancelar la guia verifique si se encuentra en uso o comuniquese con DMS"
+            });
+        }
+    }
+
+    [HttpGet("resumen")]
+    public async Task<IActionResult> ObtenerResumen() 
+    {
+        try
+        {
+            var resumen = await _service.ObtenerResumenGuiasAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Resumen de guias obtenido correctamente",
+                Datos = resumen
+            });
+        }
+        catch(NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno contactese con DMS o vuelva a intentarlo"
+            });
+        }
+    }
+
+    [HttpGet("guias-operador/resumen")]
+    public async Task<IActionResult> ObtenerMiResumen()
+    {
+        try
+        {
+            var contadorResumen = await _service.ObtenerMiResumenAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Datos del operador actual obtenidos correctamente",
+                Datos = contadorResumen
+            });
+        }
+        catch(NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
             });
         }
     }

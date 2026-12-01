@@ -196,5 +196,37 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Controllers
                 });
             }
         }
+
+        [Authorize(Policy = "Clientes.Eliminar")]
+        [HttpDelete]
+        public async Task<IActionResult> Eliminar(int idCliente)
+        {
+            try
+            {
+                await _service.EliminarAsync(idCliente);
+                return Ok(new Respuesta
+                {
+                    Exito = true,
+                    Mensaje = " Se elimino el cliente seleccionado "
+                });
+            }
+            catch (NegocioException ex)
+            {
+                return BadRequest(new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = ex.Message
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = "Error no solucionado"
+                });
+            }
+        }
+    
     }
 }

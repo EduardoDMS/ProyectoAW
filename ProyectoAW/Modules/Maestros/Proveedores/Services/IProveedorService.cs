@@ -11,5 +11,6 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Services
         Task<ProveedorDto> CrearAsync(CrearProveedorDto dto);
         Task<bool> ActualizarAsync(int id, ActualizarProveedorDto dto);
         Task<bool> CambiarEstadoAsync(int id, bool activo);
+        Task EliminarAsync(int idEliminado);
     }
 }

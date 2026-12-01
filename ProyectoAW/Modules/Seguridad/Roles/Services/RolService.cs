@@ -58,6 +58,16 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Services
             };
         }
 
+        public async Task EliminarRol(int idRol)
+        {
+            var roles = await _repo.GetByIdAsync(idRol);
+
+            if (roles == null)
+                throw new NegocioException("No se encontro el Rol");
+
+            await _repo.EliminarAsync(roles);
+        }
+
         public async Task<RolDto?> ObtenerRolPorIdAsync(int id)
         {
             var rol = await _repo.GetByIdAsync(id);

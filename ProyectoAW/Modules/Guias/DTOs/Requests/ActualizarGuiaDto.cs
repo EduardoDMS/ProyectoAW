@@ -5,6 +5,8 @@ namespace ProyectoAW.Modules.Guias.DTOs.Requests;
 
 public class ActualizarGuiaDto
 {
+    public int? IdTipoOperacion { get; set; }
+
     [Range(1, int.MaxValue, ErrorMessage = "Selecciona un motivo.")]
     public int IdMotivoGuia { get; set; }
 

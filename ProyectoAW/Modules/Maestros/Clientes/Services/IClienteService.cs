@@ -11,5 +11,6 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Services
         Task<ClienteDto> CrearAsync(CrearClienteDto dto);
         Task<bool> ActualizarAsync(int id, ActualizarClienteDto dto);
         Task<bool> CambiarEstadoAsync(int id, bool activo);
+        Task EliminarAsync(int id);
     }
 }

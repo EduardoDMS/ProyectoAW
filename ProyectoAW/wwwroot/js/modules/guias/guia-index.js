@@ -315,7 +315,12 @@ function inicializarEventos() {
     document.getElementById('slcOperacion').addEventListener('change', filtrarGuia);
     document.getElementById('slcEstado').addEventListener('change', filtrarGuia);
     document.getElementById('btnLimpiarFiltros').addEventListener('click', limpiarFiltros);
-    document.getElementById('slcMotivoGuia').addEventListener('change', actualizarCamposMotivo);
+    document.getElementById('slcMotivoGuia').addEventListener('change', () => {
+        actualizarCamposMotivo();
+    });
+    document.getElementById('slcMotivoGuiaEditar').addEventListener('change', () => {
+        actualizarCamposMotivo('Editar');
+    });
 
     document.getElementById('btnAgregarProducto').addEventListener('click', () => {
         agregarProductoGuia('tbodyProductosGuia');
@@ -328,8 +333,9 @@ function inicializarEventos() {
     document.getElementById('tbodyProductosGuiaEditar').addEventListener('click', eliminarProductoGuia);
 }
 
-function actualizarCamposMotivo() {
-    const idMotivo = Number(document.getElementById('slcMotivoGuia').value);
+// Para crear y editar
+function actualizarCamposMotivo(sufijo='') {
+    const idMotivo = Number(document.getElementById(`slcMotivoGuia${sufijo}`).value);
     
     const motivo = motivosGuia.find(item => item.idMotivoGuia == idMotivo);
 
@@ -341,8 +347,8 @@ function actualizarCamposMotivo() {
     ];
 
     campos.forEach(campo => {
-        const contenedor = document.getElementById(campo.div);
-        const select = document.getElementById(campo.select);
+        const contenedor = document.getElementById(`${campo.div}${sufijo}`);
+        const select = document.getElementById(`${campo.select}${sufijo}`);
         const mostrar = campo.requerido === true;
 
         contenedor.classList.toggle('d-none', !mostrar);

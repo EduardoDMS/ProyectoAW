@@ -12,6 +12,6 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
         Task<UbicacionDto> CrearUbicacionAsync(CrearUbicacionDto dto);
         Task<bool> ActualizarAsync(int id, ActualizarUbicacionDto dto);
         Task<bool> CambiarEstadoAsync(int id, bool activo);
-
+        Task EliminarAsync(int idEliminar);
     }
 }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProyectoAW.Infrastructure.Data;
 using ProyectoAW.Modules.Guias.Entities;
+using ProyectoAW.Modules.Maestros.Operaciones.Entities;
 
 namespace ProyectoAW.Modules.Guias.Repositories;
 
@@ -84,5 +85,26 @@ public class GuiaRepository : IGuiaRepository
                     .Where(g => g.IdTipoOperacionGuia == idTipoOperacion)
                     .AsNoTracking()
                     .ToListAsync();
+    }
+
+    public async Task<Dictionary<int, int>> ContarGuiasPorEstadoAsync()
+    {
+        return await _context.Guias.AsNoTracking()
+                                   .GroupBy(g => g.IdEstadoGuia)
+                                   .Select(grupo => new { Estado = grupo.Key, Total = grupo.Count() })
+                                   .ToDictionaryAsync(x => x.Estado, x => x.Total);
+    }
+
+
+    public async Task<Dictionary<int, int>> ContarGuiasOperadorPorEstadoAsync(int idOperador)
+    {
+        return await _context.Guias
+                                   .AsNoTracking()
+                                   .Where(g => g.IdUsuarioModificacion == idOperador &&
+                                               (g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada ||
+                                               g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida))
+                                   .GroupBy(g => g.IdEstadoGuia)
+                                   .Select(grupo => new { Estado = grupo.Key, Total = grupo.Count() })
+                                   .ToDictionaryAsync(x => x.Estado, x => x.Total);
     }
 }

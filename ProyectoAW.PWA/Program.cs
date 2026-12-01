@@ -10,7 +10,7 @@ builder.Services.AddControllersWithViews().AddRazorOptions(options =>
     options.ViewLocationExpanders.Add(new ModuleViewLocationExpander());
 });
 
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie();
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(); 
 
 var app = builder.Build();
 

@@ -24,8 +24,9 @@ public class TransactionManager : ITransactionManager
         Func<CancellationToken, Task> operation,
         CancellationToken ct = default)
     {
-        await using var tx = await _context.Database.BeginTransactionAsync(
-            ct);
+        await using var tx = Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.BeginTransaction(
+            _context.Database,
+            System.Data.IsolationLevel.Serializable);
 
         await operation(ct);
 
