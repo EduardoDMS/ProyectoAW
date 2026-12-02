@@ -9,9 +9,11 @@
   <ItemGroup>
     <Folder Include="Infrastructure\Api\" />
     <Folder Include="Modules\Home\" />
-    <Folder Include="Modules\Seguridad\" />
     <Folder Include="wwwroot\js\modules\ajustes\" />
-    <Folder Include="wwwroot\js\modules\seguridad\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.23.0" />
   </ItemGroup>
 
 </Project>

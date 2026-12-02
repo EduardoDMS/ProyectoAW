@@ -225,6 +225,10 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+
+
+    //lo consume unicamente Operador
+    [Authorize(Policy = "Stocks.ver")]
     [HttpGet("resumen")]
     public async Task<IActionResult> ObtenerResumen() 
     {
@@ -256,6 +260,8 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+    // Loconsumeunicamenteoperador
+    [Authorize(Policy = "Stocks.ver")]
     [HttpGet("guias-operador/resumen")]
     public async Task<IActionResult> ObtenerMiResumen()
     {
@@ -287,4 +293,68 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+
+    [Authorize(Policy = "Stocks.ver")]
+    [HttpGet("entrada/pendiente")]
+    public async Task<IActionResult> ListarGuiasEntradaPendiente()
+    {
+        try
+        {
+            var guiasEntradaPendiente = await _service.ListarGuiasEntradaPendienteAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Listado de guias de entrada pendiente obtenido correctamente",
+                Datos = guiasEntradaPendiente
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
+            });
+        }
+    }
+
+    [Authorize(Policy = "Stocks.ver")]
+    [HttpGet("salida/pendiente")]
+    public async Task<IActionResult> ListarGuiasSalidaPendiente()
+    {
+        try
+        {
+            var guiasSalidaPendiente = await _service.ListarGuiasSalidaPendienteAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Listado de guias de salida pendiente obtenido correctamente",
+                Datos = guiasSalidaPendiente
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
+            });
+        }
+    }   
 }

@@ -14,4 +14,8 @@ public interface IGuiaService
 
     Task<ResumenGuiasDto> ObtenerResumenGuiasAsync();
     Task<ResumenOperadorDto> ObtenerMiResumenAsync();
+
+    Task<List<GuiaDto>> ListarGuiasEntradaPendienteAsync();
+    Task<List<GuiaDto>> ListarGuiasSalidaPendienteAsync();
+
 }

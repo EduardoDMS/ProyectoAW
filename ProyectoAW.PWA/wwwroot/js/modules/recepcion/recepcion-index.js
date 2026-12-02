@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // CARGA DE DATOS
 async function cargarGuiasRecepcion() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/guias`, {
+        const response = await fetch(`${API_BASE_URL}/api/guias/entrada/pendiente`, {
             credentials: "include"
         });
 
