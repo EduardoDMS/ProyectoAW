@@ -17,4 +17,7 @@ public interface IGuiaRepository
 
     Task<Dictionary<int, int>> ContarGuiasOperadorPorEstadoAsync(int idOperador);
 
+    // XD
+    Task<List<Guia>> ListarGuiaEntradaPendiente();
+    Task<List<Guia>> ListarGuiaSalidaPendiente();
 }

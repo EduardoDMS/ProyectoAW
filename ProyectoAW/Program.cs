@@ -62,6 +62,7 @@ using System.Text;
 using System.Transactions;
 using ProyectoAW.Modules.Maestros.MotivosGuia.Services;
 using ProyectoAW.Modules.Maestros.MotivosGuia.Repositories;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -151,6 +152,11 @@ builder.Services.AddScoped<ValidacionesUbicacion>();
 
 builder.Services.AddHttpContextAccessor(); // no
 
+var jwtKey = builder.Configuration["Jwt:Key"];
+if(string.IsNullOrWhiteSpace(jwtKey) || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+{
+    throw new InvalidOperationException("Jwt: Key debe tener al menos 32 bytes");
+}
 
 builder.Services
     .AddAuthentication(options =>
@@ -196,12 +202,45 @@ builder.Services
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
 
+            RequireExpirationTime = true,
+            RequireSignedTokens= true,
+            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
+            ClockSkew=TimeSpan.Zero,
+
             ValidIssuer = builder.Configuration["Jwt:Issuer"],
             ValidAudience = builder.Configuration["Jwt:Audience"],
+            //IssuerSigningKey = new SymmetricSecurityKey(
+            //    Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)
+            //)
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            NameClaimType = ClaimTypes.Name,
+            RoleClaimType = ClaimTypes.Role
 
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)
-            )
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async context =>
+            {
+                var idUsuarioClaim = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                var idRolClaim = context.Principal?.FindFirstValue("IdRol");
+
+                if (!int.TryParse(idUsuarioClaim, out var idUsuario))
+                {
+                    context.Fail("Token sin usuario válido.");
+                    return;
+                }
+
+                var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var usuario = await db.Usuarios
+                    .AsNoTracking()
+                    .Where(u => u.IdUsuario == idUsuario)
+                    .Select(u => new { u.Activo, u.IdRol })
+                    .FirstOrDefaultAsync();
+
+                if (usuario is null || !usuario.Activo || idRolClaim != usuario.IdRol.ToString())
+                    context.Fail("Sesión inválida.");
+            }
         };
     });
 
@@ -251,6 +290,8 @@ using (var scope = app.Services.CreateScope())
     await dbContext.Database.MigrateAsync();
     await UsuarioConfiguration.CrearAdminSiUsuariosVacioAsync(dbContext);
 }
+
+
 
 
 // Configure the HTTP request pipeline.

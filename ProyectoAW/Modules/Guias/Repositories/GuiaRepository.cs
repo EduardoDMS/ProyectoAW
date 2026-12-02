@@ -121,4 +121,18 @@ public class GuiaRepository : IGuiaRepository
     {
         return await _context.Guias.AsNoTracking().CountAsync(g => g.IdEstadoGuia == EstadoGuiasIds.Pendiente && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida);
     }
+
+    public async Task<List<Guia>> ListarGuiaEntradaPendiente()
+    {
+        return await ConsultaGuias().AsNoTracking()
+            .Where(g => g.IdEstadoGuia == EstadoGuiasIds.Pendiente && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada)
+            .ToListAsync();
+    }
+
+    public Task<List<Guia>> ListarGuiaSalidaPendiente()
+    {
+        return ConsultaGuias().AsNoTracking()
+            .Where(g => g.IdEstadoGuia == EstadoGuiasIds.Pendiente && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida)
+            .ToListAsync();
+    }
 }

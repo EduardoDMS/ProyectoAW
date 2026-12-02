@@ -401,7 +401,6 @@ public class GuiaService : IGuiaService
        
     }
 
-
     public async Task<ResumenOperadorDto> ObtenerMiResumenAsync()
     {
         await _validacionesGuia.ExigirOperadorAsync();
@@ -415,6 +414,80 @@ public class GuiaService : IGuiaService
             Total = conteos.Values.Sum()
         };
     }
+
+
+    public async Task<List<GuiaDto>> ListarGuiasEntradaPendienteAsync()
+    {
+        var guias = await _repository.ListarGuiaEntradaPendiente();
+        return guias.Select(guia => new GuiaDto
+        {
+            IdGuia = guia.IdGuia,
+            NumeroGuia = guia.NumeroGuia,
+            IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
+            TipoOperacion = guia.TipoOperacion.Nombre ?? string.Empty,
+            IdMotivoGuia = guia.IdMotivoGuia,
+            IdGuiaRelacionada = guia.IdGuiaRelacionada,
+            Motivo = guia.Motivo?.NombreMotivo ?? string.Empty,
+            Estado = guia.Estado.Nombre,
+            IdProveedor = guia.IdProveedor,
+            Proveedor = guia.Proveedor?.RazonSocial,
+            IdCliente = guia.IdCliente,
+            Cliente = guia.Cliente?.RazonSocial,
+            IdAlmacenOrigen = guia.IdAlmacenOrigen,
+            AlmacenOrigen = guia.AlmacenOrigen?.Nombre,
+            IdAlmacenDestino = guia.IdAlmacenDestino,
+            AlmacenDestino = guia.AlmacenDestino?.Nombre,
+            FechaProgramada = guia.FechaProgramada,
+            TipoDocumentoReferencia = guia.TipoDocumentoReferencia,
+            NumeroDocumentoReferencia = guia.NumeroDocumentoReferencia,
+            Observacion = guia.Observacion,
+            Detalles = guia.Detalles.Select(detalle => new DetalleGuiaDto
+            {
+                IdProducto = detalle.IdProducto,
+                Producto = detalle.Producto.Nombre,
+                CodProducto = detalle.Producto.Codigo,
+                Cantidad = detalle.Cantidad
+            }).ToList()
+        }).ToList();
+    }
+
+    public async Task<List<GuiaDto>> ListarGuiasSalidaPendienteAsync()
+    {
+        var guias = await _repository.ListarGuiaSalidaPendiente();
+        return guias.Select(guia => new GuiaDto
+        {
+            IdGuia = guia.IdGuia,
+            NumeroGuia = guia.NumeroGuia,
+            IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
+            TipoOperacion = guia.TipoOperacion.Nombre,
+            IdMotivoGuia = guia.IdMotivoGuia,
+            IdGuiaRelacionada = guia.IdGuiaRelacionada,
+            Motivo = guia.Motivo?.NombreMotivo ?? string.Empty,
+            Estado = guia.Estado.Nombre,
+            IdProveedor = guia.IdProveedor,
+            Proveedor = guia.Proveedor?.RazonSocial,
+            IdCliente = guia.IdCliente,
+            Cliente = guia.Cliente?.RazonSocial,
+            IdAlmacenOrigen = guia.IdAlmacenOrigen,
+            AlmacenOrigen = guia.AlmacenOrigen?.Nombre,
+            IdAlmacenDestino = guia.IdAlmacenDestino,
+            AlmacenDestino = guia.AlmacenDestino?.Nombre,
+            FechaProgramada = guia.FechaProgramada,
+            TipoDocumentoReferencia = guia.TipoDocumentoReferencia,
+            NumeroDocumentoReferencia = guia.NumeroDocumentoReferencia,
+            Observacion = guia.Observacion,
+            Detalles = guia.Detalles.Select(detalle => new DetalleGuiaDto
+            {
+                IdProducto = detalle.IdProducto,
+                Producto = detalle.Producto.Nombre,
+                CodProducto = detalle.Producto.Codigo,
+                Cantidad = detalle.Cantidad
+            }).ToList()
+        }).ToList();
+    }
+
+
+
 
 
 
@@ -578,6 +651,7 @@ public class GuiaService : IGuiaService
         if (idAlmacenOrigen == idAlmacenDestino)
             throw new NegocioException("El almacén de origen y destino del traslado deben ser diferentes.");
     }
+
 
 
 

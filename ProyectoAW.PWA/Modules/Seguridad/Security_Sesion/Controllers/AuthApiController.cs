@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
-using System.Text;
 using System.Text.Json;
 using ProyectoAW.PWA.Modules.Seguridad.Security_Sesion.Dtos.Response;
 using System.IdentityModel.Tokens.Jwt;
