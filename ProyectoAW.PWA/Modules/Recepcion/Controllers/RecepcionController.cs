@@ -11,5 +11,12 @@ namespace ProyectoAW.PWA.Modules.Recepcion.Controllers
             RouteData.Values["viewModule"] = "Recepcion";
             return View();
         }
+
+        [HttpGet("Detalle")]
+        public IActionResult Detalle(int id)
+        {
+            RouteData.Values["viewModule"] = "Recepcion";
+            return View();
+        }
     }
 }
