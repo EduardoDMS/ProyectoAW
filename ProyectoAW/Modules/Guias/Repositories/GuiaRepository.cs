@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProyectoAW.Infrastructure.Data;
 using ProyectoAW.Modules.Guias.Entities;
+using ProyectoAW.Modules.Maestros.Estados.Entities;
 using ProyectoAW.Modules.Maestros.Operaciones.Entities;
 
 namespace ProyectoAW.Modules.Guias.Repositories;
@@ -89,7 +90,8 @@ public class GuiaRepository : IGuiaRepository
 
     public async Task<Dictionary<int, int>> ContarGuiasPorEstadoAsync()
     {
-        return await _context.Guias.AsNoTracking()
+        return await _context.Guias.Where(g => g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada || g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida)
+                                   .AsNoTracking()
                                    .GroupBy(g => g.IdEstadoGuia)
                                    .Select(grupo => new { Estado = grupo.Key, Total = grupo.Count() })
                                    .ToDictionaryAsync(x => x.Estado, x => x.Total);
@@ -106,5 +108,31 @@ public class GuiaRepository : IGuiaRepository
                                    .GroupBy(g => g.IdEstadoGuia)
                                    .Select(grupo => new { Estado = grupo.Key, Total = grupo.Count() })
                                    .ToDictionaryAsync(x => x.Estado, x => x.Total);
+    }
+
+    public async Task<int> ContarEntradasPendientesAsync()
+    {
+        return await _context.Guias.AsNoTracking()
+                                   .CountAsync(g => g.IdEstadoGuia == EstadoGuiasIds.Pendiente && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada);
+                                   
+    }
+
+    public async Task<int> ContarSalidasPendientesAsync()
+    {
+        return await _context.Guias.AsNoTracking().CountAsync(g => g.IdEstadoGuia == EstadoGuiasIds.Pendiente && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida);
+    }
+
+    public async Task<List<Guia>> ListarGuiaEntradaPendiente()
+    {
+        return await ConsultaGuias().AsNoTracking()
+            .Where(g => g.IdEstadoGuia == EstadoGuiasIds.Pendiente && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada)
+            .ToListAsync();
+    }
+
+    public Task<List<Guia>> ListarGuiaSalidaPendiente()
+    {
+        return ConsultaGuias().AsNoTracking()
+            .Where(g => g.IdEstadoGuia == EstadoGuiasIds.Pendiente && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida)
+            .ToListAsync();
     }
 }
