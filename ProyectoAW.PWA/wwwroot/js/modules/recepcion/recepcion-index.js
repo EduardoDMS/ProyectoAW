@@ -1,14 +1,15 @@
 ﻿// VARIABLES GLOBALES
 
+
 // INICIALIZACION
 document.addEventListener('DOMContentLoaded', () => {
-    cargarGuias();
+    cargarGuiasRecepcion();
 });
 
 // CARGA DE DATOS
-async function cargarGuias() {
+async function cargarGuiasRecepcion() {
     try {
-        const response = await fetch(`${API_BASE_URL}/api/guias`, {
+        const response = await fetch(`${API_BASE_URL}/api/guias/entrada/pendiente`, {
             credentials: "include"
         });
 
@@ -63,6 +64,7 @@ function formatearFecha(fecha) {
 
 function renderizarGuias(guias) {
     const contenedor = document.getElementById('contenedorGuias');
+    const urlDetalle = contenedor.dataset.urlDetalle;
 
     contenedor.innerHTML = '';
 
@@ -76,7 +78,7 @@ function renderizarGuias(guias) {
 
         const card = `   
             <div class="col-md-12 d-flex align-items-stretch">
-                <a class="w-100">
+                <a class="w-100" href="${urlDetalle}?id=${guia.idGuia}">
                     <div class="card w-100">
                         <div class="p-3">
                             <!-- Numero de guia -->
