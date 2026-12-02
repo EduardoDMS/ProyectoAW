@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
@@ -192,6 +193,31 @@ builder.Services
 
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var idUsuarioClaim = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var idRolClaim = context.Principal?.FindFirstValue("IdRol");
+            if (!int.TryParse(idUsuarioClaim, out var idUsuario))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return;
+            }
+
+            var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+            var usuario = await db.Usuarios
+                .AsNoTracking()
+                .Where(u => u.IdUsuario == idUsuario)
+                .Select(u => new { u.Activo, u.IdRol })
+                .FirstOrDefaultAsync();
+
+            if (usuario is null || !usuario.Activo || idRolClaim != usuario.IdRol.ToString())
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     })
     .AddJwtBearer(options =>
     {

@@ -41,7 +41,7 @@ public class AuthController : Controller
 
         if (sesion is null)
         {
-            ModelState.AddModelError( string.Empty, "Usuario o contraseña incorrectos." );
+            ModelState.AddModelError(string.Empty, "Usuario o contraseña incorrectos.");
             ViewBag.ReturnUrl = returnUrl;
             return View(request);
         }
@@ -65,7 +65,7 @@ public class AuthController : Controller
             principal,
             new AuthenticationProperties
             {
-                IsPersistent = true,
+                IsPersistent = false,
                 ExpiresUtc = DateTimeOffset.UtcNow.AddHours(8)
             }
         );
@@ -81,7 +81,7 @@ public class AuthController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
-        await HttpContext.SignOutAsync( CookieAuthenticationDefaults.AuthenticationScheme );
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return RedirectToAction("Login");
     }
 }
