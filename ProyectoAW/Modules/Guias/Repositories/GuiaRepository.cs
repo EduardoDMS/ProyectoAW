@@ -76,6 +76,8 @@ public class GuiaRepository : IGuiaRepository
             .Include(guia => guia.Cliente)
             .Include(guia => guia.AlmacenOrigen)
             .Include(guia => guia.AlmacenDestino)
+            .Include(guia => guia.UsuarioRegistro)
+            .Include(guia => guia.UsuarioLectura)
             .Include(guia => guia.Detalles)
             .ThenInclude(detalle => detalle.Producto);
     }

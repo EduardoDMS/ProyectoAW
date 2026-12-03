@@ -226,7 +226,7 @@ public class GuiaApiController : ControllerBase
     }
 
 
-
+    // pertenecen al flujo del operador pero como no se obtiene esta data del movimiento preferiblemente lo dejo aqui donde la data es directa 
     //lo consume unicamente Operador
     [Authorize(Policy = "Stocks.ver")]
     [HttpGet("resumen")]

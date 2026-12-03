@@ -1,6 +1,7 @@
 using ProyectoAW.Modules.Guias.Entities;
 using ProyectoAW.Modules.Stocks.Entities;
 using ProyectoAW.Modules.Maestros.Ubicaciones.Entities;
+using ProyectoAW.Modules.Maestros.Productos.Entities;
 
 namespace ProyectoAW.Modules.Stocks.Repositories
 {
@@ -17,8 +18,23 @@ namespace ProyectoAW.Modules.Stocks.Repositories
         Task<bool> ExisteOperadorAsync(int idOperador);
         Task<bool> TieneUbicacionesDeDespacho(int idAlmacen);
         Task<string?> ObtenerCodigoProductoAsync(int idProducto);
+        Task<Producto?> ObtenerProductoPorCodigoAsync(string codigo);
+        Task<Ubicacion?> ObtenerUbicacionActivaPorCodigoAsync(int idAlmacen, string codigo);
+        Task<IReadOnlyList<RecepcionProductoGuia>> ListarRecepcionesProductoAsync(int idGuia);
+        Task<RecepcionProductoGuia?> ObtenerRecepcionProductoAsync(int idGuia, int idProducto);
+        Task<RecepcionProductoGuia?> ObtenerRecepcionProductoConUbicacionesAsync(int idGuia, int idProducto);
+        void AgregarRecepcionProducto(RecepcionProductoGuia recepcion);
+        void EliminarRecepcionProducto(RecepcionProductoGuia recepcion);
+        void AgregarUbicacionRecepcion(UbicacionRecepcionGuia ubicacion);
+        void EliminarUbicacionRecepcion(UbicacionRecepcionGuia ubicacion);
         Task<long> ObtenerCantidadStockAsync(int idUbicacion, int idProducto);
         Task<long> ObtenerCantidadLeidaAsync(int idGuia, int idProducto,int idUbicacion);
+        Task<IReadOnlyList<LecturaGuia>> ListarPreparacionesSalidaAsync(int idGuia, int idProducto);
+        Task<IReadOnlyList<AsignacionDespachoSalidaGuia>> ListarAsignacionesDespachoAsync(int idGuia);
+        Task<AsignacionDespachoSalidaGuia?> ObtenerAsignacionDespachoAsync(int idGuia, int idOperador, int idAsignacion);
+        Task<int> ObtenerCantidadDespachadaAsync(long idLecturaGuia);
+        void AgregarAsignacionDespacho(AsignacionDespachoSalidaGuia asignacion);
+        void EliminarAsignacionDespacho(AsignacionDespachoSalidaGuia asignacion);
         Task GuardarCambiosAsync();
         void AgregarLectura(LecturaGuia lectura);
         void EliminarLectura(LecturaGuia lectura);

@@ -47,6 +47,9 @@ namespace ProyectoAW.Infrastructure.Data
         public DbSet<MovimientoStock> MovimientoStock => Set<MovimientoStock>();
         public DbSet<StockUbicacion> StockUbicacion => Set<StockUbicacion>();
         public DbSet<LecturaGuia> LecturasGuia => Set<LecturaGuia>();
+        public DbSet<RecepcionProductoGuia> RecepcionesProductosGuia => Set<RecepcionProductoGuia>();
+        public DbSet<UbicacionRecepcionGuia> UbicacionesRecepcionGuia => Set<UbicacionRecepcionGuia>();
+        public DbSet<AsignacionDespachoSalidaGuia> AsignacionesDespachoSalidaGuia => Set<AsignacionDespachoSalidaGuia>();
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

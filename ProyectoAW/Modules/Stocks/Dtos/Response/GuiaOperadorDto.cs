@@ -14,6 +14,7 @@ namespace ProyectoAW.Modules.Stocks.Dtos.Response
         public bool RequiereCliente { get; set; }
         public bool RequiereAlmacenOrigen { get; set; }
         public bool RequiereAlmacenDestino { get; set; }
+        public bool TieneUbicacionesDespacho { get; set; }
         public string? TipoTercero { get; set; }
         public string? NombreTercero { get; set; }
         public string? NombreAlmacenOrigen { get; set; }

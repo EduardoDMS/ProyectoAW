@@ -10,7 +10,7 @@ using ProyectoAW.Modules.Maestros.MotivosGuia.Repositories;
 using ProyectoAW.Modules.Maestros.Operaciones.Entities;
 using ProyectoAW.Modules.Maestros.TipoComportamientos.Entities;
 using ProyectoAW.Modules.Seguridad.Security_Session.Permisos.HttpAuth;
-using ProyectoAW.Modules.Stocks.Entities;
+using ProyectoAW.Modules.Seguridad.Usuarios.Entitites;
 using ProyectoAW.Modules.Stocks.Repositories;
 using ProyectoAW.Modules.Stocks.Validacion;
 
@@ -44,8 +44,11 @@ public class GuiaService : IGuiaService
     public async Task<List<GuiaDto>> ObtenerTodosAsync()
     {
         var guias = await _repository.ObtenerTodosAsync();
-        return guias.Select( guia => new GuiaDto
+        return guias.Select(guia => new GuiaDto
         {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -79,8 +82,11 @@ public class GuiaService : IGuiaService
     public async Task<List<GuiaDto>> ListarGuiasXtipoOperacionAsync(int idTipoOperacionGuia)
     {
         var guiasOperacion = await _repository.ListarGuiasTipoOperacionAsync(idTipoOperacionGuia);
-        return guiasOperacion.Select( guia => new GuiaDto
+        return guiasOperacion.Select(guia => new GuiaDto
         {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             TipoOperacion = guia.TipoOperacion.Nombre,
@@ -120,6 +126,8 @@ public class GuiaService : IGuiaService
         return new GuiaDto
         {
             IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -149,7 +157,7 @@ public class GuiaService : IGuiaService
             }).ToList()
         };
     }
-    
+
     public async Task<GuiaDto> CrearAsync(CrearGuiaDto request)
     {
         // obtienes el valor del usuario que esta en sesion 
@@ -249,6 +257,9 @@ public class GuiaService : IGuiaService
             ?? throw new NegocioException("No se pudo recuperar la guía creada.");
         return new GuiaDto
         {
+            IdUsuarioRegistro = guiaCreada.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guiaCreada.UsuarioRegistro),
+            NombreUsuarioLectura = guiaCreada.UsuarioLectura is null ? null : NombreCompleto(guiaCreada.UsuarioLectura),
             IdGuia = guiaCreada.IdGuia,
             NumeroGuia = guiaCreada.NumeroGuia,
             TipoOperacion = guiaCreada.TipoOperacion.Nombre,
@@ -278,7 +289,7 @@ public class GuiaService : IGuiaService
             }).ToList()
         };
     }
-    
+
 
 
 
@@ -294,7 +305,7 @@ public class GuiaService : IGuiaService
             request.IdCliente,
             request.IdAlmacenOrigen,
             request.IdAlmacenDestino);
-            
+
         var detallesNuevos = CrearDetallesNormalizados(request.Detalles);
         await _transactions.ExecuteSerializableAsync(async _ =>
         {
@@ -398,7 +409,7 @@ public class GuiaService : IGuiaService
             TotalSalidas = await _repository.ContarSalidasPendientesAsync(),
             Total = conteos.Values.Sum()
         };
-       
+
     }
 
     public async Task<ResumenOperadorDto> ObtenerMiResumenAsync()
@@ -421,6 +432,9 @@ public class GuiaService : IGuiaService
         var guias = await _repository.ListarGuiaEntradaPendiente();
         return guias.Select(guia => new GuiaDto
         {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -456,6 +470,9 @@ public class GuiaService : IGuiaService
         var guias = await _repository.ListarGuiaSalidaPendiente();
         return guias.Select(guia => new GuiaDto
         {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -492,6 +509,8 @@ public class GuiaService : IGuiaService
 
 
     #region Metodos de validacion
+
+
     private async Task ReemplazarCompromisoAsync(Guia? guiaAnterior, Guia? guiaNuevo)
     {
         // por como vemos cuando se crea una guia de salida se esta pasando guiaAnterior como null sin embargo cuando se edita una guia esta si devuelve su estdo actual de guiaAnterior
@@ -651,6 +670,9 @@ public class GuiaService : IGuiaService
         if (idAlmacenOrigen == idAlmacenDestino)
             throw new NegocioException("El almacén de origen y destino del traslado deben ser diferentes.");
     }
+
+    private static string NombreCompleto(Usuario? usuario) =>
+        usuario is null ? string.Empty : $"{usuario.Nombre} {usuario.Apellido}".Trim();
 
 
 

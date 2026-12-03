@@ -146,6 +146,61 @@ namespace ProyectoAW.Modules.Stocks.Repositories
                             .FirstOrDefaultAsync();
         }
 
+        public Task<Producto?> ObtenerProductoPorCodigoAsync(string codigo)
+        {
+            var codigoNormalizado = codigo.Trim();
+            return _context.Productos.AsNoTracking()
+                .Include(pr => pr.UnidadMedida)
+                .FirstOrDefaultAsync(producto => producto.Codigo == codigoNormalizado);
+                    
+        }
+
+        public Task<Ubicacion?> ObtenerUbicacionActivaPorCodigoAsync(int idAlmacen, string codigo)
+        {
+            var codigoNormalizado = codigo.Trim();
+            return _context.Ubicaciones.AsNoTracking()
+                .FirstOrDefaultAsync(ubicacion => ubicacion.IdAlmacen == idAlmacen &&
+                    ubicacion.Activo && ubicacion.Codigo == codigoNormalizado);
+        }
+
+        public async Task<IReadOnlyList<RecepcionProductoGuia>> ListarRecepcionesProductoAsync(int idGuia)
+        {
+            return await _context.RecepcionesProductosGuia.AsNoTracking()
+                .Include(recepcion => recepcion.Producto)
+                .Include(recepcion => recepcion.Ubicaciones)
+                    .ThenInclude(ubicacion => ubicacion.UbicacionDestino)
+                .Where(recepcion => recepcion.IdGuia == idGuia)
+                .OrderBy(recepcion => recepcion.Producto!.Codigo)
+                .ToListAsync();
+        }
+
+        public Task<RecepcionProductoGuia?> ObtenerRecepcionProductoAsync(int idGuia, int idProducto)
+        {
+            return _context.RecepcionesProductosGuia
+                .FirstOrDefaultAsync(recepcion => recepcion.IdGuia == idGuia &&
+                    recepcion.IdProducto == idProducto);
+        }
+
+        public Task<RecepcionProductoGuia?> ObtenerRecepcionProductoConUbicacionesAsync(int idGuia, int idProducto)
+        {
+            return _context.RecepcionesProductosGuia
+                .Include(recepcion => recepcion.Ubicaciones)
+                .FirstOrDefaultAsync(recepcion => recepcion.IdGuia == idGuia &&
+                    recepcion.IdProducto == idProducto);
+        }
+
+        public void AgregarRecepcionProducto(RecepcionProductoGuia recepcion) =>
+            _context.RecepcionesProductosGuia.Add(recepcion);
+
+        public void EliminarRecepcionProducto(RecepcionProductoGuia recepcion) =>
+            _context.RecepcionesProductosGuia.Remove(recepcion);
+
+        public void AgregarUbicacionRecepcion(UbicacionRecepcionGuia ubicacion) =>
+            _context.UbicacionesRecepcionGuia.Add(ubicacion);
+
+        public void EliminarUbicacionRecepcion(UbicacionRecepcionGuia ubicacion) =>
+            _context.UbicacionesRecepcionGuia.Remove(ubicacion);
+
         public async Task<long> ObtenerCantidadStockAsync(int idUbicacion, int idProducto)
         {
             return await _context.StockUbicacion
@@ -166,6 +221,30 @@ namespace ProyectoAW.Modules.Stocks.Repositories
                                  .SumAsync(lectura => (long?)lectura.Cantidad) ?? 0L;
 
         }
+
+        public async Task<IReadOnlyList<LecturaGuia>> ListarPreparacionesSalidaAsync(int idGuia, int idProducto) =>
+            await _context.LecturasGuia.Include(x => x.UbicacionOrigen).Where(x => x.IdGuia == idGuia && x.IdProducto == idProducto)
+                .OrderBy(x => x.IdLecturaGuia).ToListAsync();
+
+        public async Task<IReadOnlyList<AsignacionDespachoSalidaGuia>> ListarAsignacionesDespachoAsync(int idGuia) =>
+            await _context.AsignacionesDespachoSalidaGuia
+                .Include(x => x.Lectura).Include(x => x.UbicacionDespacho)
+                .Where(x => x.Lectura!.IdGuia == idGuia).ToListAsync();
+
+        public Task<AsignacionDespachoSalidaGuia?> ObtenerAsignacionDespachoAsync(int idGuia, int idOperador, int idAsignacion) =>
+            _context.AsignacionesDespachoSalidaGuia.Include(x => x.Lectura)
+                .FirstOrDefaultAsync(x => x.IdAsignacionDespachoSalidaGuia == idAsignacion &&
+                    x.Lectura!.IdGuia == idGuia && x.Lectura.IdUsuarioOperador == idOperador);
+
+        public async Task<int> ObtenerCantidadDespachadaAsync(long idLecturaGuia) =>
+            await _context.AsignacionesDespachoSalidaGuia.Where(x => x.IdLecturaGuia == idLecturaGuia)
+                .SumAsync(x => (int?)x.Cantidad) ?? 0;
+
+        public void AgregarAsignacionDespacho(AsignacionDespachoSalidaGuia asignacion) =>
+            _context.AsignacionesDespachoSalidaGuia.Add(asignacion);
+
+        public void EliminarAsignacionDespacho(AsignacionDespachoSalidaGuia asignacion) =>
+            _context.AsignacionesDespachoSalidaGuia.Remove(asignacion);
 
         public Task<bool> TieneUbicacionesDeDespacho(int idAlmacen)
         {

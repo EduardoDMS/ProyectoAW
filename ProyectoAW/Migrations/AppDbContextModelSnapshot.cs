@@ -845,6 +845,36 @@ namespace ProyectoAW.Migrations
                     b.ToTable("Usuarios");
                 });
 
+            modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.AsignacionDespachoSalidaGuia", b =>
+                {
+                    b.Property<int>("IdAsignacionDespachoSalidaGuia")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdAsignacionDespachoSalidaGuia"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<long>("IdLecturaGuia")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("IdUbicacionDespacho")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdAsignacionDespachoSalidaGuia");
+
+                    b.HasIndex("IdUbicacionDespacho");
+
+                    b.HasIndex("IdLecturaGuia", "IdUbicacionDespacho")
+                        .IsUnique();
+
+                    b.ToTable("AsignacionDespachoSalidaGuia", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AsignacionDespachoSalidaGuia_Cantidad", "Cantidad > 0");
+                        });
+                });
+
             modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.LecturaGuia", b =>
                 {
                     b.Property<long>("IdLecturaGuia")
@@ -980,6 +1010,72 @@ namespace ProyectoAW.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.RecepcionProductoGuia", b =>
+                {
+                    b.Property<int>("IdRecepcionProductoGuia")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdRecepcionProductoGuia"));
+
+                    b.Property<int>("CantidadRecibida")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CodigoLeido")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("EsProductoExtra")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("FechaRegistroUtc")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<int>("IdGuia")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdProducto")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUsuarioOperador")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Lote")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("MotivoProductoExtra")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Observacion")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Serie")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("IdRecepcionProductoGuia");
+
+                    b.HasIndex("IdProducto");
+
+                    b.HasIndex("IdUsuarioOperador");
+
+                    b.HasIndex("IdGuia", "FechaRegistroUtc");
+
+                    b.HasIndex("IdGuia", "IdProducto")
+                        .IsUnique();
+
+                    b.ToTable("RecepcionProductoGuia", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_RecepcionProductoGuia_Cantidad", "CantidadRecibida >= 0");
+                        });
+                });
+
             modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.StockAlmacen", b =>
                 {
                     b.Property<int>("IdStockAlmacen")
@@ -987,19 +1083,6 @@ namespace ProyectoAW.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdStockAlmacen"));
-
-                    b.Property<int>("StockActual")
-                        .HasColumnType("int");
-
-                    b.Property<int>("StockComprometido")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(0);
-
-                    b.Property<int>("StockDisponible")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(0);
 
                     b.Property<string>("FechaUltimoRegitro")
                         .IsRequired()
@@ -1014,6 +1097,19 @@ namespace ProyectoAW.Migrations
                     b.Property<int>("IdProducto")
                         .HasColumnType("int");
 
+                    b.Property<int>("StockActual")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StockComprometido")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
+                    b.Property<int>("StockDisponible")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.HasKey("IdStockAlmacen");
 
                     b.HasIndex("IdProducto");
@@ -1024,9 +1120,12 @@ namespace ProyectoAW.Migrations
                     b.ToTable("StockAlmacen", null, t =>
                         {
                             t.HasCheckConstraint("CK_StockAlmacen_StockActual_NoNegativo", "StockActual >= 0");
+
                             t.HasCheckConstraint("CK_StockAlmacen_StockComprometido_NoNegativo", "StockComprometido >= 0");
-                            t.HasCheckConstraint("CK_StockAlmacen_StockDisponible_NoNegativo", "StockDisponible >= 0");
+
                             t.HasCheckConstraint("CK_StockAlmacen_StockDisponible_Calculado", "StockDisponible = StockActual - StockComprometido");
+
+                            t.HasCheckConstraint("CK_StockAlmacen_StockDisponible_NoNegativo", "StockDisponible >= 0");
                         });
                 });
 
@@ -1064,6 +1163,36 @@ namespace ProyectoAW.Migrations
                     b.ToTable("StockUbicacion", null, t =>
                         {
                             t.HasCheckConstraint("CK_StockUbicacion_Cantidad", "CantidadActual >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.UbicacionRecepcionGuia", b =>
+                {
+                    b.Property<int>("IdUbicacionRecepcionGuia")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdUbicacionRecepcionGuia"));
+
+                    b.Property<int>("Cantidad")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdRecepcionProductoGuia")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdUbicacionDestino")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdUbicacionRecepcionGuia");
+
+                    b.HasIndex("IdUbicacionDestino");
+
+                    b.HasIndex("IdRecepcionProductoGuia", "IdUbicacionDestino")
+                        .IsUnique();
+
+                    b.ToTable("UbicacionRecepcionGuia", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_UbicacionRecepcionGuia_Cantidad", "Cantidad > 0");
                         });
                 });
 
@@ -1130,12 +1259,12 @@ namespace ProyectoAW.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", null)
+                    b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", "UsuarioLectura")
                         .WithMany()
                         .HasForeignKey("IdUsuarioModificacion")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", null)
+                    b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", "UsuarioRegistro")
                         .WithMany()
                         .HasForeignKey("IdUsuarioRegistro")
                         .OnDelete(DeleteBehavior.Restrict)
@@ -1156,6 +1285,10 @@ namespace ProyectoAW.Migrations
                     b.Navigation("Proveedor");
 
                     b.Navigation("TipoOperacion");
+
+                    b.Navigation("UsuarioLectura");
+
+                    b.Navigation("UsuarioRegistro");
                 });
 
             modelBuilder.Entity("ProyectoAW.Modules.Maestros.Clientes.Entities.Cliente", b =>
@@ -1289,6 +1422,25 @@ namespace ProyectoAW.Migrations
                     b.Navigation("rol");
                 });
 
+            modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.AsignacionDespachoSalidaGuia", b =>
+                {
+                    b.HasOne("ProyectoAW.Modules.Stocks.Entities.LecturaGuia", "Lectura")
+                        .WithMany()
+                        .HasForeignKey("IdLecturaGuia")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProyectoAW.Modules.Maestros.Ubicaciones.Entities.Ubicacion", "UbicacionDespacho")
+                        .WithMany()
+                        .HasForeignKey("IdUbicacionDespacho")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Lectura");
+
+                    b.Navigation("UbicacionDespacho");
+                });
+
             modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.LecturaGuia", b =>
                 {
                     b.HasOne("ProyectoAW.Modules.Guias.Entities.Guia", "Guia")
@@ -1387,6 +1539,33 @@ namespace ProyectoAW.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.RecepcionProductoGuia", b =>
+                {
+                    b.HasOne("ProyectoAW.Modules.Guias.Entities.Guia", "Guia")
+                        .WithMany()
+                        .HasForeignKey("IdGuia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProyectoAW.Modules.Maestros.Productos.Entities.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("IdProducto")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", "UsuarioOperador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioOperador")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Guia");
+
+                    b.Navigation("Producto");
+
+                    b.Navigation("UsuarioOperador");
+                });
+
             modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.StockAlmacen", b =>
                 {
                     b.HasOne("ProyectoAW.Modules.Maestros.Almacenes.Entities.Almacen", "Almacen")
@@ -1423,6 +1602,25 @@ namespace ProyectoAW.Migrations
                     b.Navigation("Producto");
 
                     b.Navigation("Ubicacion");
+                });
+
+            modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.UbicacionRecepcionGuia", b =>
+                {
+                    b.HasOne("ProyectoAW.Modules.Stocks.Entities.RecepcionProductoGuia", "RecepcionProducto")
+                        .WithMany("Ubicaciones")
+                        .HasForeignKey("IdRecepcionProductoGuia")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ProyectoAW.Modules.Maestros.Ubicaciones.Entities.Ubicacion", "UbicacionDestino")
+                        .WithMany()
+                        .HasForeignKey("IdUbicacionDestino")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RecepcionProducto");
+
+                    b.Navigation("UbicacionDestino");
                 });
 
             modelBuilder.Entity("ProyectoAW.Modules.Guias.Entities.Guia", b =>
@@ -1494,6 +1692,11 @@ namespace ProyectoAW.Migrations
             modelBuilder.Entity("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", b =>
                 {
                     b.Navigation("MovimientoStock");
+                });
+
+            modelBuilder.Entity("ProyectoAW.Modules.Stocks.Entities.RecepcionProductoGuia", b =>
+                {
+                    b.Navigation("Ubicaciones");
                 });
 #pragma warning restore 612, 618
         }
