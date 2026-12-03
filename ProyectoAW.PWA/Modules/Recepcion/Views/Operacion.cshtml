@@ -1,0 +1,316 @@
+﻿@{
+    ViewData["Title"] = "Operación de guía";
+    ViewData["Description"] = "Realice el procedimiento de recepción de la guía";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Titulo -->
+<div class="row mb-3">
+    <div class="col-md-12 mb-3">
+        <a asp-controller="Recepcion" asp-action="Index">
+            <div class="d-flex align-items-center">
+                <i class="ti ti-arrow-narrow-left fs-8"></i>
+                Guías
+            </div>
+        </a>
+    </div>
+    <div class="col-md-12 d-flex justify-content-between align-items-center">
+        <div>
+            <input type="hidden" id="txtIdGuia" />
+            <h2 id="txtNumeroGuia" class="text-start"></h2>
+            <p>Recepción</p>
+        </div>
+        <button class="btn btn-success">Ver guía</button>
+    </div>
+</div>
+
+<!-- Pasos -->
+<div class="row gx-2 mb-2">
+    <div class="col-4">
+        <button id="pasoRegistrar" type="button" class="card card-body p-2 text-center w-100 step-btn"
+                data-step="1">
+            <div class="rounded-circle border border-2 d-flex align-items-center justify-content-center mx-auto mb-2"
+                 style="width: 40px; height: 40px;">
+                <h3 class="mb-0">1</h3>
+            </div>
+            <span class="fw-bold">Recepcionar</span>
+        </button>
+    </div>
+    <div class="col-4">
+        <button id="pasoUbicar" type="button" class="card card-body p-2 text-center w-100 step-btn"
+                data-step="2">
+            <div class="rounded-circle border border-2 d-flex align-items-center justify-content-center mx-auto mb-2"
+                 style="width: 40px; height: 40px;">
+                <h3 class="mb-0">2</h3>
+            </div>
+            <span class="fw-bold">Ubicar</span>
+        </button>
+    </div>
+    <div class="col-4">
+        <button id="pasoValidar" type="button" class="card card-body p-2 text-center w-100 step-btn"
+                data-step="3">
+            <div class="rounded-circle border border-2 d-flex align-items-center justify-content-center mx-auto mb-2"
+                 style="width: 40px; height: 40px;">
+                <h3 class="mb-0">3</h3>
+            </div>
+            <span class="fw-bold">Verificar</span>
+        </button>
+    </div>
+</div>
+
+<!-- Contenido Recepcionar -->
+<div class="step-content" id="step-1">
+    <div class="card card-body p-3">
+        <div class="row">
+            <div class="col-12 mb-3">
+                <label class="form-label">Código del producto</label>
+                <input id="txtCodigoProducto" class="form-control" placeholder="Escanea o escribe el código" />
+            </div>
+            <div class="col-12 mb-3">
+                <label class="form-label">Nombre del producto</label>
+                <input id="txtNombreProducto" class="form-control" placeholder="Se completará al validar el código" disabled />
+            </div>
+            <div class="col-8 mb-3">
+                <label class="form-label">Cantidad recibida</label>
+                <input id="txtCantidadRecibida" class="form-control" type="number" />
+            </div>
+            <div class="col-4 mb-3">
+                <label class="form-label">Unidad medida</label>
+                <input id="txtUnidadMedida" class="form-control" placeholder="UND" disabled />
+            </div>
+            <div class="col-12 mb-2">
+                <button class="btn btn-primary w-100">Registrar producto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progreso productos -->
+    <div class="row">
+        <div class="col-md-12 d-flex align-items-stretch">
+            <div class="card w-100 mb-3">
+                <div class="p-3">
+                    <!-- Producto -->
+                    <div class="d-flex justify-content-between">
+                        <h4 class="card-title mb-1">63915 / NeuroSensor V2</h4>
+                        <button class="btn btn-sm btn-danger">
+                            <i class="ti ti-trash fs-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Contador -->
+                    <p class="card-subtitle mb-3">0 / 2 solicitados</p>
+
+                    <!-- Barra progreso -->
+                    <div class="progress" style="height: 10px">
+                        <div class="progress-bar text-bg-success" style="width: 75%" role="progressbar">
+                            75%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 d-flex align-items-stretch">
+            <div class="card w-100">
+                <div class="p-3">
+                    <!-- Producto -->
+                    <div class="d-flex justify-content-between">
+                        <h4 class="card-title mb-1">45019658 / CyberCore Unit</h4>
+                        <button class="btn btn-sm btn-danger">
+                            <i class="ti ti-trash fs-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Contador -->
+                    <p class="card-subtitle mb-3">0 / 4 solicitados</p>
+
+                    <!-- Barra progreso -->
+                    <div class="progress" style="height: 10px">
+                        <div class="progress-bar text-bg-success" style="width: 25%" role="progressbar">
+                            25%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenido Ubicar -->
+<div class="step-content d-none" id="step-2">
+    <div class="card card-body p-3">
+        <div class="row">
+            <div class="col-12 mb-3">
+                <label class="form-label">Ubicación destino</label>
+                <input class="form-control" placeholder="Escanea o escribe el código" />
+            </div>
+            <div class="col-12 mb-3">
+                <label class="form-label">Código del producto</label>
+                <input class="form-control" placeholder="Escanea o escribe el código" />
+            </div>
+            <div class="col-12 mb-3">
+                <label class="form-label">Nombre del producto</label>
+                <input class="form-control" placeholder="Se completará al validar el código" disabled />
+            </div>
+            <div class="col-8 mb-3">
+                <label class="form-label">Cantidad a ubicar</label>
+                <input class="form-control" type="number" />
+            </div>
+            <div class="col-4 mb-3">
+                <label class="form-label">Unidad medida</label>
+                <input class="form-control" placeholder="UND" disabled />
+            </div>
+            <div class="col-12 mb-2">
+                <button class="btn btn-primary w-100">Ubicar producto</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progreso productos -->
+    <div class="row">
+        <div class="col-md-12 d-flex align-items-stretch">
+            <div class="card w-100 mb-3">
+                <div class="p-3">
+                    <!-- Producto -->
+                    <div class="d-flex justify-content-between">
+                        <h4 class="card-title mb-1">63915 / NeuroSensor V2</h4>
+                        <button class="btn btn-sm btn-danger">
+                            <i class="ti ti-trash fs-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Contador -->
+                    <p class="card-subtitle mb-3">2 / 2 recibidos</p>
+
+                    <!-- Barra progreso -->
+                    <div class="progress" style="height: 10px">
+                        <div class="progress-bar text-bg-success" style="width: 20%" role="progressbar">
+                            25%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 d-flex align-items-stretch">
+            <div class="card w-100">
+                <div class="p-3">
+                    <!-- Producto -->
+                    <div class="d-flex justify-content-between">
+                        <h4 class="card-title mb-1">45019658 / CyberCore Unit</h4>
+                        <button class="btn btn-sm btn-danger">
+                            <i class="ti ti-trash fs-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Contador -->
+                    <p class="card-subtitle mb-3">1 / 4 recibidos</p>
+
+                    <!-- Barra progreso -->
+                    <div class="progress" style="height: 10px">
+                        <div class="progress-bar text-bg-success" style="width: 10%" role="progressbar">
+                            10%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenido Verificar -->
+<div class="step-content d-none" id="step-3">
+    <div class="row">
+        <div class="col-12 mb-2">
+            <button class="btn btn-primary w-100">Finalizar recepción</button>
+        </div>
+        <div class="col-md-12 d-flex align-items-stretch">
+            <div class="card w-100">
+                <div class="p-3">
+                    <!-- Producto -->
+                    <h4 class="card-title mb-3">63915 / NeuroSensor V2</h4>
+
+                    <!-- Cantidades -->
+                    <div class="row mb-2">
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Esperado</p>
+                            <p class="card-subtitle text-black fw-normal">5</p>
+                        </div>
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Recibido</p>
+                            <p class="card-subtitle text-black fw-normal">5</p>
+                        </div>
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Ubicado</p>
+                            <p class="card-subtitle text-black fw-normal">5</p>
+                        </div>
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Diferencia</p>
+                            <p class="card-subtitle text-black fw-normal">0</p>
+                        </div>                      
+                    </div>
+
+                    <!-- Ubicaciones -->
+                    <div class="row">
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Ubicacion</p>
+                            <div class="d-flex justify-content-center">
+                                <p class="card-subtitle text-black fw-normal">U01: </p>
+                                <p class="card-subtitle text-black fw-normal"> 5</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12 d-flex align-items-stretch">
+            <div class="card w-100">
+                <div class="p-3">
+                    <!-- Producto -->
+                    <h4 class="card-title mb-3">45019658 / CyberCore Unit</h4>
+
+                    <!-- Cantidades -->
+                    <div class="row mb-2">
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Esperado</p>
+                            <p class="card-subtitle text-black fw-normal">10</p>
+                        </div>
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Recibido</p>
+                            <p class="card-subtitle text-black fw-normal">12</p>
+                        </div>
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Ubicado</p>
+                            <p class="card-subtitle text-black fw-normal">12</p>
+                        </div>
+                        <div class="col-3 text-center">
+                            <p class="card-subtitle">Diferencia</p>
+                            <p class="card-subtitle text-black fw-normal">2</p>
+                        </div>
+                    </div>
+
+                    <!-- Ubicaciones -->
+                    <div class="row">
+                        <div class="col-12">
+                            <p class="card-subtitle">Ubicaciones destino</p>
+                            <div class="d-flex">
+                                <p class="card-subtitle text-black fw-normal">U01: </p>
+                                <p class="card-subtitle text-black fw-normal"> 5</p>
+                            </div>
+                            <div class="d-flex">
+                                <p class="card-subtitle text-black fw-normal">U02: </p>
+                                <p class="card-subtitle text-black fw-normal"> 7</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts{
+    <script src="~/js/modules/recepcion/recepcion-operacion.js" asp-append-version="true"></script>
+}
