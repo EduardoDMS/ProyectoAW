@@ -86,6 +86,46 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("VerificarProductoEnGuia/{idGuia:int}/{codigo}")]
+        public async Task<IActionResult> ObtenerDatosProductoAsync(int idGuia, string codigo)
+        {
+            try
+            {
+                var producto = await _service.ObtenerProductoPorCodigoAsync(idGuia, codigo);
+                if (producto == null)
+                {
+                    return NotFound(new Respuesta
+                    {
+                        Mensaje = "Producto no encontrado.",
+                        Exito = false
+                    });
+                }
+                return Ok(new Respuesta
+                {
+                    Mensaje = "Producto encontrado.",
+                    Exito = true,
+                    Datos = producto
+                });
+            }
+            catch(NegocioException ex)
+            {
+                return BadRequest(new Respuesta
+                {
+                    Mensaje = ex.Message,
+                    Exito = false
+                });
+            }
+            catch(Exception)
+            {
+                return StatusCode(500, new Respuesta
+                {
+                    Mensaje = "Ocurrió un error inesperado.",
+                    Exito = false
+                });
+            }
+        }
+
         [Authorize(Policy = "Productos.Crear")]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] CrearProductoDto request)
@@ -157,6 +197,8 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
             }
 
         }
+
+        
 
         [Authorize(Policy = "Productos.Actualizar")]
         [HttpPatch("{id:int}/estado")]

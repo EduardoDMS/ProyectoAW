@@ -200,4 +200,25 @@ public class ProductoService : IProductoService
             StockDisponible = p.StockAlmacen?.Sum(s => s.StockDisponible) ?? 0
         }).ToList();
     }
+
+    public async Task<ProductoXcodigoDto?> ObtenerProductoPorCodigoAsync(int idGuia, string codigo)
+    {
+        var producto = await _repository.ObtenerProductoPorCodigoAsync(idGuia, codigo);
+
+        if (producto is null)
+            throw new NegocioException("No se encontró un producto con ese código para la guía especificada.");
+
+        return new ProductoXcodigoDto
+        {
+            IdProducto = producto.IdProducto,
+            Codigo = producto.Codigo,
+            Nombre = producto.Nombre,
+            Activo = producto.Activo,
+            //IdCategoria = producto.IdCategoria,
+            //NombreCategoria = producto.Categoria?.Nombre ?? string.Empty,
+            IdUnidadMedida = producto.IdUnidadMedida,
+            //NombreUnidadMedida = producto.UnidadMedida?.Nombre ?? string.Empty,
+            CodigoUniMedida = producto.UnidadMedida?.Codigo ?? string.Empty
+        };
+    }
 }
