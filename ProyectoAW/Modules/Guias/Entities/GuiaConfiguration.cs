@@ -69,14 +69,14 @@ public class GuiaConfiguration : IEntityTypeConfiguration<Guia>
                .OnDelete(DeleteBehavior.Restrict);
 
         // NUEVOS DATOS PARA SQL guia
-        builder.HasOne<Usuario>()
-                   .WithMany()
-                   .HasForeignKey(x => x.IdUsuarioRegistro)
-                   .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasOne<Usuario>()
+        builder.HasOne(guia => guia.UsuarioRegistro)
                .WithMany()
-               .HasForeignKey(x => x.IdUsuarioModificacion)
+               .HasForeignKey(guia => guia.IdUsuarioRegistro)
+               .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne(guia => guia.UsuarioLectura)
+               .WithMany()
+               .HasForeignKey(guia => guia.IdUsuarioModificacion)
                .OnDelete(DeleteBehavior.Restrict);
     }
 }

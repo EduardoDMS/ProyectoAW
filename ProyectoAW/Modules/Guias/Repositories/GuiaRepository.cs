@@ -76,6 +76,8 @@ public class GuiaRepository : IGuiaRepository
             .Include(guia => guia.Cliente)
             .Include(guia => guia.AlmacenOrigen)
             .Include(guia => guia.AlmacenDestino)
+            .Include(guia => guia.UsuarioRegistro)
+            .Include(guia => guia.UsuarioLectura)
             .Include(guia => guia.Detalles)
             .ThenInclude(detalle => detalle.Producto);
     }
@@ -96,7 +98,6 @@ public class GuiaRepository : IGuiaRepository
                                    .Select(grupo => new { Estado = grupo.Key, Total = grupo.Count() })
                                    .ToDictionaryAsync(x => x.Estado, x => x.Total);
     }
-
 
     public async Task<Dictionary<int, int>> ContarGuiasOperadorPorEstadoAsync(int idOperador)
     {

@@ -5,6 +5,7 @@ using ProyectoAW.Modules.Maestros.Almacenes.Entities;
 using ProyectoAW.Modules.Maestros.Clientes.Entities;
 using ProyectoAW.Modules.Stocks.Entities;
 using ProyectoAW.Modules.Maestros.MotivosGuia.Entities;
+using ProyectoAW.Modules.Seguridad.Usuarios.Entitites;
 
 namespace ProyectoAW.Modules.Guias.Entities;
 
@@ -15,6 +16,8 @@ public class Guia
 
     public int IdUsuarioRegistro { get; set; }
     public int? IdUsuarioModificacion { get; set; }
+    public Usuario? UsuarioRegistro { get; set; }
+    public Usuario? UsuarioLectura { get; set; }
 
 
     public int IdTipoOperacionGuia { get; set; } = TipoOperacionGuiaIds.Entrada;
