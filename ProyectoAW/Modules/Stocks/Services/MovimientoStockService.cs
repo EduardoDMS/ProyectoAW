@@ -244,62 +244,6 @@ namespace ProyectoAW.Modules.Stocks.Services
             };
         }
 
-        public async Task<ProductoRecepcionDto> BuscarProductoRecepcionAsync(int idGuia, string codigo)
-        {
-            var guia = await ObtenerGuiaEntradaAsignadaAsync(idGuia);
-            if (string.IsNullOrWhiteSpace(codigo))
-                throw new NegocioException("Ingresa el código del producto.");
-            var producto = await _repository.ObtenerProductoPorCodigoAsync(codigo);
-            if (producto is null || !producto.Activo)
-                throw new NegocioException("No se encontró un producto activo con ese código.");
-
-            var detalle = guia.Detalles.FirstOrDefault(item => item.IdProducto == producto.IdProducto);
-            return new ProductoRecepcionDto
-            {
-                IdProducto = producto.IdProducto,
-                Codigo = producto.Codigo,
-                Nombre = producto.Nombre,
-                EsProductoExtra = detalle is null,
-                CantidadEsperada = detalle?.Cantidad,
-                CodigoUnidadMedida = producto.UnidadMedida?.Codigo ?? string.Empty
-
-            };
-        }
-
-        public async Task<ProductoRecepcionDto> BuscarProductoGuiaAsync(int idGuia, string codigo)
-        {
-            await _validacionesGuia.ExigirOperadorAsync();
-            var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
-            if (guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada)
-                return await BuscarProductoRecepcionAsync(idGuia, codigo);
-            
-            ValidacionesGuia.ValidarGuiaEnProceso(guia, _currentUser.IdUsuario);
-            
-            await _validacionesGuia.ValidarOrdenTrasladoAsync(guia);
-            
-            if (string.IsNullOrWhiteSpace(codigo)) 
-                throw new NegocioException("Ingresa el código del producto.");
-            
-            var producto = await _repository.ObtenerProductoPorCodigoAsync(codigo.Trim());
-            
-            if (producto is null || !producto.Activo) 
-                throw new NegocioException("No se encontró un producto activo con ese código.");
-            
-            var detalle = guia.Detalles.FirstOrDefault(x => x.IdProducto == producto.IdProducto);
-            
-            if (detalle is null) 
-                throw new NegocioException("El producto no pertenece a esta guía de salida.");
-            
-            return new ProductoRecepcionDto 
-            { 
-                IdProducto = producto.IdProducto, 
-                Codigo = producto.Codigo,
-                Nombre = producto.Nombre, 
-                EsProductoExtra = false, 
-                CantidadEsperada = detalle.Cantidad,
-                CodigoUnidadMedida = producto.UnidadMedida?.Codigo ?? string.Empty };
-        }
-
         public async Task<ResumenSalidaGuiaDto> PrepararProductoSalidaAsync(int idGuia, PrepararProductoSalidaRequest request)
         {
             await _validacionesGuia.ExigirOperadorAsync();
