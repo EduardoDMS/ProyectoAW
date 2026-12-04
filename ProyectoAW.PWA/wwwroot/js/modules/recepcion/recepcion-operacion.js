@@ -33,8 +33,8 @@ async function cargarGuiaDetalle(idGuia) {
 
             console.log(guia);
 
-            document.getElementById('txtIdGuia').textContent = guia.idGuia;
-            document.getElementById('txtNumeroGuia').textContent = guia.numeroGuia ?? '-';
+            document.getElementById('txtIdGuia').value = guia.idGuia;
+            document.getElementById('txtNumeroGuia').textContent = guia.numeroGuia;
         }
 
     } catch (error) {
@@ -69,10 +69,12 @@ function siguientePaso(numero) {
 
 // VALIDACIONES
 async function validarProducto() {
-    const idGuia = document.getElementById('txtIdGuia').value.trim();
+    const idGuia = document.getElementById('txtIdGuia').value;
     const codigo = document.getElementById('txtCodigoProducto').value.trim();
     const nombre = document.getElementById('txtNombreProducto');
     const unidad = document.getElementById('txtUnidadMedida');
+
+    console.log(`idGuia: ${idGuia}, codProducto: ${codigo}`);
 
     nombre.value = '';
     unidad.value = '';
@@ -81,7 +83,7 @@ async function validarProducto() {
 
     try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/guias/${idGuia}/productos/por-codigo/?codigo=${codigo}`, {
+        const response = await fetch(`${API_BASE_URL}/api/movimientos-stock/guias/${idGuia}/productos/por-codigo/?codigo=${codigo}`, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
