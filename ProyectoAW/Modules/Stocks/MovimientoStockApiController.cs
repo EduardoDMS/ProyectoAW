@@ -18,7 +18,6 @@ public class MovimientoStockApiController : ControllerBase
         _service = service;
     }
 
-    // GET: api/movimientos-stock
     [Authorize(Policy = "Stocks.Ver")]
     [HttpGet]//LISTA OS MOVIMINTOS REALIZADOS POR CADA GUIA XDDDD
     public async Task<IActionResult> Listar([FromQuery] int? idGuia, [FromQuery] int? idAlmacen, [FromQuery] int? idOperacion)
@@ -86,8 +85,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-    // GET: api/movimientos-stock/guias/15
-    [Authorize(Policy = "Stocks.Ver")]
+    [Authorize(Policy = "Stocks.Ver")] 
     [HttpGet("guias/{idGuia:int}")]
     public async Task<IActionResult> ObtenerMiGuia(int idGuia)
     {
@@ -148,6 +146,69 @@ public class MovimientoStockApiController : ControllerBase
             {
                 Exito = false,
                 Mensaje = "No se pudo consultar el producto de la guía."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpGet("guias/{idGuia:int}/resumen-salida")]
+    public async Task<IActionResult> ObtenerResumenSalida(int idGuia)
+    {
+        try
+        {
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Resumen de salida obtenido.",
+                Datos = await _service.ObtenerResumenSalidaAsync(idGuia)
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo obtener el resumen de salida."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpGet("guias/{idGuia:int}/resumen-recepcion")]
+    public async Task<IActionResult> ObtenerResumenRecepcion(int idGuia)
+    {
+        try
+        {
+            var resumen = await _service.ObtenerResumenRecepcionAsync(idGuia);
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Resumen de recepción obtenido correctamente.",
+                Datos = resumen
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo obtener el resumen de recepción."
             });
         }
     }
@@ -214,73 +275,6 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-    [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/despachos-salida/{idAsignacion:int}")]
-    public async Task<IActionResult> EliminarAsignacionDespachoSalida(int idGuia, int idAsignacion)
-    {
-        try
-        {
-            var deleted = await _service.EliminarAsignacionDespachoSalidaAsync(idGuia, idAsignacion);
-            return deleted ? Ok(new Respuesta 
-            { 
-                Exito = true,
-                Mensaje = "Asignación a despacho eliminada.",
-                Datos = true 
-            }): NotFound(new Respuesta 
-            { 
-                Exito = false,
-                Mensaje = "No se encontró la asignación." 
-            });
-        }
-        catch (NegocioException ex) 
-        { 
-            return BadRequest(new Respuesta 
-            { 
-                Exito = false,
-                Mensaje = ex.Message 
-            }); 
-        }
-        catch(Exception) 
-        {
-            return StatusCode(500, new Respuesta 
-            {
-                Exito = false,
-                Mensaje = "No se pudo eliminar la asignación." 
-            });
-        }
-    }
-
-    [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("guias/{idGuia:int}/resumen-salida")]
-    public async Task<IActionResult> ObtenerResumenSalida(int idGuia)
-    {
-        try 
-        { 
-            return Ok(new Respuesta 
-            { 
-                Exito = true, 
-                Mensaje = "Resumen de salida obtenido.",
-                Datos = await _service.ObtenerResumenSalidaAsync(idGuia) 
-            }); 
-        }
-        catch (NegocioException ex) 
-        { 
-            return BadRequest(new Respuesta 
-            { 
-                Exito = false,
-                Mensaje = ex.Message 
-            });
-        }
-        catch(Exception) 
-        { 
-            return StatusCode(500, new Respuesta 
-            {
-                Exito = false,
-                Mensaje = "No se pudo obtener el resumen de salida."
-            });
-        }
-    }
-
     [Authorize(Policy = "Stocks.Crear")]
     [HttpPost("guias/{idGuia:int}/recepciones")]
     public async Task<IActionResult> RegistrarRecepcionProducto(int idGuia, [FromBody] RegistrarRecepcionProductoRequest request)
@@ -309,41 +303,6 @@ public class MovimientoStockApiController : ControllerBase
             {
                 Exito = false,
                 Mensaje = "No se pudo registrar la recepción del producto."
-            });
-        }
-    }
-
-    [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/recepciones/{idProducto:int}")]
-    public async Task<IActionResult> EliminarRecepcionProducto(int idGuia, int idProducto)
-    {
-        try
-        {
-            var eliminada = await _service.EliminarRecepcionProductoAsync(idGuia, idProducto);
-            if (!eliminada)
-                return NotFound(new Respuesta { Exito = false, Mensaje = "No se encontró la recepción del producto." });
-
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "La recepción y sus ubicaciones fueron eliminadas.",
-                Datos = true
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta 
-            { 
-                Exito = false,
-                Mensaje = ex.Message 
-            });
-        }
-        catch(Exception)
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudo eliminar la recepción del producto."
             });
         }
     }
@@ -380,78 +339,6 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-    [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/recepciones/{idProducto:int}/ubicaciones/{idUbicacion:int}")]
-    public async Task<IActionResult> EliminarUbicacionRecepcion(int idGuia, int idProducto, int idUbicacion)
-    {
-        try
-        {
-            var recepcion = await _service.EliminarUbicacionRecepcionAsync(idGuia, idProducto, idUbicacion);
-            if (recepcion is null)
-                return NotFound(new Respuesta
-                {
-                    Exito = false,
-                    Mensaje = "No se encontró esa asignación de ubicación para el producto de la guía."
-                });
-
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "La asignación fue eliminada; la cantidad vuelve a estar disponible para ubicar.",
-                Datos = recepcion
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta
-            {
-                Exito = false,
-                Mensaje = ex.Message
-            });
-        }
-        catch(Exception)
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudo eliminar la asignación de ubicación."
-            });
-        }
-    }
-
-    [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("guias/{idGuia:int}/resumen-recepcion")]
-    public async Task<IActionResult> ObtenerResumenRecepcion(int idGuia)
-    {
-        try
-        {
-            var resumen = await _service.ObtenerResumenRecepcionAsync(idGuia);
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "Resumen de recepción obtenido correctamente.",
-                Datos = resumen
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta 
-            { 
-                Exito = false,
-                Mensaje = ex.Message 
-            });
-        }
-        catch
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudo obtener el resumen de recepción."
-            });
-        }
-    }
-
-    // POST: api/movimientos-stock/guias/15/tomar
     [Authorize(Policy = "Stocks.Actualizar")]
     [HttpPost("guias/{idGuia:int}/tomar")]
     public async Task<IActionResult> TomarGuia(int idGuia)
@@ -486,8 +373,40 @@ public class MovimientoStockApiController : ControllerBase
     }
 
 
+    [Authorize(Policy = "Stocks.Actualizar")]
+    [HttpPost("guias/{idGuia:int}/finalizar")]
+    public async Task<IActionResult> FinalizarLectura(int idGuia)
+    {
+        try
+        {
+            await _service.FinalizarLecturaAsync(idGuia);
+
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "La lectura de la guía finalizó correctamente.",
+                Datos = true
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo finalizar la lectura de la guía."
+            });
+        }
+    }
+
     #region modificarlos u eliminaros 
-    // POST: api/movimientos-stock/guias/15/lecturas
     [Authorize(Policy = "Stocks.Crear")]
     [HttpPost("guias/{idGuia:int}/lecturas")]
     public async Task<IActionResult> RegistrarLectura(int idGuia, [FromBody] RegistrarLecturaGuiaRequest request)   
@@ -521,7 +440,121 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-    // DELETE: api/movimientos-stock/guias/15/lecturas/100
+    
+    #endregion
+
+
+
+    [Authorize(Policy = "Stocks.Eliminar")]
+    [HttpDelete("guias/{idGuia:int}/despachos-salida/{idAsignacion:int}")]
+    public async Task<IActionResult> EliminarAsignacionDespachoSalida(int idGuia, int idAsignacion)
+    {
+        try
+        {
+            var deleted = await _service.EliminarAsignacionDespachoSalidaAsync(idGuia, idAsignacion);
+            return deleted ? Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Asignación a despacho eliminada.",
+                Datos = true
+            }) : NotFound(new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se encontró la asignación."
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo eliminar la asignación."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Stocks.Eliminar")]
+    [HttpDelete("guias/{idGuia:int}/recepciones/{idProducto:int}")]
+    public async Task<IActionResult> EliminarRecepcionProducto(int idGuia, int idProducto)
+    {
+        try
+        {
+            var eliminada = await _service.EliminarRecepcionProductoAsync(idGuia, idProducto);
+            if (!eliminada)
+                return NotFound(new Respuesta { Exito = false, Mensaje = "No se encontró la recepción del producto." });
+
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "La recepción y sus ubicaciones fueron eliminadas.",
+                Datos = true
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo eliminar la recepción del producto."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Stocks.Eliminar")]
+    [HttpDelete("guias/{idGuia:int}/recepciones/{idProducto:int}/ubicaciones/{idUbicacion:int}")]
+    public async Task<IActionResult> EliminarUbicacionRecepcion(int idGuia, int idProducto, int idUbicacion)
+    {
+        try
+        {
+            var recepcion = await _service.EliminarUbicacionRecepcionAsync(idGuia, idProducto, idUbicacion);
+            if (recepcion is null)
+                return NotFound(new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = "No se encontró esa asignación de ubicación para el producto de la guía."
+                });
+
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "La asignación fue eliminada; la cantidad vuelve a estar disponible para ubicar.",
+                Datos = recepcion
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo eliminar la asignación de ubicación."
+            });
+        }
+    }
+
     [Authorize(Policy = "Stocks.Eliminar")]
     [HttpDelete("guias/{idGuia:int}/lecturas/{idLecturaGuia:long}")]
     public async Task<IActionResult> EliminarLectura(int idGuia, long idLecturaGuia)
@@ -563,40 +596,4 @@ public class MovimientoStockApiController : ControllerBase
             });
         }
     }
-    #endregion
-
-    // POST: api/movimientos-stock/guias/15/finalizar
-    [Authorize(Policy = "Stocks.Actualizar")]
-    [HttpPost("guias/{idGuia:int}/finalizar")]
-    public async Task<IActionResult> FinalizarLectura(int idGuia)
-    {
-        try
-        {
-            await _service.FinalizarLecturaAsync(idGuia);
-
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "La lectura de la guía finalizó correctamente.",
-                Datos = true
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta
-            {
-                Exito = false,
-                Mensaje = ex.Message
-            });
-        }
-        catch
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudo finalizar la lectura de la guía."
-            });
-        }
-    }
-
 }

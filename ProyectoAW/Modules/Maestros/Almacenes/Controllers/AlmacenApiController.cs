@@ -21,8 +21,9 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Controllers
             _service = service;
         }
 
-        [HttpGet]
+        
         [Authorize(Policy = "Almacenes.Ver")]
+        [HttpGet]
         public async Task<IActionResult> ObtenerTodos()
         {
             try

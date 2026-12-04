@@ -290,9 +290,6 @@ public class GuiaService : IGuiaService
         };
     }
 
-
-
-
     public async Task<bool> ActualizarAsync(int id, ActualizarGuiaDto request)
     {
         if (!ProyectoAW.Infrastructure.Data.DateTimeText.TryNormalize(request.FechaProgramada, out var fechaProgramada))
@@ -426,7 +423,6 @@ public class GuiaService : IGuiaService
         };
     }
 
-
     public async Task<List<GuiaDto>> ListarGuiasEntradaPendienteAsync()
     {
         var guias = await _repository.ListarGuiaEntradaPendiente();
@@ -502,9 +498,6 @@ public class GuiaService : IGuiaService
             }).ToList()
         }).ToList();
     }
-
-
-
 
 
 
@@ -673,9 +666,6 @@ public class GuiaService : IGuiaService
 
     private static string NombreCompleto(Usuario? usuario) =>
         usuario is null ? string.Empty : $"{usuario.Nombre} {usuario.Apellido}".Trim();
-
-
-
 
 
 

@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function cargarResumenGuias() {
     try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/api/guias`, {
+        const response = await fetch(`${API_BASE_URL}/api/guias/resumen`, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
@@ -25,6 +25,8 @@ async function cargarResumenGuias() {
             const resumenGuias = resultado.datos;
 
             console.log(resumenGuias);
+
+            renderizarResumenGuias(resumenGuias);
         }
 
     } catch (error) {
@@ -33,5 +35,8 @@ async function cargarResumenGuias() {
 }
 
 // INICIALIZAR DATOS
-
+function renderizarResumenGuias(resumenGuias) {
+    document.getElementById('txtPendientesEntrada').textContent = resumenGuias.totalEntradas ?? '-';
+    document.getElementById('txtPendientesSalida').textContent = resumenGuias.totalSalidas ?? '-';
+}
 // EVENTOS

@@ -100,7 +100,7 @@ async function cargarGuias() {
         const resultado = await response.json();
 
         if (!response.ok) {
-            throw new Error(resultado.mensaje || 'Error al cargar los productos');
+            throw new Error(resultado.mensaje || 'Error al cargar las guías');
         }
 
         if (resultado.exito) {

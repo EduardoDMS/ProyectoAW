@@ -1,6 +1,5 @@
 ﻿// VARIABLES GLOBALES
 
-
 // INICIALIZACION
 document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);

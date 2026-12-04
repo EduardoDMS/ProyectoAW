@@ -99,7 +99,6 @@ public class GuiaRepository : IGuiaRepository
                                    .ToDictionaryAsync(x => x.Estado, x => x.Total);
     }
 
-
     public async Task<Dictionary<int, int>> ContarGuiasOperadorPorEstadoAsync(int idOperador)
     {
         return await _context.Guias

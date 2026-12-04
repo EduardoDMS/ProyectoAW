@@ -376,7 +376,13 @@ namespace ProyectoAW.Modules.Stocks.Services
                     
                     var existente = asignaciones.FirstOrDefault(x => x.IdLecturaGuia == lectura.IdLecturaGuia && x.IdUbicacionDespacho == ubicacion.IdUbicacion);
                     
-                    if (existente is null) _repository.AgregarAsignacionDespacho(new AsignacionDespachoSalidaGuia { IdLecturaGuia = lectura.IdLecturaGuia, IdUbicacionDespacho = ubicacion.IdUbicacion, Cantidad = tomar });
+                    if (existente is null) _repository.AgregarAsignacionDespacho(new AsignacionDespachoSalidaGuia 
+                    { 
+                        IdLecturaGuia = lectura.IdLecturaGuia, 
+                        IdUbicacionDespacho = ubicacion.IdUbicacion, 
+                        Cantidad = tomar 
+                    });
+
                     else existente.Cantidad += tomar;
                     pendiente -= tomar;
                     if (pendiente == 0) break;
@@ -425,6 +431,7 @@ namespace ProyectoAW.Modules.Stocks.Services
             return await Task.WhenAll(guia.Detalles.Select(async d => await CrearResumenSalidaAsync(idGuia, d.IdProducto, d.Cantidad)));
         }
 
+        // seh debo limpiar algunas cosas xd
         private async Task<ResumenSalidaGuiaDto> CrearResumenSalidaAsync(int idGuia)
         {
             var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);

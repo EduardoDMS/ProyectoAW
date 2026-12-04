@@ -3,8 +3,9 @@
     ViewData["Description"] = "Visualice los detalles de las guía a recepcionar";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+
 <!-- Titulo -->
-<div class="row mb-3">
+<div id="detalleGuia" class="row mb-3">
     <div class="col-md-12 mb-3">
         <a asp-controller="Recepcion" asp-action="Index">
             <div class="d-flex align-items-center">
@@ -18,7 +19,7 @@
             <h2 id="txtNumeroGuia" class="text-start"></h2>
             <p>Recepción</p>
         </div>
-        <button class="btn btn-success">Comenzar registro</button>
+        <a class="btn btn-success" href='@Url.Action("Operacion", "Recepcion", new { id = Context.Request.Query["id"] })'>Comenzar registro</a>
     </div>
 </div>
 
