@@ -29,6 +29,7 @@ namespace ProyectoAW.Modules.Stocks.Repositories
         void EliminarUbicacionRecepcion(UbicacionRecepcionGuia ubicacion);
         Task<long> ObtenerCantidadStockAsync(int idUbicacion, int idProducto);
         Task<long> ObtenerCantidadLeidaAsync(int idGuia, int idProducto,int idUbicacion);
+        Task<IReadOnlyList<LecturaGuia>> ListarPreparacionesSalidaAsync(int idGuia);
         Task<IReadOnlyList<LecturaGuia>> ListarPreparacionesSalidaAsync(int idGuia, int idProducto);
         Task<IReadOnlyList<AsignacionDespachoSalidaGuia>> ListarAsignacionesDespachoAsync(int idGuia);
         Task<AsignacionDespachoSalidaGuia?> ObtenerAsignacionDespachoAsync(int idGuia, int idOperador, int idAsignacion);

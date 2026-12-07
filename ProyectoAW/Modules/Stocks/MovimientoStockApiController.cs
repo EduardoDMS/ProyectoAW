@@ -53,7 +53,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("guias-operador")]
+    [HttpGet("operador/guias")]
     public async Task<IActionResult> ListarGuiasOperador([FromQuery] int? idEstadoGuia)
     {
         try
@@ -86,7 +86,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Ver")] 
-    [HttpGet("guias/{idGuia:int}")]
+    [HttpGet("operador/guias/{idGuia:int}")]
     public async Task<IActionResult> ObtenerMiGuia(int idGuia)
     {
         try
@@ -119,7 +119,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("guias/{idGuia:int}/resumen-salida")]
+    [HttpGet("guias/{idGuia:int}/salida/resumen")]
     public async Task<IActionResult> ObtenerResumenSalida(int idGuia)
     {
         try
@@ -150,7 +150,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("guias/{idGuia:int}/resumen-recepcion")]
+    [HttpGet("guias/{idGuia:int}/entrada/resumen")]
     public async Task<IActionResult> ObtenerResumenRecepcion(int idGuia)
     {
         try
@@ -182,7 +182,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Crear")]
-    [HttpPost("guias/{idGuia:int}/preparaciones-salida")]
+    [HttpPost("guias/{idGuia:int}/salida/preparaciones")]
     public async Task<IActionResult> PrepararProductoSalida(int idGuia, [FromBody] PrepararProductoSalidaRequest request)
     {
         try 
@@ -213,7 +213,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Crear")]
-    [HttpPost("guias/{idGuia:int}/despachos-salida")]
+    [HttpPost("guias/{idGuia:int}/salida/despachos")]
     public async Task<IActionResult> AsignarDespachoSalida(int idGuia, [FromBody] AsignarDespachoSalidaRequest request)
     {
         try 
@@ -244,7 +244,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Crear")]
-    [HttpPost("guias/{idGuia:int}/recepciones")]
+    [HttpPost("guias/{idGuia:int}/entrada/recepciones")]
     public async Task<IActionResult> RegistrarRecepcionProducto(int idGuia, [FromBody] RegistrarRecepcionProductoRequest request)
     {
         try
@@ -276,7 +276,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Crear")]
-    [HttpPost("guias/{idGuia:int}/recepciones/{idProducto:int}/ubicaciones")]
+    [HttpPost("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}/ubicaciones")]
     public async Task<IActionResult> UbicarProductoRecepcion(int idGuia, int idProducto, [FromBody] UbicarProductoRecepcionRequest request)
     {
         try
@@ -374,47 +374,8 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-    #region modificarlos u eliminaros 
-    [Authorize(Policy = "Stocks.Crear")]
-    [HttpPost("guias/{idGuia:int}/lecturas")]
-    public async Task<IActionResult> RegistrarLectura(int idGuia, [FromBody] RegistrarLecturaGuiaRequest request)   
-    {
-        try
-        {
-            var lectura = await _service.RegistrarLecturaAsync(idGuia, request);
-
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "Lectura registrada correctamente.",
-                Datos = lectura
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta
-            {
-                Exito = false,
-                Mensaje = ex.Message
-            });
-        }
-        catch
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudo registrar la lectura."
-            });
-        }
-    }
-
-    
-    #endregion
-
-
-
     [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/despachos-salida/{idAsignacion:int}")]
+    [HttpDelete("guias/{idGuia:int}/salida/despachos/{idAsignacion:int}")]
     public async Task<IActionResult> EliminarAsignacionDespachoSalida(int idGuia, int idAsignacion)
     {
         try
@@ -450,7 +411,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/recepciones/{idProducto:int}")]
+    [HttpDelete("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}")]
     public async Task<IActionResult> EliminarRecepcionProducto(int idGuia, int idProducto)
     {
         try
@@ -485,7 +446,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/recepciones/{idProducto:int}/ubicaciones/{idUbicacion:int}")]
+    [HttpDelete("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}/ubicaciones/{idUbicacion:int}")]
     public async Task<IActionResult> EliminarUbicacionRecepcion(int idGuia, int idProducto, int idUbicacion)
     {
         try
@@ -524,7 +485,7 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/lecturas/{idLecturaGuia:long}")]
+    [HttpDelete("guias/{idGuia:int}/salida/preparaciones/{idLecturaGuia:long}")]
     public async Task<IActionResult> EliminarLectura(int idGuia, long idLecturaGuia)
     {
         try
