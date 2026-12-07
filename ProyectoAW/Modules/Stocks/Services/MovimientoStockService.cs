@@ -19,7 +19,6 @@ namespace ProyectoAW.Modules.Stocks.Services
     {
         private readonly ValidacionesGuia _validacionesGuia;
         private readonly ValidacionesUbicacion _validacionesUbicacion;
-        private readonly ValidacionesStock _validacionesStock;
         private readonly ILecturaGuiaRepository _repository;
         private readonly IGuiaRepository _guiaRepository;
         private readonly IMovimientoStockRepository _movimientoStockRepo;
@@ -28,7 +27,6 @@ namespace ProyectoAW.Modules.Stocks.Services
 
         public MovimientoStockService(ValidacionesGuia validacionesGuia,
                                       ValidacionesUbicacion validacionesUbicacion,
-                                      ValidacionesStock validacionesStock,
                                       IMovimientoStockRepository movimientoStockRepository,
                                       ITransactionManager transactions,
                                       ICurrentUserService currentUser,
@@ -37,7 +35,6 @@ namespace ProyectoAW.Modules.Stocks.Services
         {
             _validacionesGuia = validacionesGuia;
             _validacionesUbicacion = validacionesUbicacion;
-            _validacionesStock = validacionesStock;
             _movimientoStockRepo = movimientoStockRepository;
             _repository = repository;
             _guiaRepository = guiaRepository;
@@ -56,6 +53,8 @@ namespace ProyectoAW.Modules.Stocks.Services
             await _transactions.ExecuteSerializableAsync(async _ =>
             {
                 var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
+                if (guia.IdTipoOperacionGuia != TipoOperacionGuiaIds.Salida)
+                    throw new NegocioException("Solo se pueden eliminar preparaciones de una guía de salida.");
                 ValidacionesGuia.ValidarGuiaEnProceso(guia, _currentUser.IdUsuario);
                 await _validacionesGuia.ValidarOrdenTrasladoAsync(guia);
 
@@ -246,7 +245,6 @@ namespace ProyectoAW.Modules.Stocks.Services
 
         public async Task<ResumenSalidaGuiaDto> PrepararProductoSalidaAsync(int idGuia, PrepararProductoSalidaRequest request)
         {
-            await _validacionesGuia.ExigirOperadorAsync();
             var idProductoPreparado = 0;
             await _transactions.ExecuteSerializableAsync(async _ =>
             {
@@ -280,14 +278,11 @@ namespace ProyectoAW.Modules.Stocks.Services
                 await _repository.GuardarCambiosAsync();
             });
             var guiaActual = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
-            var cantidadEsperada = guiaActual.Detalles.First(x => x.IdProducto == idProductoPreparado).Cantidad;
-            
-            return await CrearResumenSalidaAsync(idGuia, idProductoPreparado, cantidadEsperada);
+            return await ObtenerResumenSalidaProductoAsync(guiaActual, idProductoPreparado);
         }
 
         public async Task<ResumenSalidaGuiaDto> AsignarDespachoSalidaAsync(int idGuia, AsignarDespachoSalidaRequest request)
         {
-            await _validacionesGuia.ExigirOperadorAsync();
             var idProductoAsignado = 0;
             await _transactions.ExecuteSerializableAsync(async _ =>
             {
@@ -335,14 +330,11 @@ namespace ProyectoAW.Modules.Stocks.Services
                 await _repository.GuardarCambiosAsync();
             });
             var guiaActual = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
-            
-            return await CrearResumenSalidaAsync(idGuia, idProductoAsignado,
-                guiaActual.Detalles.First(x => x.IdProducto == idProductoAsignado).Cantidad);
+            return await ObtenerResumenSalidaProductoAsync(guiaActual, idProductoAsignado);
         }
 
         public async Task<bool> EliminarAsignacionDespachoSalidaAsync(int idGuia, int idAsignacion)
         {
-            await _validacionesGuia.ExigirOperadorAsync();
             var eliminada = false;
             await _transactions.ExecuteSerializableAsync(async _ =>
             {
@@ -372,44 +364,54 @@ namespace ProyectoAW.Modules.Stocks.Services
             if (guia.IdTipoOperacionGuia != TipoOperacionGuiaIds.Salida || guia.IdUsuarioModificacion != _currentUser.IdUsuario)
                 throw new NegocioException("La guía de salida no está asignada a este operador.");
             
-            return await Task.WhenAll(guia.Detalles.Select(async d => await CrearResumenSalidaAsync(idGuia, d.IdProducto, d.Cantidad)));
-        }
-
-        // seh debo limpiar algunas cosas xd
-        private async Task<ResumenSalidaGuiaDto> CrearResumenSalidaAsync(int idGuia)
-        {
-            var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
-            var item = guia.Detalles.FirstOrDefault() ?? throw new NegocioException("La guía no contiene productos.");
-            return await CrearResumenSalidaAsync(idGuia, item.IdProducto, item.Cantidad);
-        }
-
-        private async Task<ResumenSalidaGuiaDto> CrearResumenSalidaAsync(int idGuia, int idProducto, decimal esperado)
-        {
-            var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
-            var detalle = guia.Detalles.FirstOrDefault(x => x.IdProducto == idProducto);
-            var producto = await _repository.ObtenerProductoPorCodigoAsync(detalle?.CodProducto ?? string.Empty);
-            var lecturas = await _repository.ListarPreparacionesSalidaAsync(idGuia, idProducto);
+            var preparaciones = await _repository.ListarPreparacionesSalidaAsync(idGuia);
             var asignaciones = await _repository.ListarAsignacionesDespachoAsync(idGuia);
-            
+            return guia.Detalles
+                .Select(detalle => CrearResumenSalida(detalle, preparaciones, asignaciones))
+                .ToList();
+        }
+
+        private async Task<ResumenSalidaGuiaDto> ObtenerResumenSalidaProductoAsync(Guia guia, int idProducto)
+        {
+            var detalle = guia.Detalles.FirstOrDefault(item => item.IdProducto == idProducto)
+                ?? throw new NegocioException("El producto no pertenece a esta guía de salida.");
+            var preparaciones = await _repository.ListarPreparacionesSalidaAsync(guia.IdGuia, idProducto);
+            var asignaciones = await _repository.ListarAsignacionesDespachoAsync(guia.IdGuia);
+            return CrearResumenSalida(detalle, preparaciones, asignaciones);
+        }
+
+        private static ResumenSalidaGuiaDto CrearResumenSalida(
+            DetalleGuia detalle,
+            IReadOnlyList<LecturaGuia> preparaciones,
+            IReadOnlyList<AsignacionDespachoSalidaGuia> asignaciones)
+        {
             return new ResumenSalidaGuiaDto 
             { 
-                IdProducto = idProducto,
-                CodigoProducto = producto?.Codigo ?? detalle?.CodProducto ?? string.Empty,
-                NombreProducto = producto?.Nombre ?? string.Empty,
-                CantidadEsperada = esperado,
-                CantidadPreparada = lecturas.Sum(x => x.Cantidad),
-                UbicacionesOrigen = lecturas.GroupBy(x => x.UbicacionOrigen?.Codigo ?? string.Empty)
-                                            .Select(g => new DetalleSalidaUbicacionDto 
-                                                { 
-                                                    CodigoUbicacion = g.Key, Cantidad = g.Sum(x => x.Cantidad) 
-                                                }).ToList(),
-                UbicacionesDespacho = asignaciones.Where(x => x.Lectura?.IdProducto == idProducto)
-                                                  .Select(x => new DetalleSalidaUbicacionDto {
-                IdAsignacion = x.IdAsignacionDespachoSalidaGuia, CodigoUbicacion = x.UbicacionDespacho?.Codigo ?? string.Empty, Cantidad = x.Cantidad }).ToList() };
+                IdProducto = detalle.IdProducto,
+                CodigoProducto = detalle.Producto?.Codigo ?? detalle.CodProducto,
+                NombreProducto = detalle.Producto?.Nombre ?? string.Empty,
+                CantidadEsperada = detalle.Cantidad,
+                CantidadPreparada = preparaciones.Where(x => x.IdProducto == detalle.IdProducto).Sum(x => x.Cantidad),
+                UbicacionesOrigen = preparaciones.Where(x => x.IdProducto == detalle.IdProducto)
+                    .Select(x => new DetalleSalidaUbicacionDto
+                    {
+                        IdPreparacion = x.IdLecturaGuia,
+                        CodigoUbicacion = x.UbicacionOrigen?.Codigo ?? string.Empty,
+                        Cantidad = x.Cantidad
+                    }).ToList(),
+                UbicacionesDespacho = asignaciones.Where(x => x.Lectura?.IdProducto == detalle.IdProducto)
+                    .Select(x => new DetalleSalidaUbicacionDto
+                    {
+                        IdAsignacion = x.IdAsignacionDespachoSalidaGuia,
+                        CodigoUbicacion = x.UbicacionDespacho?.Codigo ?? string.Empty,
+                        Cantidad = x.Cantidad
+                    }).ToList()
+            };
         }
 
         private async Task<Guia> ObtenerGuiaSalidaAsignadaAsync(int idGuia)
         {
+            await _validacionesGuia.ExigirOperadorAsync();
             var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
             
             if (guia.IdTipoOperacionGuia != TipoOperacionGuiaIds.Salida) 
@@ -663,30 +665,6 @@ namespace ProyectoAW.Modules.Stocks.Services
             return observacion is { Length: > 300 } ? observacion[..300] : observacion;
         }
 
-        public async Task<LecturaGuiaDto> RegistrarLecturaAsync(int idGuia, RegistrarLecturaGuiaRequest request)
-        {
-            await _validacionesGuia.ExigirOperadorAsync();
-            var lectura = await RegistrarLecturaEnTransaccionAsync(idGuia, request);
-            return new LecturaGuiaDto
-            {
-                IdLecturaGuia = lectura.IdLecturaGuia,
-                IdGuia = lectura.IdGuia,
-                IdProducto = lectura.IdProducto,
-                CodigoProducto = lectura.Producto?.Codigo ?? lectura.CodigoLeido,
-                DescripcionProducto = lectura.Producto?.Nombre ?? string.Empty,
-                CodigoLeido = lectura.CodigoLeido,
-                Cantidad = lectura.Cantidad,
-                Lote = lectura.Lote,
-                Serie = lectura.Serie,
-                Observacion = lectura.Observacion,
-                IdUbicacionOrigen = lectura.IdUbicacionOrigen,
-                UbicacionOrigen = lectura.UbicacionOrigen?.Codigo,
-                IdUbicacionDestino = lectura.IdUbicacionDestino,
-                UbicacionDestino = lectura.UbicacionDestino?.Codigo,
-                FechaRegistroUtc = lectura.FechaRegistroUtc
-            };
-        }
-
         public async Task TomarGuiaAsync(int idGuia)
         {
             await _validacionesGuia.ExigirOperadorAsync();
@@ -771,9 +749,7 @@ namespace ProyectoAW.Modules.Stocks.Services
 
         private async Task<IReadOnlyList<LecturaGuia>> ObtenerLecturasSalidaValidadasAsync(Guia guia, IGuiaStockProcessor processor)
         {
-            var preparaciones = new List<LecturaGuia>();
-            foreach (var detalle in guia.Detalles)
-                preparaciones.AddRange(await _repository.ListarPreparacionesSalidaAsync(guia.IdGuia, detalle.IdProducto));
+            var preparaciones = await _repository.ListarPreparacionesSalidaAsync(guia.IdGuia);
             if (preparaciones.Any(x => x.IdUsuarioOperador != _currentUser.IdUsuario))
                 throw new NegocioException("La preparación contiene registros de otro operador.");
             var requiereDespacho = await _movimientoStockRepo.TieneUbicacionesDespachoActivasAsync(guia.IdAlmacenOrigen!.Value);
@@ -893,45 +869,6 @@ namespace ProyectoAW.Modules.Stocks.Services
         {
             var distintas = ubicaciones.Distinct().ToList();
             return distintas.Count == 1 ? distintas[0] : null;
-        }
-
-        private async Task<LecturaGuia> RegistrarLecturaEnTransaccionAsync(
-            int idGuia, RegistrarLecturaGuiaRequest request)
-        {
-            LecturaGuia? lectura = null;
-
-            await _transactions.ExecuteSerializableAsync(async _ =>
-            {
-                var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
-                ValidacionesGuia.ValidarGuiaEnProceso(guia, _currentUser.IdUsuario);
-                if (guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada)
-                    throw new NegocioException("Para recibir una guía de entrada usa el flujo de recepciones y ubicaciones.");
-                if (guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida)
-                    throw new NegocioException("Para preparar una guía de salida usa el flujo de preparación y despacho por código.");
-                await _validacionesGuia.ValidarOrdenTrasladoAsync(guia);
-                await _validacionesStock.ValidarProductoLeidoAsync(guia, request);
-                await _validacionesUbicacion.ValidarUbicacionesYDisponibilidadAsync(guia, idGuia, request);
-
-                lectura = new LecturaGuia
-                {
-                    IdGuia = idGuia,
-                    IdProducto = request.IdProducto,
-                    IdUsuarioOperador = _currentUser.IdUsuario,
-                    Cantidad = request.Cantidad,
-                    CodigoLeido = request.CodigoLeido.Trim(),
-                    Lote = string.IsNullOrWhiteSpace(request.Lote) ? null : request.Lote.Trim(),
-                    Serie = string.IsNullOrWhiteSpace(request.Serie) ? null : request.Serie.Trim(),
-                    Observacion = string.IsNullOrWhiteSpace(request.Observacion) ? null : request.Observacion.Trim(),
-                    IdUbicacionOrigen = request.IdUbicacionOrigen is > 0 ? request.IdUbicacionOrigen : null,
-                    IdUbicacionDestino = request.IdUbicacionDestino is > 0 ? request.IdUbicacionDestino : null,
-                    FechaRegistroUtc = DateTimeText.From(DateTime.Now)
-                };
-
-                _repository.AgregarLectura(lectura);
-                await _repository.GuardarCambiosAsync();
-            });
-
-            return lectura ?? throw new NegocioException("La transaccion termino sin registrar la lectura");
         }
 
         public async Task AplicarLecturasAsync(
