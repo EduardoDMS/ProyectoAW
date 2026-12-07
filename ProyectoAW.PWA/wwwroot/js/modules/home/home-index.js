@@ -16,6 +16,7 @@ async function cargarResumenGuias() {
         });
 
         const resultado = await response.json();
+        console.log(resultado.mensaje);
 
         if (!response.ok) {
             throw new Error(resultado.mensaje || 'Error al cargar las guias');
@@ -25,6 +26,7 @@ async function cargarResumenGuias() {
             const resumenGuias = resultado.datos;
 
             console.log(resumenGuias);
+            
 
             renderizarResumenGuias(resumenGuias);
         }
