@@ -9,8 +9,6 @@ namespace ProyectoAW.Modules.Stocks.Services
         Task TomarGuiaAsync(int idGuia);
         Task<IReadOnlyList<GuiaOperadorDto>> ListarGuiasOperadorAsync(int? idEstadoGuia);
         Task<GuiaOperadorDto> ObtenerMiGuiaAsync(int idGuia);
-        Task<ProductoRecepcionDto> BuscarProductoRecepcionAsync(int idGuia, string codigo);
-        Task<ProductoRecepcionDto> BuscarProductoGuiaAsync(int idGuia, string codigo);
         Task<ResumenSalidaGuiaDto> PrepararProductoSalidaAsync(int idGuia, PrepararProductoSalidaRequest request);
         Task<ResumenSalidaGuiaDto> AsignarDespachoSalidaAsync(int idGuia, AsignarDespachoSalidaRequest request);
         Task<bool> EliminarAsignacionDespachoSalidaAsync(int idGuia, int idAsignacion);

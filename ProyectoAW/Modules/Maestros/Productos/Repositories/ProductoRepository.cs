@@ -32,6 +32,16 @@ public class ProductoRepository : IProductoRepository
         return await _context.Productos.AsNoTracking().FirstOrDefaultAsync(p=>p.Codigo==codigo);
     }
 
+    public async Task<Producto?> ObtenerProductoPorCodigoAsync(int idGuia, string codigo)
+    {
+        codigo = codigo.Trim();    
+
+        return await _context.Productos
+            .AsNoTracking()
+            .Include(p => p.UnidadMedida)
+            .FirstOrDefaultAsync(p => p.Codigo == codigo && p.Activo && _context.DetalleGuia.Any(d => d.IdGuia == idGuia && d.IdProducto == p.IdProducto));
+    }
+
     public async Task CrearAsync(Producto producto)
     {
         await _context.Productos.AddAsync(producto);

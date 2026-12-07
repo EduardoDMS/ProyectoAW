@@ -148,6 +148,9 @@ namespace ProyectoAW.Modules.Stocks.Repositories
 
         public Task<Producto?> ObtenerProductoPorCodigoAsync(string codigo)
         {
+            if (string.IsNullOrWhiteSpace(codigo))
+                return Task.FromResult<Producto?>(null);
+
             var codigoNormalizado = codigo.Trim();
             return _context.Productos.AsNoTracking()
                 .Include(pr => pr.UnidadMedida)

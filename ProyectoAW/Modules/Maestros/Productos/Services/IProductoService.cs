@@ -9,6 +9,7 @@ public interface IProductoService
     Task<List<ProductoDto>> ObtenerTodosAsync();
     Task<ProductoDto?> ObtenerPorIdAsync(int id);
     Task<ProductoDto?> ObtenerPorCodigoAsync(string codigo);
+    Task<ProductoXcodigoDto?> ObtenerProductoPorCodigoAsync(int idGuia, string codigo);
     Task<ProductoDto> CrearAsync(CrearProductoDto dto);
     Task<bool> ActualizarAsync(int id, ActualizarProductoDto dto);
     Task<bool> CambiarEstadoAsync(int id, bool activo);

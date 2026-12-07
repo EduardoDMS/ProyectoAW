@@ -119,38 +119,6 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("guias/{idGuia:int}/productos/por-codigo")]
-    public async Task<IActionResult> BuscarProductoRecepcion(int idGuia, [FromQuery] string codigo)
-    {
-        try
-        {
-            var producto = await _service.BuscarProductoGuiaAsync(idGuia, codigo);
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "Producto encontrado para la guía.",
-                Datos = producto
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta 
-            { 
-                Exito = false,
-                Mensaje = ex.Message 
-            });
-        }
-        catch(Exception)
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudo consultar el producto de la guía."
-            });
-        }
-    }
-
-    [Authorize(Policy = "Stocks.Ver")]
     [HttpGet("guias/{idGuia:int}/resumen-salida")]
     public async Task<IActionResult> ObtenerResumenSalida(int idGuia)
     {
