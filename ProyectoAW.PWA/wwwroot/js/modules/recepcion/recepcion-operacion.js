@@ -18,8 +18,11 @@ document.addEventListener('DOMContentLoaded', () => {
 // CARGA DE DATOS
 async function cargarGuiaDetalle(idGuia) {
     try {
+        const token = localStorage.getItem('token');
         const response = await fetch(`${API_BASE_URL}/api/guias/${idGuia}`, {
-            credentials: "include"
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
         });
 
         const resultado = await response.json();
@@ -37,10 +40,13 @@ async function cargarGuiaDetalle(idGuia) {
             document.getElementById('txtNumeroGuia').textContent = guia.numeroGuia;
 
             renderizarGuia(guia);
+
+            renderizarCardsProductoRegistro(guia.detalles);
+
         }
 
     } catch (error) {
-        console.error('Error: ', error.mensaje);
+        console.error('Error: ', error.message);
     }
 }
 
@@ -107,6 +113,68 @@ function renderizarProductos(detalles) {
         fila.appendChild(tdCantidad);
 
         tbody.appendChild(fila);
+    });
+}
+
+function renderizarCardsProductoRegistro(detalles) {
+    const contenedor = document.getElementById('contenedorProductosGuia');
+    contenedor.innerHTML = '';
+
+    if (!detalles || detalles.length == 0) {
+        contenedor.innerHTML = `
+            <div class="col-12 text-center py-4">
+                <p class="text-muted mb-0">
+                    No hay productos registrados en esta guía
+                </p>
+            </div>
+        `;
+        return;
+    }
+
+    detalles.forEach(detalle => {
+        const cantidadSolicitada = Number(detalle.cantidad);
+        const cantidadRegistrada = 0;
+
+        const porcentaje = cantidadSolicitada > 0 ? (cantidadRegistrada / cantidadSolicitada) * 100 : 0;
+
+        const card = `
+            
+            <div class="col-12 d-flex align-items-stretch">
+                <div class="card w-100 mb-3">
+                    <div class="p-3">
+
+                        <!-- Producto -->
+                        <div class="d-flex justify-content-between">
+                            <h4 class="card-title mb-1">
+                                ${detalle.codProducto} / ${detalle.producto}
+                            </h4>
+                            <button class="btn btn-sm btn-danger">
+                                <i class="ti ti-trash fs-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Contador -->
+                        <p class="card-subtitle mb-3">
+                            ${cantidadRegistrada} / ${cantidadSolicitada} registrados
+                        </p>
+
+                        <!-- Barra progreso -->
+                        <div class="progress" style="height: 10px">
+                            <div 
+                                class="progress-bar text-bg-success" 
+                                style="width: ${porcentaje}%" 
+                                role="progressbar">
+                                aria-valuenow="${porcentaje}"
+                                aria-valuemin="0"
+                                aria-valuemax="100"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        contenedor.insertAdjacentHTML('beforeend', card);
     });
 }
 

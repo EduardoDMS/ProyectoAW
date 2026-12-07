@@ -15,8 +15,11 @@ document.addEventListener('DOMContentLoaded', () => {
 // CARGA DE DATOS
 async function cargarGuiaDetalle(idGuia) {
     try {
+        const token = localStorage.getItem('token');
         const response = await fetch(`${API_BASE_URL}/api/guias/${idGuia}`, {
-            credentials: "include"
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
         });
 
         const resultado = await response.json();
