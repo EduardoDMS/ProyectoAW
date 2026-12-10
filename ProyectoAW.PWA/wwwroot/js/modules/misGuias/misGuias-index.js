@@ -5,6 +5,8 @@
 document.addEventListener('DOMContentLoaded', () => {
     cargarGuiasEnProceso();
     cargarGuiasAtendidas();
+
+    inicializarEventos();
 });
 
 
@@ -12,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function cargarGuiasEnProceso() {
     try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/api/guias/entrada/pendiente`, {
+        const response = await fetch(`${API_BASE_URL}/api/guias/Guias-operador/EnProceso`, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
@@ -27,6 +29,7 @@ async function cargarGuiasEnProceso() {
         if (resultado.exito) {
             const guiasEnProceso = resultado.datos;
 
+            console.log(resultado.mensaje);
             console.log(guiasEnProceso);
 
             renderizarGuias(guiasEnProceso,"contenedorGuiasProceso");
@@ -39,7 +42,7 @@ async function cargarGuiasEnProceso() {
 async function cargarGuiasAtendidas() {
     try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/api/guias/entrada/pendiente`, {
+        const response = await fetch(`${API_BASE_URL}/api/guias/Guias-operador/Finalizadas`, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
@@ -54,6 +57,7 @@ async function cargarGuiasAtendidas() {
         if (resultado.exito) {
             const guiasAtendidas = resultado.datos;
 
+            console.log(resultado.mensaje);
             console.log(guiasAtendidas);
 
             renderizarGuias(guiasAtendidas, "contenedorGuiasAtendidas");
@@ -64,8 +68,8 @@ async function cargarGuiasAtendidas() {
 }
 
 // INICIALIZAR DATOS
-function renderizarGuias(guias, contenedor) {
-    const contenedor = document.getElementById(`${contenedor}`);
+function renderizarGuias(guias, contenedorGuias) {
+    const contenedor = document.getElementById(contenedorGuias);
     const urlDetalle = contenedor.dataset.urlDetalle;
 
     contenedor.innerHTML = '';
@@ -134,3 +138,27 @@ function formatearFecha(fecha) {
     });
 }
 
+// EVENTOS
+function inicializarEventos() {
+    alternarEntreGuias();
+}
+function alternarEntreGuias() {
+    const botones = document.querySelectorAll('.btn-group [data-tipo]');
+
+    const contenedorProceso = document.getElementById('contenedorGuiasProceso');
+    const contenedorAtendidas = document.getElementById('contenedorGuiasAtendidas');
+
+    botones.forEach(btn => {
+        btn.addEventListener('click', () => {
+            // Cambiar botona activo
+            botones.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // Alternar contenedores
+            const tipo = btn.dataset.tipo;
+
+            contenedorProceso.classList.toggle('d-none', tipo !== 'proceso');
+            contenedorAtendidas.classList.toggle('d-none', tipo !== 'atendidas');
+        });
+    });
+}
