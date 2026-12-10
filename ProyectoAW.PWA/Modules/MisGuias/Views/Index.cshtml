@@ -1,0 +1,43 @@
+﻿@{
+    ViewData["Title"] = "Mis Guías";
+    ViewData["Description"] = "Visualiza tus guías en proceso y las finalizadas";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Titulo -->
+<div class="row mb-3">
+    <div class="col-md-12 mb-3">
+        <a asp-controller="Home" asp-action="Index">
+            <div class="d-flex align-items-center">
+                <i class="ti ti-arrow-narrow-left fs-8"></i>
+                Atrás
+            </div>
+        </a>
+    </div>
+    <div class="col-md-12">
+        <h2 class="text-start">Mis guías</h2>
+        <p>Guías en proceso y atendidas</p>
+    </div>
+</div>
+
+<!-- Opciones -->
+<div class="row mb-3">
+    <div class="col-md-12">
+        <div class="btn-group mb-2 w-100" role="group">
+            <button type="button" class="btn bg-primary-subtle text-primary fw-bold fs-4 active">
+                En proceso
+            </button>
+            <button type="button" class="btn bg-primary-subtle text-primary fw-bold fs-4">
+                Atendidas
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Guias en proceso -->
+<div class="row" id="contenedorGuiasProceso" data-url-detalle="@Url.Action("Detalle", "Recepcion")">
+</div>
+
+<!-- Guias atendidas -->
+<div class="row" id="contenedorGuiasAtendidas" data-url-detalle="@Url.Action("Detalle", "Recepcion")">
+</div>

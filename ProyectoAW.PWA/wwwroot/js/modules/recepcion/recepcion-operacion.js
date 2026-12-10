@@ -2,6 +2,9 @@
 const botonesPasos = document.querySelectorAll('.step-btn');
 const contenidosPasos = document.querySelectorAll('.step-content');
 
+// TEMPORTAL
+let productosGuia = [];
+
 // INICIALIZACION
 document.addEventListener('DOMContentLoaded', () => {
     const params = new URLSearchParams(window.location.search);
@@ -117,10 +120,19 @@ function renderizarProductos(detalles) {
 }
 
 function renderizarCardsProductoRegistro(detalles) {
+    productosGuia = (detalles || []).map(detalle => ({
+        ...detalle,
+        cantidadRegistrada: 0
+    }));
+
+    actualizarCardsProductoRegistro();
+}
+
+function actualizarCardsProductoRegistro() {
     const contenedor = document.getElementById('contenedorProductosGuia');
     contenedor.innerHTML = '';
 
-    if (!detalles || detalles.length == 0) {
+    if (productosGuia.length===0) {
         contenedor.innerHTML = `
             <div class="col-12 text-center py-4">
                 <p class="text-muted mb-0">
@@ -131,11 +143,11 @@ function renderizarCardsProductoRegistro(detalles) {
         return;
     }
 
-    detalles.forEach(detalle => {
+    productosGuia.forEach(detalle => {
         const cantidadSolicitada = Number(detalle.cantidad);
-        const cantidadRegistrada = 0;
+        const cantidadRegistrada = detalle.cantidadRegistrada;
 
-        const porcentaje = cantidadSolicitada > 0 ? (cantidadRegistrada / cantidadSolicitada) * 100 : 0;
+        const porcentaje = cantidadSolicitada > 0 ? Math.min((cantidadRegistrada / cantidadSolicitada) * 100,100) : 0;
 
         const card = `
             
@@ -163,10 +175,10 @@ function renderizarCardsProductoRegistro(detalles) {
                             <div 
                                 class="progress-bar text-bg-success" 
                                 style="width: ${porcentaje}%" 
-                                role="progressbar">
+                                role="progressbar"
                                 aria-valuenow="${porcentaje}"
                                 aria-valuemin="0"
-                                aria-valuemax="100"
+                                aria-valuemax="100">
                             </div>
                         </div>
                     </div>
@@ -213,6 +225,8 @@ function inicializarEventos() {
     })
 
     document.getElementById('txtCodigoProducto').addEventListener('blur', validarProducto);
+
+    document.getElementById('btnRegistrarProducto').addEventListener('click', registrarProducto);
 }
 
 function siguientePaso(numero) {
@@ -226,6 +240,76 @@ function siguientePaso(numero) {
     contenidosPasos.forEach(contenido => {
         contenido.classList.toggle('d-none', contenido.id != `step-${numero}`);
     });
+}
+
+async function registrarProducto() {
+    const idGuia = document.getElementById('txtIdGuia').value;
+    const codigo = document.getElementById('txtCodigoProducto').value.trim();
+    const cantidad = Number(document.getElementById('txtCantidadRecibida').value);
+
+    if (!idGuia || !codigo || !Number.isInteger(cantidad) || cantidad <= 0) {
+        alert('Complete correctamente los datos del registro');
+        return;
+    }
+
+    // Verificar que el producto pertenezca a la guía
+    const productoGuia = productosGuia.find(p => p.codProducto.toLowerCase() === codigo.toLowerCase());
+
+    if (!productoGuia) {
+        alert('El producto no pertenece a esta guía');
+        return;
+    }
+
+    const boton = document.getElementById('btnRegistrarProducto');
+    console.log(codigo, cantidad);
+    try {
+        boton.disabled = true;
+
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/api/movimientos-stock/guias/${idGuia}/entrada/recepciones`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({
+                    codigoProducto: codigo,
+                    cantidadRecibida: cantidad
+                }),
+                credentials: 'include'
+            }
+        );
+
+        const resultado = await response.json();
+        console.log(resultado.mensaje);
+        if (!response.ok || !resultado.exito) {
+            throw new Error(resultado.mensaje || 'Error al registrar el producto');
+        }
+
+        // Actualizar cantidad registrada
+        productoGuia.cantidadRegistrada += cantidad;
+
+        // Actualizar cards
+        actualizarCardsProductoRegistro();
+
+        // Limpiar formulario
+        document.getElementById('txtCodigoProducto').value = '';
+        document.getElementById('txtNombreProducto').value = '';
+        document.getElementById('txtCantidadRecibida').value = '';
+        document.getElementById('txtUnidadMedida').value = '';
+
+        document.getElementById('txtCodigoProducto').focus();
+
+        console.log('Recepción registrada:', resultado.datos);
+
+
+    } catch (error) {
+        console.error('Error:', error.message);
+        alert(error.message);
+    } finally {
+        boton.disabled = false;
+    }
 }
 
 // VALIDACIONES

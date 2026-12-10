@@ -206,7 +206,7 @@ public class ProductoService : IProductoService
         var producto = await _repository.ObtenerProductoPorCodigoAsync(idGuia, codigo);
 
         if (producto is null)
-            throw new NegocioException("No se encontró un producto con ese código para la guía especificada.");
+            throw new NegocioException("No se encontro una respuesta, Verifique si el producto esta activo o existe.");
 
         return new ProductoXcodigoDto
         {

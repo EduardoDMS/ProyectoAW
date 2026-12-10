@@ -14,6 +14,7 @@ public sealed class ResumenSalidaGuiaDto
 
 public sealed class DetalleSalidaUbicacionDto
 {
+    public long? IdPreparacion { get; set; }
     public int? IdAsignacion { get; set; }
     public string CodigoUbicacion { get; set; } = string.Empty;
     public int Cantidad { get; set; }

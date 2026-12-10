@@ -19,7 +19,13 @@
             <h2 id="txtNumeroGuia" class="text-start"></h2>
             <p>Recepción</p>
         </div>
-        <a class="btn btn-success" href='@Url.Action("Operacion", "Recepcion", new { id = Context.Request.Query["id"] })'>Comenzar registro</a>
+        <button type="button"
+                id="btnComenzarRegistro"
+                class="btn btn-success" 
+                data-id-guia="@Context.Request.Query["id"]"
+                data-url-operacion='@Url.Action("Operacion", "Recepcion", new { id = Context.Request.Query["id"] })'>
+            Comenzar registro
+        </button>
     </div>
 </div>
 

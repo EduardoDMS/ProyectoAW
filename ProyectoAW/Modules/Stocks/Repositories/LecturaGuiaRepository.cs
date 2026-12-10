@@ -229,6 +229,10 @@ namespace ProyectoAW.Modules.Stocks.Repositories
             await _context.LecturasGuia.Include(x => x.UbicacionOrigen).Where(x => x.IdGuia == idGuia && x.IdProducto == idProducto)
                 .OrderBy(x => x.IdLecturaGuia).ToListAsync();
 
+        public async Task<IReadOnlyList<LecturaGuia>> ListarPreparacionesSalidaAsync(int idGuia) =>
+            await _context.LecturasGuia.Include(x => x.UbicacionOrigen).Where(x => x.IdGuia == idGuia)
+                .OrderBy(x => x.IdLecturaGuia).ToListAsync();
+
         public async Task<IReadOnlyList<AsignacionDespachoSalidaGuia>> ListarAsignacionesDespachoAsync(int idGuia) =>
             await _context.AsignacionesDespachoSalidaGuia
                 .Include(x => x.Lectura).Include(x => x.UbicacionDespacho)
