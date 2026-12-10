@@ -24,10 +24,10 @@
 <div class="row mb-3">
     <div class="col-md-12">
         <div class="btn-group mb-2 w-100" role="group">
-            <button type="button" class="btn bg-primary-subtle text-primary fw-bold fs-4 active">
+            <button type="button" class="btn bg-primary-subtle text-primary fw-bold fs-4 active" data-tipo="proceso">
                 En proceso
             </button>
-            <button type="button" class="btn bg-primary-subtle text-primary fw-bold fs-4">
+            <button type="button" class="btn bg-primary-subtle text-primary fw-bold fs-4" data-tipo="atendidas">
                 Atendidas
             </button>
         </div>
@@ -39,5 +39,9 @@
 </div>
 
 <!-- Guias atendidas -->
-<div class="row" id="contenedorGuiasAtendidas" data-url-detalle="@Url.Action("Detalle", "Recepcion")">
+<div class="row d-none" id="contenedorGuiasAtendidas" data-url-detalle="@Url.Action("Detalle", "Recepcion")">
 </div>
+
+@section Scripts{
+    <script src="~/js/modules/misGuias/misGuias-index.js" asp-append-version="true"></script>
+}

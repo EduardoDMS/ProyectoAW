@@ -35,6 +35,7 @@ async function cargarGuiaDetalle(idGuia) {
             console.log(guia);
 
             renderizarDetalleGuia(guia);
+            actualizarBotonRegistro(guia);
         }
 
     } catch (error) {
@@ -134,6 +135,26 @@ function formatearFecha(fecha) {
     });
 }
 
+function actualizarBotonRegistro(guia) {
+    const btnRegistro = document.getElementById('btnComenzarRegistro');
+
+    if (!btnRegistro) return;
+
+    switch (guia.estado) {
+        case 'Pendiente':
+            btnRegistro.textContent = 'Comenzar registro';
+            break;
+
+        case 'En proceso':
+            btnRegistro.textContent = 'Continuar registro';
+            break;
+
+        default:
+            btnRegistro.textContent = 'Registro finalizado';
+            btnRegistro.disabled = true;
+            break;
+    }
+}
 // EVENTOS
 function inicializarEventos() {
     document.getElementById('btnComenzarRegistro').addEventListener('click', tomarGuia);
