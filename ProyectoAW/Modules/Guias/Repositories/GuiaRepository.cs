@@ -287,4 +287,14 @@ public class GuiaRepository : IGuiaRepository
             })
             .ToList();
     }
+
+    public async Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador)
+    {
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdEstadoGuia == EstadoGuiasIds.EnProceso).ToListAsync();
+    }
+
+    public async Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador)
+    {
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdEstadoGuia == EstadoGuiasIds.Atendida).ToListAsync();
+    }
 }

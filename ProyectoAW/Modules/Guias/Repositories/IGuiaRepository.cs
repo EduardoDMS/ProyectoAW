@@ -29,4 +29,7 @@ public interface IGuiaRepository
     Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia, int idOperador);
     Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia, int idOperador);
 
+    Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador);
+    Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador);
+
 }

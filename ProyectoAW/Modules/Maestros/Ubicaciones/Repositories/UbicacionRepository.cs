@@ -20,6 +20,12 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<Ubicacion?> ComprobarUbicacionPerteneceAlmacenAsync(string codUbicacion, int idAlmacen)
+        {
+            return await _context.Ubicaciones.AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Codigo == codUbicacion && u.IdAlmacen == idAlmacen);
+        }
+
         public async Task CrearUbicacionAsync(Ubicacion ubicacion)
         {
             await _context.Ubicaciones.AddAsync(ubicacion);

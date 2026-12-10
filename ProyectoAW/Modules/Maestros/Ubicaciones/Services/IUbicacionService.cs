@@ -9,6 +9,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
         //Task<List<UbicacionDto>> ObtenerUbicacionesAsync(int? idAlmacen, bool soloActivas);
         Task<UbicacionDto?> ObtenerUbicacionPorIdAsync(int id);
         Task<UbicacionDto?> ObtenerUbicacionPorCodigoAsync(string codigo);
+        Task<UbicacionDto?> ComprobarUbicacionPerteneceAlmacenAsync(string codUbicacion, int idAlmacen);
         Task<UbicacionDto> CrearUbicacionAsync(CrearUbicacionDto dto);
         Task<bool> ActualizarAsync(int id, ActualizarUbicacionDto dto);
         Task<bool> CambiarEstadoAsync(int id, bool activo);

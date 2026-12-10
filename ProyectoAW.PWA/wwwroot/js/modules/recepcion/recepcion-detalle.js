@@ -150,7 +150,7 @@ async function tomarGuia() {
         const token = localStorage.getItem('token');
 
         const response = await fetch(
-            `${API_BASE_URL}/api/movimientos-stock/guias/${idGuia}/tomar`,
+            `${API_BASE_URL}/api/guias/${idGuia}/tomar`,
             {
                 method: 'POST',
                 headers: {
