@@ -10,13 +10,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     cargarGuiaDetalle(idGuia);
+    inicializarEventos();
 });
 
 // CARGA DE DATOS
 async function cargarGuiaDetalle(idGuia) {
     try {
+        const token = localStorage.getItem('token');
         const response = await fetch(`${API_BASE_URL}/api/guias/${idGuia}`, {
-            credentials: "include"
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
         });
 
         const resultado = await response.json();
@@ -131,3 +135,45 @@ function formatearFecha(fecha) {
 }
 
 // EVENTOS
+function inicializarEventos() {
+    document.getElementById('btnComenzarRegistro').addEventListener('click', tomarGuia);
+}
+
+async function tomarGuia() {
+    const boton = document.getElementById('btnComenzarRegistro');
+
+    const idGuia = boton.dataset.idGuia;
+    const urlOperacion = boton.dataset.urlOperacion;
+
+    try {
+        boton.disabled = true;
+        const token = localStorage.getItem('token');
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/movimientos-stock/guias/${idGuia}/tomar`,
+            {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                credentials: 'include'
+            }
+        );
+
+        const resultado = await response.json();
+        console.log("1");
+        console.log(resultado.mensaje);
+        if (!response.ok || !resultado.exito) {
+            throw new Error(resultado.mensaje || 'No se pudo tomar la guía');
+        }
+
+        window.location.href = urlOperacion;
+
+    } catch (error) {
+        console.error('Error:', error.message);
+        alert(error.message);
+
+    } finally {
+        boton.disabled = false;
+    }
+}

@@ -8,8 +8,11 @@ document.addEventListener('DOMContentLoaded', () => {
 // CARGA DE DATOS
 async function cargarGuiasDespacho() {
     try {
+        const token = localStorage.getItem('token');
         const response = await fetch(`${API_BASE_URL}/api/guias/salida/pendiente`, {
-            credentials: "include"
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
         });
 
         const resultado = await response.json();

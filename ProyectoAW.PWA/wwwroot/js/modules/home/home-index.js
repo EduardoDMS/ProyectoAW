@@ -40,5 +40,6 @@ async function cargarResumenGuias() {
 function renderizarResumenGuias(resumenGuias) {
     document.getElementById('txtPendientesEntrada').textContent = resumenGuias.totalEntradas ?? '-';
     document.getElementById('txtPendientesSalida').textContent = resumenGuias.totalSalidas ?? '-';
+    document.getElementById('txtGuiasProceso').textContent = resumenGuias.enProceso ?? '-';
 }
 // EVENTOS

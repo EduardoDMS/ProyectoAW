@@ -39,3 +39,10 @@ body {
         opacity: 0.45;
         cursor: not-allowed;
     }
+
+
+/* Mis guias */
+.btn.bg-primary-subtle.active {
+    background-color: var(--bs-primary) !important;
+    color: var(--bs-white) !important;
+}
