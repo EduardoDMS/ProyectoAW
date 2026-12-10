@@ -52,39 +52,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-    [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("operador/guias")]
-    public async Task<IActionResult> ListarGuiasOperador([FromQuery] int? idEstadoGuia)
-    {
-        try
-        {
-            var guias = await _service.ListarGuiasOperadorAsync(idEstadoGuia);
-
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "Listado de guías del operador obtenido correctamente.",
-                Datos = guias
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta
-            {
-                Exito = false,
-                Mensaje = ex.Message
-            });
-        }
-        catch
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudieron consultar las guías del operador."
-            });
-        }
-    }
-
+   
     [Authorize(Policy = "Stocks.Ver")] 
     [HttpGet("operador/guias/{idGuia:int}")]
     public async Task<IActionResult> ObtenerMiGuia(int idGuia)
@@ -307,39 +275,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-    [Authorize(Policy = "Stocks.Actualizar")]
-    [HttpPost("guias/{idGuia:int}/tomar")]
-    public async Task<IActionResult> TomarGuia(int idGuia)
-    {
-        try
-        {
-            await _service.TomarGuiaAsync(idGuia);
-
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "La guía fue tomada correctamente.",
-                Datos = true
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta
-            {
-                Exito = false,
-                Mensaje = ex.Message
-            });
-        }
-        catch(Exception)
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudo tomar la guía. Inténtelo nuevamente."
-            });
-        }
-    }
-
+  
 
     [Authorize(Policy = "Stocks.Actualizar")]
     [HttpPost("guias/{idGuia:int}/finalizar")]
@@ -525,4 +461,53 @@ public class MovimientoStockApiController : ControllerBase
             });
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpGet("operador/guias")]
+    public async Task<IActionResult> ListarGuiasOperador([FromQuery] int? idEstadoGuia)
+    {
+        try
+        {
+            var guias = await _service.ListarGuiasOperadorAsync(idEstadoGuia);
+
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Listado de guías del operador obtenido correctamente.",
+                Datos = guias
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudieron consultar las guías del operador."
+            });
+        }
+    }
+
+
 }

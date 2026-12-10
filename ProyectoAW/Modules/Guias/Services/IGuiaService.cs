@@ -1,6 +1,5 @@
 using ProyectoAW.Modules.Guias.DTOs.Requests;
 using ProyectoAW.Modules.Guias.DTOs.Responses;
-
 namespace ProyectoAW.Modules.Guias.Services;
 
 public interface IGuiaService
@@ -17,5 +16,12 @@ public interface IGuiaService
 
     Task<List<GuiaDto>> ListarGuiasEntradaPendienteAsync();
     Task<List<GuiaDto>> ListarGuiasSalidaPendienteAsync();
+    Task<List<GuiaDto>> ListarGuiasEntradaPorOperadorAsync();
+    Task<List<GuiaDto>> ListarGuiasSalidaPorOperadorAsync();
+    Task<List<GuiaDto>> ListarGuiasEnProcesoPorOperadorAsync();
+    Task<List<GuiaDto>> ListarGuiasFinalizadasPorOperadorAsync();
 
+
+    Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia);
+    Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia);
 }

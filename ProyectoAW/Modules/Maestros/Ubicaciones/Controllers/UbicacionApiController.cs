@@ -86,6 +86,38 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             }
         }
 
+        [AllowAnonymous]
+        [HttpGet("comprobar-ubicacion/{codUbicacion}/almacen/{idAlmacen}")]
+        public async Task<IActionResult> ComprobarUbicacionPerteneceAlmacen(string codUbicacion, int idAlmacen)
+        {
+            try
+            {
+                var ubicacion = await _service.ComprobarUbicacionPerteneceAlmacenAsync(codUbicacion, idAlmacen);
+                return Ok(new Respuesta
+                {
+                    Mensaje = "Ubicación verificada exitosamente.",
+                    Exito = true,
+                    Datos = ubicacion
+                });
+            }
+            catch (NegocioException ex)
+            {
+                return BadRequest(new Respuesta
+                {
+                    Mensaje = ex.Message,
+                    Exito = false
+                });
+            }
+            catch (Exception)
+            {
+                return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
+                {
+                    Mensaje = "Ocurrió un error inesperado.",
+                    Exito = false
+                });
+            }
+        }
+
         [Authorize(Policy = "Ubicaciones.Crear")]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] CrearUbicacionDto request)

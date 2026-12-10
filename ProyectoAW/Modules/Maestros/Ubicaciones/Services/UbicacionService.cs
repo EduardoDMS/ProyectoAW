@@ -22,8 +22,11 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
             
             if(ubicacion == null)
                 return false;
-
+            // ya todos los services cumplen la la lavor de proteger en caso se ingrese un codigo que ya existe en otra ubicacion, por lo que no es necesario validar aqui, pero si se puede validar que el codigo no sea nulo o vacio
             var codigo = dto.Codigo.Trim();
+
+            if(string.IsNullOrEmpty(codigo))
+                throw new NegocioException("El código de la ubicación no puede ser nulo o vacío.");
 
             var ubicacionConElMismoCodigo = await _repository.ObtenerUbicacionPorCodigoAsync(codigo);
             if(ubicacionConElMismoCodigo != null && ubicacionConElMismoCodigo.IdUbicacion != id)
@@ -161,8 +164,23 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
             await _repository.UbicacionEliminarAsync(ubicaciones);
         }
 
+        public async Task<UbicacionDto?> ComprobarUbicacionPerteneceAlmacenAsync(string codUbicacion, int idAlmacen)
+        {
+            var ubicacion = await _repository.ComprobarUbicacionPerteneceAlmacenAsync(codUbicacion, idAlmacen);
 
-     
+            if (ubicacion == null)
+                throw new NegocioException($"La ubicación con código {codUbicacion} no pertenece al almacén con ID {idAlmacen}.");
+
+            return new UbicacionDto
+            {
+                IdUbicacion = ubicacion.IdUbicacion,
+                Codigo = ubicacion.Codigo,
+                Nombre = ubicacion.Nombre,
+                Activo = ubicacion.Activo,
+                IdAlmacen = ubicacion.IdAlmacen,
+                EsUbicacionDespacho = ubicacion.UbicacionesDespacho.Any(x => x.IdAlmacen == ubicacion.IdAlmacen)
+            };
+        }
     }
 }
 

@@ -1,3 +1,4 @@
+using ProyectoAW.Modules.Guias.DTOs.Responses;
 using ProyectoAW.Modules.Guias.Entities;
 
 namespace ProyectoAW.Modules.Guias.Repositories;
@@ -20,4 +21,15 @@ public interface IGuiaRepository
     // XD
     Task<List<Guia>> ListarGuiaEntradaPendiente();
     Task<List<Guia>> ListarGuiaSalidaPendiente();
+
+    //Listado de guías por operador y estado
+    Task <List<Guia>> ListarGuiasEntradaPorOperadorAsync(int idOperador);
+    Task <List<Guia>> ListarGuiasSalidaPorOperadorAsync(int idOperador);
+
+    Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia, int idOperador);
+    Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia, int idOperador);
+
+    Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador);
+    Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador);
+
 }

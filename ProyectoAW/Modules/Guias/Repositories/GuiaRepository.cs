@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using ProyectoAW.Infrastructure.Data;
+using ProyectoAW.Modules.Guias.DTOs.Responses;
 using ProyectoAW.Modules.Guias.Entities;
 using ProyectoAW.Modules.Maestros.Estados.Entities;
 using ProyectoAW.Modules.Maestros.Operaciones.Entities;
@@ -135,5 +137,164 @@ public class GuiaRepository : IGuiaRepository
         return ConsultaGuias().AsNoTracking()
             .Where(g => g.IdEstadoGuia == EstadoGuiasIds.Pendiente && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida)
             .ToListAsync();
+    }
+
+    public async Task<List<Guia>> ListarGuiasEntradaPorOperadorAsync(int idOperador)
+    {
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada).ToListAsync();
+    }
+
+    public async Task<List<Guia>> ListarGuiasSalidaPorOperadorAsync(int idOperador)
+    {
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida).ToListAsync();
+    }
+
+    public async Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia, int idOperador)
+    {
+        var productosSolicitados = await _context.DetallesGuia
+            .AsNoTracking()
+            .Where(detalle => detalle.IdGuia == idGuia &&
+                              detalle.Guia.IdUsuarioModificacion == idOperador &&
+                              detalle.Guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada)
+            .GroupBy(detalle => new
+            {
+                detalle.IdProducto,
+                CodProducto = detalle.Producto.Codigo,
+                NombreProducto = detalle.Producto.Nombre
+            })
+            .Select(grupo => new
+            {
+                grupo.Key.IdProducto,
+                grupo.Key.CodProducto,
+                grupo.Key.NombreProducto,
+                CantidadSolicitada = grupo.Sum(detalle => detalle.Cantidad)
+            })
+            .ToListAsync();
+
+        var cantidadesRegistradas = await _context.RecepcionesProductosGuia
+            .AsNoTracking()
+            .Where(recepcion => recepcion.IdGuia == idGuia &&
+                                recepcion.IdUsuarioOperador == idOperador &&
+                                !recepcion.EsProductoExtra)
+            .GroupBy(recepcion => recepcion.IdProducto)
+            .Select(grupo => new
+            {
+                IdProducto = grupo.Key,
+                CantidadRegistrada = grupo.Sum(recepcion => recepcion.CantidadRecibida)
+            })
+            .ToDictionaryAsync(item => item.IdProducto, item => (decimal)item.CantidadRegistrada);
+
+        return productosSolicitados
+            .Select(producto =>
+            {
+                var registrada = cantidadesRegistradas.GetValueOrDefault(producto.IdProducto);
+                return new ContinuacionRecepcionDatos
+                {
+                    IdProducto = producto.IdProducto,
+                    CodProducto = producto.CodProducto,
+                    NombreProducto = producto.NombreProducto,
+                    CantidadSolicitada = producto.CantidadSolicitada,
+                    CantidadRegistrada = registrada,
+                    CantidadPendiente = producto.CantidadSolicitada - registrada
+                };
+            })
+            .ToList();
+    }
+
+    public async Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia, int idOperador)
+    {
+        var productosGuia = await _context.DetallesGuia
+            .AsNoTracking()
+            .Where(detalle => detalle.IdGuia == idGuia &&
+                              detalle.Guia.IdUsuarioModificacion == idOperador &&
+                              detalle.Guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada)
+            .GroupBy(detalle => new
+            {
+                detalle.IdProducto,
+                CodProducto = detalle.Producto.Codigo,
+                NombreProducto = detalle.Producto.Nombre
+            })
+            .Select(grupo => new
+            {
+                grupo.Key.IdProducto,
+                grupo.Key.CodProducto,
+                grupo.Key.NombreProducto
+            })
+            .ToListAsync();
+
+        var recepciones = await _context.RecepcionesProductosGuia
+            .AsNoTracking()
+            .Where(recepcion => recepcion.IdGuia == idGuia &&
+                                recepcion.IdUsuarioOperador == idOperador &&
+                                !recepcion.EsProductoExtra)
+            .GroupBy(recepcion => recepcion.IdProducto)
+            .Select(grupo => new
+            {
+                IdProducto = grupo.Key,
+                CantidadRecibida = grupo.Sum(recepcion => recepcion.CantidadRecibida)
+            })
+            .ToDictionaryAsync(item => item.IdProducto, item => (decimal)item.CantidadRecibida);
+
+        var ubicaciones = await _context.UbicacionesRecepcionGuia
+            .AsNoTracking()
+            .Where(ubicacion => ubicacion.RecepcionProducto != null &&
+                                ubicacion.RecepcionProducto.IdGuia == idGuia &&
+                                ubicacion.RecepcionProducto.IdUsuarioOperador == idOperador &&
+                                !ubicacion.RecepcionProducto.EsProductoExtra)
+            .GroupBy(ubicacion => new
+            {
+                ubicacion.RecepcionProducto!.IdProducto,
+                ubicacion.IdUbicacionDestino,
+                CodigoUbicacion = ubicacion.UbicacionDestino!.Codigo,
+                NombreUbicacion = ubicacion.UbicacionDestino.Nombre ?? string.Empty
+            })
+            .Select(grupo => new
+            {
+                grupo.Key.IdProducto,
+                grupo.Key.IdUbicacionDestino,
+                grupo.Key.CodigoUbicacion,
+                grupo.Key.NombreUbicacion,
+                CantidadUbicada = grupo.Sum(ubicacion => ubicacion.Cantidad)
+            })
+            .ToListAsync();
+
+        return productosGuia
+            .Select(producto =>
+            {
+                var recibida = recepciones.GetValueOrDefault(producto.IdProducto);
+                var ubicacionesProducto = ubicaciones
+                    .Where(ubicacion => ubicacion.IdProducto == producto.IdProducto)
+                    .Select(ubicacion => new UbicacionRecepcionDatos
+                    {
+                        IdUbicacion = ubicacion.IdUbicacionDestino,
+                        CodigoUbicacion = ubicacion.CodigoUbicacion,
+                        NombreUbicacion = ubicacion.NombreUbicacion,
+                        CantidadUbicada = ubicacion.CantidadUbicada
+                    })
+                    .ToList();
+                var cantidadUbicada = ubicacionesProducto.Sum(ubicacion => ubicacion.CantidadUbicada);
+
+                return new ContinuacionUbicacionDatos
+                {
+                    IdProducto = producto.IdProducto,
+                    CodProducto = producto.CodProducto,
+                    NombreProducto = producto.NombreProducto,
+                    CantidadRecibida = recibida,
+                    CantidadUbicada = cantidadUbicada,
+                    CantidadPendiente = recibida - cantidadUbicada,
+                    Ubicaciones = ubicacionesProducto
+                };
+            })
+            .ToList();
+    }
+
+    public async Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador)
+    {
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdEstadoGuia == EstadoGuiasIds.EnProceso).ToListAsync();
+    }
+
+    public async Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador)
+    {
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdEstadoGuia == EstadoGuiasIds.Atendida).ToListAsync();
     }
 }

@@ -198,8 +198,6 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
 
         }
 
-        
-
         [Authorize(Policy = "Productos.Actualizar")]
         [HttpPatch("{id:int}/estado")]
         public async Task<IActionResult> CambiarEstado(int id, [FromBody] bool activo) 

@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ProyectoAW.Infraestructure.RP;
 using ProyectoAW.Modules.Guias.DTOs.Requests;
 using ProyectoAW.Modules.Guias.Services;
+using ProyectoAW.Modules.Stocks.Services;
 
 namespace ProyectoAW.Modules.Guias.Controllers;
 
@@ -12,10 +13,12 @@ namespace ProyectoAW.Modules.Guias.Controllers;
 public class GuiaApiController : ControllerBase
 {
     private readonly IGuiaService _service;
+    private readonly IMovimientoStockService _movimientoStockService;
 
-    public GuiaApiController(IGuiaService service)
+    public GuiaApiController(IGuiaService service, IMovimientoStockService movimientoStockService)
     {
         _service = service;
+        _movimientoStockService = movimientoStockService;
     }
 
     [Authorize(Policy = "Guias.Ver")]
@@ -225,10 +228,7 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-
-    // pertenecen al flujo del operador pero como no se obtiene esta data del movimiento preferiblemente lo dejo aqui donde la data es directa 
-    //lo consume unicamente Operador
-    [Authorize(Policy = "Stocks.ver")]
+    [Authorize(Policy = "Guias.Ver")]
     [HttpGet("resumen")]
     public async Task<IActionResult> ObtenerResumen() 
     {
@@ -261,7 +261,8 @@ public class GuiaApiController : ControllerBase
     }
 
     // Loconsumeunicamenteoperador
-    [Authorize(Policy = "Stocks.ver")]
+    //[Authorize(Policy = "Stocks.Ver")]
+    [Authorize(Policy = "Guias.Ver")]
     [HttpGet("guias-operador/resumen")]
     public async Task<IActionResult> ObtenerMiResumen()
     {
@@ -293,8 +294,7 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-
-    [Authorize(Policy = "Stocks.ver")]
+    [Authorize(Policy = "Guias.Ver")]
     [HttpGet("entrada/pendiente")]
     public async Task<IActionResult> ListarGuiasEntradaPendiente()
     {
@@ -326,7 +326,7 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-    [Authorize(Policy = "Stocks.ver")]
+    [Authorize(Policy = "Guias.Ver")]
     [HttpGet("salida/pendiente")]
     public async Task<IActionResult> ListarGuiasSalidaPendiente()
     {
@@ -356,7 +356,236 @@ public class GuiaApiController : ControllerBase
                 Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
             });
         }
-    }   
-}
+    }
 
-// animo
+    [Authorize(Policy = "Guias.Ver")]
+    [HttpGet("listarGuiasxOperador/Entrada")]
+    public async Task<IActionResult> ListarGuiasEntradaPorOperador()
+    {
+        try
+        {
+            var guiasEntradaOperador = await _service.ListarGuiasEntradaPorOperadorAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Se listo correctamente las guias de entrada del usuario actual",
+                Datos = guiasEntradaOperador
+            });
+        }
+        catch(NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo reconocer ,contactese con DMS o vuelva a intentarlo"
+            });
+        }
+    }
+
+    [Authorize(Policy ="Guias.ver")]
+    [HttpGet("listarGuiasxOperador/Salida")]
+    public async Task<IActionResult> ListarGuiasSalidaPorOperador()
+    {
+        try
+        {
+            var guiasSalidaOperador = await _service.ListarGuiasSalidaPorOperadorAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Listado de guias de salida por operador obtenido correctamente",
+                Datos = guiasSalidaOperador
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
+            });
+        }
+    }
+
+
+
+
+    [Authorize(Policy = "Guias.Ver")]
+    [HttpGet("Guias-operador/EnProceso")]
+    public async Task<IActionResult> ListarGuiasOperador_EnProceso()
+    {
+        try
+        {
+            var guiasEnProceso = await _service.ListarGuiasEnProcesoPorOperadorAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Guias en proceso obtenidas correctamente",
+                Datos = guiasEnProceso
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
+            });
+        }
+    }
+
+    [Authorize(Policy = "Guias.Ver")]
+    [HttpGet("Guias-operador/Finalizadas")]
+
+
+
+    public async Task<IActionResult> ListarGuiasOperador_Finalizadas()
+    {
+        try
+        {
+            var guiasFinalizadas = await _service.ListarGuiasFinalizadasPorOperadorAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Guias finalizadas obtenidas correctamente",
+                Datos = guiasFinalizadas
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
+            });
+        }
+    }
+
+    [Authorize(Policy = "Guias.Actualizar")]    // cambiar para que sea parte de guia y no de stocks :v
+    [HttpPost("{idGuia:int}/tomar")]
+    public async Task<IActionResult> TomarGuia(int idGuia)
+    {
+        try
+        {
+            await _movimientoStockService.TomarGuiaAsync(idGuia);
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "La guía fue tomada correctamente.",
+                Datos = true
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo tomar la guía. Inténtelo nuevamente."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Guias.Ver")]
+    [HttpGet("ObtenerDetalleProductos/{idGuia:int}")]
+    public async Task<IActionResult> ObtenerDetalleDuranteLaGuia(int idGuia)
+    {
+        try
+        {
+            var detalleGuia = await _service.ObtenerContinuacionRecepcionAsync(idGuia);
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Detalle de la guía obtenido correctamente",
+                Datos = detalleGuia
+            });
+        }
+        catch(NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch(Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
+            });
+        }
+    }
+
+    [Authorize(Policy = "Guias.Ver")]
+    [HttpGet("ObtenerDetalleUbicaciones/{idGuia:int}")]
+    public async Task<IActionResult> ObtenerDetallesUbicacionesAsync(int idGuia)
+    {
+        try
+        {
+            await _service.ObtenerContinuacionUbicacionAsync(idGuia);
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Detalles de ubicación obtenidos correctamente",
+                Datos = true
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
+            });
+        }
+    }
+
+}
