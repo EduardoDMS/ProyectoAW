@@ -21,7 +21,5 @@ public interface IGuiaService
     Task<List<GuiaDto>> ListarGuiasEnProcesoPorOperadorAsync();
     Task<List<GuiaDto>> ListarGuiasFinalizadasPorOperadorAsync();
 
-
-    Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia);
-    Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia);
+    Task<ContinuacionGuiaDatos> ObtenerContinuacionGuiaAsync(int idGuia);
 }

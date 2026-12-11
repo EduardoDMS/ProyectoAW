@@ -72,7 +72,11 @@ public class PerfilApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return NotFound(new Respuesta { Exito = false, Mensaje = ex.Message });
+            return NotFound(new Respuesta 
+            {
+                Exito = false,
+                Mensaje = ex.Message 
+            });
         }
         catch (Exception)
         {
@@ -90,16 +94,22 @@ public class PerfilApiController : ControllerBase
         try
         {
             var perfil = await _service.CrearAsync(request);
-            return CreatedAtAction(nameof(ObtenerPorId), new { id = perfil.IdPerfil }, new Respuesta
-            {
-                Exito = true,
-                Mensaje = "Perfil creado correctamente.",
-                Datos = perfil
-            });
+            return CreatedAtAction(nameof(ObtenerPorId),
+                                   new { id = perfil.IdPerfil },
+                                   new Respuesta
+                                        {
+                                            Exito = true,
+                                            Mensaje = "Perfil creado correctamente.",
+                                            Datos = perfil
+                                        });
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+            return BadRequest(new Respuesta 
+            { 
+                Exito = false,
+                Mensaje = ex.Message 
+            });
         }
         catch (Exception)
         {

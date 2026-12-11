@@ -60,7 +60,7 @@ namespace ProyectoAW.Modules.Stocks.Validacion
             if (guia.IdEstadoGuia != EstadoGuiasIds.EnProceso)
                 throw new NegocioException("La guia no está en proceso.");
 
-            if (guia.IdUsuarioModificacion != idOperador)
+            if (guia.IdUsuarioOperador != idOperador)
                 throw new NegocioException("Esta guia está siendo atendida por otro operador.");
         }
 
@@ -77,7 +77,7 @@ namespace ProyectoAW.Modules.Stocks.Validacion
             await ValidarOrdenTrasladoAsync(guia);
 
             guia.IdEstadoGuia = EstadoGuiasIds.EnProceso;
-            guia.IdUsuarioModificacion = _currentUser.IdUsuario;
+            guia.IdUsuarioOperador = _currentUser.IdUsuario;
                 guia.FechaActualizada = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
             await _repository.GuardarCambiosAsync();
 
@@ -113,7 +113,7 @@ namespace ProyectoAW.Modules.Stocks.Validacion
         {
             if (guia.IdEstadoGuia != EstadoGuiasIds.EnProceso)
                 throw new NegocioException("La guía no está en proceso.");
-            if (guia.IdUsuarioModificacion != idOperador)
+            if (guia.IdUsuarioOperador != idOperador)
                 throw new NegocioException("La guía está asignada a otro operador.");
         }
 

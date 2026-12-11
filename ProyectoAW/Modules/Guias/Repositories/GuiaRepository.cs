@@ -79,7 +79,7 @@ public class GuiaRepository : IGuiaRepository
             .Include(guia => guia.AlmacenOrigen)
             .Include(guia => guia.AlmacenDestino)
             .Include(guia => guia.UsuarioRegistro)
-            .Include(guia => guia.UsuarioLectura)
+            .Include(guia => guia.UsuarioOperador)
             .Include(guia => guia.Detalles)
             .ThenInclude(detalle => detalle.Producto);
     }
@@ -105,7 +105,7 @@ public class GuiaRepository : IGuiaRepository
     {
         return await _context.Guias
                                    .AsNoTracking()
-                                   .Where(g => g.IdUsuarioModificacion == idOperador &&
+                                   .Where(g => g.IdUsuarioOperador == idOperador &&
                                                (g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada ||
                                                g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida))
                                    .GroupBy(g => g.IdEstadoGuia)
@@ -141,20 +141,42 @@ public class GuiaRepository : IGuiaRepository
 
     public async Task<List<Guia>> ListarGuiasEntradaPorOperadorAsync(int idOperador)
     {
-        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada).ToListAsync();
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioOperador && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada).ToListAsync();
     }
 
     public async Task<List<Guia>> ListarGuiasSalidaPorOperadorAsync(int idOperador)
     {
-        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida).ToListAsync();
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioOperador && g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida).ToListAsync();
     }
 
-    public async Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia, int idOperador)
+    public async Task<ContinuacionGuiaDatos> ObtenerContinuacionGuiaAsync(int idGuia, int idOperador)
+    {
+        return new ContinuacionGuiaDatos
+        {
+            Productos = await ObtenerContinuacionRecepcionAsync(idGuia, idOperador),
+            Ubicaciones = await ObtenerContinuacionUbicacionAsync(idGuia, idOperador)
+        };
+    }
+
+    public async Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador)
+    {
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioOperador && g.IdEstadoGuia == EstadoGuiasIds.EnProceso).ToListAsync();
+    }
+
+    public async Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador)
+    {
+        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioOperador && g.IdEstadoGuia == EstadoGuiasIds.Atendida).ToListAsync();
+    }
+
+
+    #region Metodos_Privados
+    // en vez de colocar todo en la funcion de repo mejor lo corte en metodos privados :v
+    private async Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia, int idOperador)
     {
         var productosSolicitados = await _context.DetallesGuia
             .AsNoTracking()
             .Where(detalle => detalle.IdGuia == idGuia &&
-                              detalle.Guia.IdUsuarioModificacion == idOperador &&
+                              detalle.Guia.IdUsuarioOperador == idOperador &&
                               detalle.Guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada)
             .GroupBy(detalle => new
             {
@@ -201,12 +223,12 @@ public class GuiaRepository : IGuiaRepository
             .ToList();
     }
 
-    public async Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia, int idOperador)
+    private async Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia, int idOperador)
     {
         var productosGuia = await _context.DetallesGuia
             .AsNoTracking()
             .Where(detalle => detalle.IdGuia == idGuia &&
-                              detalle.Guia.IdUsuarioModificacion == idOperador &&
+                              detalle.Guia.IdUsuarioOperador == idOperador &&
                               detalle.Guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada)
             .GroupBy(detalle => new
             {
@@ -287,14 +309,6 @@ public class GuiaRepository : IGuiaRepository
             })
             .ToList();
     }
+    #endregion
 
-    public async Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador)
-    {
-        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdEstadoGuia == EstadoGuiasIds.EnProceso).ToListAsync();
-    }
-
-    public async Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador)
-    {
-        return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioModificacion && g.IdEstadoGuia == EstadoGuiasIds.Atendida).ToListAsync();
-    }
 }

@@ -103,6 +103,9 @@ namespace ProyectoAW.Migrations
                     b.Property<int?>("IdUsuarioModificacion")
                         .HasColumnType("int");
 
+                    b.Property<int?>("IdUsuarioOperador")
+                        .HasColumnType("int");
+
                     b.Property<int>("IdUsuarioRegistro")
                         .HasColumnType("int");
 
@@ -142,6 +145,8 @@ namespace ProyectoAW.Migrations
                     b.HasIndex("IdTipoOperacionGuia");
 
                     b.HasIndex("IdUsuarioModificacion");
+
+                    b.HasIndex("IdUsuarioOperador");
 
                     b.HasIndex("IdUsuarioRegistro");
 
@@ -1259,9 +1264,14 @@ namespace ProyectoAW.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", "UsuarioLectura")
+                    b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", null)
                         .WithMany()
                         .HasForeignKey("IdUsuarioModificacion")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", "UsuarioOperador")
+                        .WithMany()
+                        .HasForeignKey("IdUsuarioOperador")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ProyectoAW.Modules.Seguridad.Usuarios.Entitites.Usuario", "UsuarioRegistro")
@@ -1286,7 +1296,7 @@ namespace ProyectoAW.Migrations
 
                     b.Navigation("TipoOperacion");
 
-                    b.Navigation("UsuarioLectura");
+                    b.Navigation("UsuarioOperador");
 
                     b.Navigation("UsuarioRegistro");
                 });

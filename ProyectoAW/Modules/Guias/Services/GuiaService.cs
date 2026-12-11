@@ -48,7 +48,7 @@ public class GuiaService : IGuiaService
         {
             IdUsuarioRegistro = guia.IdUsuarioRegistro,
             UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -86,7 +86,7 @@ public class GuiaService : IGuiaService
         {
             IdUsuarioRegistro = guia.IdUsuarioRegistro,
             UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             TipoOperacion = guia.TipoOperacion.Nombre,
@@ -127,7 +127,7 @@ public class GuiaService : IGuiaService
         {
             IdUsuarioRegistro = guia.IdUsuarioRegistro,
             UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -259,7 +259,7 @@ public class GuiaService : IGuiaService
         {
             IdUsuarioRegistro = guiaCreada.IdUsuarioRegistro,
             UsuarioNombre = NombreCompleto(guiaCreada.UsuarioRegistro),
-            NombreUsuarioLectura = guiaCreada.UsuarioLectura is null ? null : NombreCompleto(guiaCreada.UsuarioLectura),
+            NombreOperador = guiaCreada.UsuarioOperador is null ? null : NombreCompleto(guiaCreada.UsuarioOperador),
             IdGuia = guiaCreada.IdGuia,
             NumeroGuia = guiaCreada.NumeroGuia,
             TipoOperacion = guiaCreada.TipoOperacion.Nombre,
@@ -351,6 +351,7 @@ public class GuiaService : IGuiaService
                 });
             }
 
+            guia.IdUsuarioModificacion = _currentUser.IdUsuario;
             await _repository.ActualizarAsync(guia);
         });
         return true;
@@ -430,7 +431,7 @@ public class GuiaService : IGuiaService
         {
             IdUsuarioRegistro = guia.IdUsuarioRegistro,
             UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -468,7 +469,7 @@ public class GuiaService : IGuiaService
         {
             IdUsuarioRegistro = guia.IdUsuarioRegistro,
             UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-            NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
             IdGuia = guia.IdGuia,
             NumeroGuia = guia.NumeroGuia,
             IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -502,52 +503,56 @@ public class GuiaService : IGuiaService
     //este endpoint trae las guias de entrada que fueron tomadas por el operador en sesion
     public async Task<List<GuiaDto>> ListarGuiasEntradaPorOperadorAsync()
     {
-       var idOpera = _currentUser.IdUsuario;
-        return await _repository.ListarGuiasEntradaPorOperadorAsync(idOpera)
-            .ContinueWith(task => task.Result.Select(guia => new GuiaDto
+        var idOpera = _currentUser.IdUsuario;
+        var guias = await _repository.ListarGuiasEntradaPorOperadorAsync(idOpera);
+
+        return guias.Select(guia => new GuiaDto
+        {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
+            IdGuia = guia.IdGuia,
+            NumeroGuia = guia.NumeroGuia,
+            IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
+            TipoOperacion = guia.TipoOperacion.Nombre,
+            IdMotivoGuia = guia.IdMotivoGuia,
+            IdGuiaRelacionada = guia.IdGuiaRelacionada,
+            Motivo = guia.Motivo?.NombreMotivo ?? string.Empty,
+            Estado = guia.Estado.Nombre,
+            IdProveedor = guia.IdProveedor,
+            Proveedor = guia.Proveedor?.RazonSocial,
+            IdCliente = guia.IdCliente,
+            Cliente = guia.Cliente?.RazonSocial,
+            IdAlmacenOrigen = guia.IdAlmacenOrigen,
+            AlmacenOrigen = guia.AlmacenOrigen?.Nombre,
+            IdAlmacenDestino = guia.IdAlmacenDestino,
+            AlmacenDestino = guia.AlmacenDestino?.Nombre,
+            FechaProgramada = guia.FechaProgramada,
+            TipoDocumentoReferencia = guia.TipoDocumentoReferencia,
+            NumeroDocumentoReferencia = guia.NumeroDocumentoReferencia,
+            Observacion = guia.Observacion,
+            Detalles = guia.Detalles.Select(detalle => new DetalleGuiaDto
             {
-                IdUsuarioRegistro = guia.IdUsuarioRegistro,
-                UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-                NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
-                IdGuia = guia.IdGuia,
-                NumeroGuia = guia.NumeroGuia,
-                IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
-                TipoOperacion = guia.TipoOperacion.Nombre,
-                IdMotivoGuia = guia.IdMotivoGuia,
-                IdGuiaRelacionada = guia.IdGuiaRelacionada,
-                Motivo = guia.Motivo?.NombreMotivo ?? string.Empty,
-                Estado = guia.Estado.Nombre,
-                IdProveedor = guia.IdProveedor,
-                Proveedor = guia.Proveedor?.RazonSocial,
-                IdCliente = guia.IdCliente,
-                Cliente = guia.Cliente?.RazonSocial,
-                IdAlmacenOrigen = guia.IdAlmacenOrigen,
-                AlmacenOrigen = guia.AlmacenOrigen?.Nombre,
-                IdAlmacenDestino = guia.IdAlmacenDestino,
-                AlmacenDestino = guia.AlmacenDestino?.Nombre,
-                FechaProgramada = guia.FechaProgramada,
-                TipoDocumentoReferencia = guia.TipoDocumentoReferencia,
-                NumeroDocumentoReferencia = guia.NumeroDocumentoReferencia,
-                Observacion = guia.Observacion,
-                Detalles = guia.Detalles.Select(detalle => new DetalleGuiaDto
-                {
-                    IdProducto = detalle.IdProducto,
-                    Producto = detalle.Producto.Nombre,
-                    CodProducto = detalle.Producto.Codigo,
-                    Cantidad = detalle.Cantidad
-                }).ToList()
-            }).ToList());
+                IdProducto = detalle.IdProducto,
+                Producto = detalle.Producto.Nombre,
+                CodProducto = detalle.Producto.Codigo,
+                Cantidad = detalle.Cantidad
+            }).ToList()
+        }).ToList();
     }
+        
+            
 
     public async Task<List<GuiaDto>> ListarGuiasSalidaPorOperadorAsync()
     {
         var idOpera = _currentUser.IdUsuario;
-        return await _repository.ListarGuiasSalidaPorOperadorAsync(idOpera)
-            .ContinueWith(task => task.Result.Select(guia => new GuiaDto
+        var guias = await _repository.ListarGuiasSalidaPorOperadorAsync(idOpera);
+        
+        return guias.Select(guia => new GuiaDto
             {
                 IdUsuarioRegistro = guia.IdUsuarioRegistro,
                 UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-                NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
+                NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
                 IdGuia = guia.IdGuia,
                 NumeroGuia = guia.NumeroGuia,
                 IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -575,18 +580,19 @@ public class GuiaService : IGuiaService
                     CodProducto = detalle.Producto.Codigo,
                     Cantidad = detalle.Cantidad
                 }).ToList()
-            }).ToList());
+            }).ToList();
     }
 
     public async Task<List<GuiaDto>> ListarGuiasEnProcesoPorOperadorAsync()
     {
         var idOperador = _currentUser.IdUsuario;
-        return await _repository.ListarGuiasEnProcesoPorOperadorAsync(idOperador)
-            .ContinueWith(task => task.Result.Select(guia => new GuiaDto
+        var guias = await _repository.ListarGuiasEnProcesoPorOperadorAsync(idOperador);
+
+            return guias.Select(guia => new GuiaDto
             {
                 IdUsuarioRegistro = guia.IdUsuarioRegistro,
                 UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-                NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
+                NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
                 IdGuia = guia.IdGuia,
                 NumeroGuia = guia.NumeroGuia,
                 IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -614,19 +620,18 @@ public class GuiaService : IGuiaService
                     CodProducto = detalle.Producto.Codigo,
                     Cantidad = detalle.Cantidad
                 }).ToList()
-            }).ToList());
+            }).ToList();
     }
-
 
     public async Task<List<GuiaDto>> ListarGuiasFinalizadasPorOperadorAsync()
     {
         var idOperador = _currentUser.IdUsuario;
-        return await _repository.ListarGuiasFinalizadasPorOperadorAsync(idOperador)
-            .ContinueWith(task => task.Result.Select(guia => new GuiaDto
+        var guias = await _repository.ListarGuiasFinalizadasPorOperadorAsync(idOperador);
+            return guias.Select(guia => new GuiaDto
             {
                 IdUsuarioRegistro = guia.IdUsuarioRegistro,
                 UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
-                NombreUsuarioLectura = guia.UsuarioLectura is null ? null : NombreCompleto(guia.UsuarioLectura),
+                NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
                 IdGuia = guia.IdGuia,
                 NumeroGuia = guia.NumeroGuia,
                 IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
@@ -654,31 +659,15 @@ public class GuiaService : IGuiaService
                     CodProducto = detalle.Producto.Codigo,
                     Cantidad = detalle.Cantidad
                 }).ToList()
-            }).ToList());
+            }).ToList();
     }
 
-
-
-
-
-    public async Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia)
-    {
-       await _validacionesGuia.ExigirOperadorAsync();
-       var idOperador = _currentUser.IdUsuario;
-
-       return await _repository.ObtenerContinuacionRecepcionAsync(idGuia, idOperador);
-    }
-
-
-    public async Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia)
+    public async Task<ContinuacionGuiaDatos> ObtenerContinuacionGuiaAsync(int idGuia)
     {
         await _validacionesGuia.ExigirOperadorAsync();
         var idOperador = _currentUser.IdUsuario;
-
-        return await _repository.ObtenerContinuacionUbicacionAsync(idGuia, idOperador);
+        return await _repository.ObtenerContinuacionGuiaAsync(idGuia, idOperador);
     }
-
-    
 
 
     #region Metodos de validacion

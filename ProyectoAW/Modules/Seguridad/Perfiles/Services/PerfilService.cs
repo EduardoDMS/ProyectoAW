@@ -90,7 +90,7 @@ public class PerfilService : IPerfilService
             IdPerfil = perfil.IdPerfil,
             NombrePerfil = perfil.NombrePerfil,
             IdRol = perfil.IdRol,
-            NombreRol = perfil.rol.Nombre,
+            NombreRol = nombreRol,
             Activo = perfil.Activo,
             Permisos = perfil.Permisos.Select(permiso => new PermisoPerfilDto
             {

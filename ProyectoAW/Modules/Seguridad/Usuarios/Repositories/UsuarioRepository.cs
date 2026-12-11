@@ -60,7 +60,9 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Repositories
             return await _context.LecturasGuia.AnyAsync(lectura => lectura.IdUsuarioOperador == idUsuario)
                 || await _context.MovimientoStock.AnyAsync(movimiento => movimiento.IdUsuarioOperador == idUsuario)
                 || await _context.Guias.AnyAsync(guia =>
-                    guia.IdUsuarioRegistro == idUsuario || guia.IdUsuarioModificacion == idUsuario);
+                    guia.IdUsuarioRegistro == idUsuario ||
+                    guia.IdUsuarioModificacion == idUsuario ||
+                    guia.IdUsuarioOperador == idUsuario);
         }
     }
 }

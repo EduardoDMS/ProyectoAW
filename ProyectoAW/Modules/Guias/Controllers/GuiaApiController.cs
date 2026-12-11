@@ -12,6 +12,7 @@ namespace ProyectoAW.Modules.Guias.Controllers;
 [Route("api/guias")]
 public class GuiaApiController : ControllerBase
 {
+    //Ado
     private readonly IGuiaService _service;
     private readonly IMovimientoStockService _movimientoStockService;
 
@@ -53,6 +54,7 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("tipo-operacion/{idTipoOperacionGuia:int}")]
     public async Task<IActionResult> ListarPorOperacion(int idTipoOperacionGuia)
@@ -84,6 +86,7 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
+
 
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("{id:int}")]
@@ -117,6 +120,7 @@ public class GuiaApiController : ControllerBase
         }
     }
   
+
     [Authorize(Policy = "Guias.Crear")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] CrearGuiaDto request)
@@ -160,7 +164,8 @@ public class GuiaApiController : ControllerBase
         }
     }
     
-    [Authorize(Policy = "Guias.Actualizar")]
+
+    [Authorize(Policy = "Administrador")]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(int id, [FromBody] ActualizarGuiaDto request)
     {
@@ -191,6 +196,7 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
+
 
     [Authorize(Policy = "Guias.Eliminar")]
     [HttpDelete("{id:int}")]
@@ -228,6 +234,7 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("resumen")]
     public async Task<IActionResult> ObtenerResumen() 
@@ -260,8 +267,7 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-    // Loconsumeunicamenteoperador
-    //[Authorize(Policy = "Stocks.Ver")]
+
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("guias-operador/resumen")]
     public async Task<IActionResult> ObtenerMiResumen()
@@ -293,6 +299,7 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
+
 
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("entrada/pendiente")]
@@ -326,6 +333,7 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("salida/pendiente")]
     public async Task<IActionResult> ListarGuiasSalidaPendiente()
@@ -357,6 +365,7 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
+
 
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("listarGuiasxOperador/Entrada")]
@@ -390,7 +399,8 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-    [Authorize(Policy ="Guias.ver")]
+
+    [Authorize(Policy ="Guias.Ver")]
     [HttpGet("listarGuiasxOperador/Salida")]
     public async Task<IActionResult> ListarGuiasSalidaPorOperador()
     {
@@ -421,8 +431,6 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
-
-
 
 
     [Authorize(Policy = "Guias.Ver")]
@@ -457,11 +465,9 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("Guias-operador/Finalizadas")]
-
-
-
     public async Task<IActionResult> ListarGuiasOperador_Finalizadas()
     {
         try
@@ -492,7 +498,8 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-    [Authorize(Policy = "Guias.Actualizar")]    // cambiar para que sea parte de guia y no de stocks :v
+
+    [Authorize(Policy = "Guias.Actualizar")]
     [HttpPost("{idGuia:int}/tomar")]
     public async Task<IActionResult> TomarGuia(int idGuia)
     {
@@ -524,17 +531,18 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Guias.Ver")]
-    [HttpGet("ObtenerDetalleProductos/{idGuia:int}")]
-    public async Task<IActionResult> ObtenerDetalleDuranteLaGuia(int idGuia)
+    [HttpGet("ObtenerDetalleProductoXUbicacion/{idGuia:int}")]
+    public async Task<IActionResult> ObtenerDetalleProductoXUbicacion(int idGuia)
     {
         try
         {
-            var detalleGuia = await _service.ObtenerContinuacionRecepcionAsync(idGuia);
+            var detalleGuia = await _service.ObtenerContinuacionGuiaAsync(idGuia);
             return Ok(new Respuesta
             {
                 Exito = true,
-                Mensaje = "Detalle de la guía obtenido correctamente",
+                Mensaje = "Detalle de productos y ubicaciones obtenido correctamente.",
                 Datos = detalleGuia
             });
         }
@@ -556,36 +564,5 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-    [Authorize(Policy = "Guias.Ver")]
-    [HttpGet("ObtenerDetalleUbicaciones/{idGuia:int}")]
-    public async Task<IActionResult> ObtenerDetallesUbicacionesAsync(int idGuia)
-    {
-        try
-        {
-            await _service.ObtenerContinuacionUbicacionAsync(idGuia);
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "Detalles de ubicación obtenidos correctamente",
-                Datos = true
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta
-            {
-                Exito = false,
-                Mensaje = ex.Message
-            });
-        }
-        catch (Exception)
-        {
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "Error interno, comuniquese con DMS o vuelva a intentarlo"
-            });
-        }
-    }
 
 }

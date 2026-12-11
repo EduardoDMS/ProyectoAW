@@ -35,7 +35,7 @@ namespace ProyectoAW.Modules.Stocks.Repositories
                 .FirstOrDefaultAsync(guia =>
                         guia.IdGuia == idGuia &&
                         (guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada || guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida) &&
-                        guia.IdUsuarioModificacion == idOperador &&
+                        guia.IdUsuarioOperador == idOperador &&
                         (guia.IdEstadoGuia == EstadoGuiasIds.EnProceso || guia.IdEstadoGuia == EstadoGuiasIds.Atendida));
         }
         
@@ -53,7 +53,7 @@ namespace ProyectoAW.Modules.Stocks.Repositories
             var query = ConsultaGuias()
                         .AsNoTracking()
                         .Where(g =>
-                                g.IdUsuarioModificacion == idOperador &&
+                                g.IdUsuarioOperador == idOperador &&
                                 (g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada ||
                                  g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida) &&
                                 (g.IdEstadoGuia == EstadoGuiasIds.EnProceso ||
@@ -76,7 +76,7 @@ namespace ProyectoAW.Modules.Stocks.Repositories
                       g =>
                       g.IdGuia == idGuia && (g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Entrada ||
                                             g.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida) &&
-                                            g.IdUsuarioModificacion == idOperador);
+                                            g.IdUsuarioOperador == idOperador);
 
             return await _context.LecturasGuia
                 .AsNoTracking()

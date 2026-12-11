@@ -104,11 +104,11 @@ public static class CatalogoPermisos
 
     public static List<string> ObtenerPermisos(string? nombreRol, IEnumerable<PermisoPerfil> permisos)
     {
-        if (EsAdministrador(nombreRol))
-            return ListarCodigosPermiso();
-
-        if (!EsOperador(nombreRol))
+        if (!EsAdministrador(nombreRol) && !EsOperador(nombreRol))
             return new List<string>();
+
+        if (EsAdministrador(nombreRol))
+            return ObtenerPermisos(permisos);
 
         var modulosPermitidos = new HashSet<string>(ModulosOperador, StringComparer.OrdinalIgnoreCase);
         return ObtenerPermisos(permisos.Where(permiso => modulosPermitidos.Contains(permiso.Modulo)));

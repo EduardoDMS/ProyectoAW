@@ -361,7 +361,7 @@ namespace ProyectoAW.Modules.Stocks.Services
             
             var guia = await _validacionesGuia.ObtenerGuiaAsync(idGuia);
             
-            if (guia.IdTipoOperacionGuia != TipoOperacionGuiaIds.Salida || guia.IdUsuarioModificacion != _currentUser.IdUsuario)
+            if (guia.IdTipoOperacionGuia != TipoOperacionGuiaIds.Salida || guia.IdUsuarioOperador != _currentUser.IdUsuario)
                 throw new NegocioException("La guía de salida no está asignada a este operador.");
             
             var preparaciones = await _repository.ListarPreparacionesSalidaAsync(idGuia);
@@ -675,7 +675,8 @@ namespace ProyectoAW.Modules.Stocks.Services
                 await _validacionesGuia.ValidarOrdenTrasladoAsync(guia);
 
                 guia.IdEstadoGuia = EstadoGuiasIds.EnProceso;
-                guia.IdUsuarioModificacion = _currentUser.IdUsuario;
+                guia.IdUsuarioOperador = _currentUser.IdUsuario;
+                
                 guia.FechaActualizada = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
                 await _repository.GuardarCambiosAsync();
             });
@@ -699,7 +700,6 @@ namespace ProyectoAW.Modules.Stocks.Services
 
             // Marca la guía como atendida únicamente después de preparar el stock y el historial.
             guia.IdEstadoGuia = EstadoGuiasIds.Atendida;
-            guia.IdUsuarioModificacion = _currentUser.IdUsuario;
             guia.FechaActualizada = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
 
             await _repository.GuardarCambiosAsync();
