@@ -41,6 +41,7 @@ using ProyectoAW.Modules.Seguridad.Roles.Repositories;
 using ProyectoAW.Modules.Seguridad.Roles.Services;
 using ProyectoAW.Modules.Seguridad.Perfiles.Repositories;
 using ProyectoAW.Modules.Seguridad.Perfiles.Services;
+using ProyectoAW.Modules.Seguridad.Perfiles.Entites;
 //Security(ni se por que lo pongo)
 using ProyectoAW.Modules.Seguridad.Security_Session.Permisos.HttpAuth;
 using ProyectoAW.Modules.Seguridad.Security_Session.Repositories;
@@ -208,14 +209,39 @@ builder.Services
             var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
             var usuario = await db.Usuarios
                 .AsNoTracking()
-                .Where(u => u.IdUsuario == idUsuario)
-                .Select(u => new { u.Activo, u.IdRol })
-                .FirstOrDefaultAsync();
+                .Include(u => u.rol)
+                .Include(u => u.PerfilUsuario)
+                    .ThenInclude(perfil => perfil!.Permisos)
+                .FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
 
             if (usuario is null || !usuario.Activo || idRolClaim != usuario.IdRol.ToString())
             {
                 context.RejectPrincipal();
                 await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return;
+            }
+
+            var permisosActuales = CatalogoPermisos.ObtenerPermisos(
+                usuario.rol?.Nombre,
+                usuario.PerfilUsuario?.Permisos ?? new List<PermisoPerfil>());
+            var identity = context.Principal?.Identity as ClaimsIdentity;
+            if (identity is null)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return;
+            }
+
+            var permisosSesion = identity.FindAll("Permiso").Select(claim => claim.Value).ToHashSet();
+            if (!permisosSesion.SetEquals(permisosActuales))
+            {
+                foreach (var claim in identity.FindAll("Permiso").ToList())
+                    identity.RemoveClaim(claim);
+
+                foreach (var permiso in permisosActuales)
+                    identity.AddClaim(new Claim("Permiso", permiso));
+
+                context.ShouldRenew = true;
             }
         };
     })
@@ -260,12 +286,32 @@ builder.Services
                 var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
                 var usuario = await db.Usuarios
                     .AsNoTracking()
-                    .Where(u => u.IdUsuario == idUsuario)
-                    .Select(u => new { u.Activo, u.IdRol })
-                    .FirstOrDefaultAsync();
+                    .Include(u => u.rol)
+                    .Include(u => u.PerfilUsuario)
+                        .ThenInclude(perfil => perfil!.Permisos)
+                    .FirstOrDefaultAsync(u => u.IdUsuario == idUsuario);
 
                 if (usuario is null || !usuario.Activo || idRolClaim != usuario.IdRol.ToString())
+                {
                     context.Fail("Sesión inválida.");
+                    return;
+                }
+
+                var permisosActuales = CatalogoPermisos.ObtenerPermisos(
+                    usuario.rol?.Nombre,
+                    usuario.PerfilUsuario?.Permisos ?? new List<PermisoPerfil>());
+                var identity = context.Principal?.Identity as ClaimsIdentity;
+                if (identity is null)
+                {
+                    context.Fail("Sesión inválida.");
+                    return;
+                }
+
+                foreach (var claim in identity.FindAll("Permiso").ToList())
+                    identity.RemoveClaim(claim);
+
+                foreach (var permiso in permisosActuales)
+                    identity.AddClaim(new Claim("Permiso", permiso));
             }
         };
     });
@@ -289,7 +335,6 @@ builder.Services.AddAuthorization(options =>
         var permiso = codigoPermiso;
         options.AddPolicy(permiso, policy =>
             policy.RequireAssertion(context =>
-                CatalogoPermisos.EsAdministrador(context.User) ||
                 context.User.HasClaim("Permiso", permiso)));
     }
 });

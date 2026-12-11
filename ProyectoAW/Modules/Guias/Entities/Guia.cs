@@ -16,8 +16,10 @@ public class Guia
 
     public int IdUsuarioRegistro { get; set; }
     public int? IdUsuarioModificacion { get; set; }
+    public int? IdUsuarioOperador { get; set; }
+
     public Usuario? UsuarioRegistro { get; set; }
-    public Usuario? UsuarioLectura { get; set; }
+    public Usuario? UsuarioOperador { get; set; }
 
 
     public int IdTipoOperacionGuia { get; set; } = TipoOperacionGuiaIds.Entrada;

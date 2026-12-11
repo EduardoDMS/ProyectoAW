@@ -19,13 +19,12 @@ public class MovimientoStockApiController : ControllerBase
     }
 
     [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet]//LISTA OS MOVIMINTOS REALIZADOS POR CADA GUIA XDDDD
+    [HttpGet]
     public async Task<IActionResult> Listar([FromQuery] int? idGuia, [FromQuery] int? idAlmacen, [FromQuery] int? idOperacion)
     {
         try
         {
-            var movimientos = await _service.ListarAsync(
-                idGuia, idAlmacen, idOperacion);
+            var movimientos = await _service.ListarAsync(idGuia, idAlmacen, idOperacion);
 
             return Ok(new Respuesta
             {
@@ -52,7 +51,6 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-   
     [Authorize(Policy = "Stocks.Ver")] 
     [HttpGet("operador/guias/{idGuia:int}")]
     public async Task<IActionResult> ObtenerMiGuia(int idGuia)
@@ -86,6 +84,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Stocks.Ver")]
     [HttpGet("guias/{idGuia:int}/salida/resumen")]
     public async Task<IActionResult> ObtenerResumenSalida(int idGuia)
@@ -116,6 +115,7 @@ public class MovimientoStockApiController : ControllerBase
             });
         }
     }
+
 
     [Authorize(Policy = "Stocks.Ver")]
     [HttpGet("guias/{idGuia:int}/entrada/resumen")]
@@ -149,6 +149,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Stocks.Crear")]
     [HttpPost("guias/{idGuia:int}/salida/preparaciones")]
     public async Task<IActionResult> PrepararProductoSalida(int idGuia, [FromBody] PrepararProductoSalidaRequest request)
@@ -180,6 +181,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Stocks.Crear")]
     [HttpPost("guias/{idGuia:int}/salida/despachos")]
     public async Task<IActionResult> AsignarDespachoSalida(int idGuia, [FromBody] AsignarDespachoSalidaRequest request)
@@ -210,6 +212,7 @@ public class MovimientoStockApiController : ControllerBase
             }); 
         }
     }
+
 
     [Authorize(Policy = "Stocks.Crear")]
     [HttpPost("guias/{idGuia:int}/entrada/recepciones")]
@@ -243,6 +246,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Stocks.Crear")]
     [HttpPost("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}/ubicaciones")]
     public async Task<IActionResult> UbicarProductoRecepcion(int idGuia, int idProducto, [FromBody] UbicarProductoRecepcionRequest request)
@@ -275,7 +279,6 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
-  
 
     [Authorize(Policy = "Stocks.Actualizar")]
     [HttpPost("guias/{idGuia:int}/finalizar")]
@@ -309,6 +312,7 @@ public class MovimientoStockApiController : ControllerBase
             });
         }
     }
+
 
     [Authorize(Policy = "Stocks.Eliminar")]
     [HttpDelete("guias/{idGuia:int}/salida/despachos/{idAsignacion:int}")]
@@ -346,6 +350,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Stocks.Eliminar")]
     [HttpDelete("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}")]
     public async Task<IActionResult> EliminarRecepcionProducto(int idGuia, int idProducto)
@@ -380,6 +385,7 @@ public class MovimientoStockApiController : ControllerBase
             });
         }
     }
+
 
     [Authorize(Policy = "Stocks.Eliminar")]
     [HttpDelete("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}/ubicaciones/{idUbicacion:int}")]
@@ -419,6 +425,7 @@ public class MovimientoStockApiController : ControllerBase
             });
         }
     }
+
 
     [Authorize(Policy = "Stocks.Eliminar")]
     [HttpDelete("guias/{idGuia:int}/salida/preparaciones/{idLecturaGuia:long}")]
@@ -461,19 +468,6 @@ public class MovimientoStockApiController : ControllerBase
             });
         }
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
     [Authorize(Policy = "Stocks.Ver")]

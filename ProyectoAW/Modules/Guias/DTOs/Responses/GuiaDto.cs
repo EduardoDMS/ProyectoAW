@@ -25,7 +25,7 @@ public class GuiaDto
     
     public int IdUsuarioRegistro { get; set; }
     public string UsuarioNombre { get; set; } = string.Empty;
-    public string? NombreUsuarioLectura { get; set; }
+    public string? NombreOperador { get; set; }
 
     public string? Observacion { get; set; }
     public List<DetalleGuiaDto> Detalles { get; set; } = new();
