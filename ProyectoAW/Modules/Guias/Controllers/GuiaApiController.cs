@@ -12,6 +12,7 @@ namespace ProyectoAW.Modules.Guias.Controllers;
 [Route("api/guias")]
 public class GuiaApiController : ControllerBase
 {
+    //Ado
     private readonly IGuiaService _service;
     private readonly IMovimientoStockService _movimientoStockService;
 
