@@ -16,10 +16,12 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
     {
         private readonly IProductoService _service;
 
+
         public ProductoApiController(IProductoService service)
         {
             _service = service;
         }
+
 
         [Authorize(Policy = "Productos.Ver")]
         [HttpGet]
@@ -54,6 +56,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
             }
         }
 
+
         [Authorize(Policy = "Productos.Ver")]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> ObtenerPorId(int id)
@@ -85,6 +88,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                 });
             }
         }
+
 
         [AllowAnonymous]
         [HttpGet("VerificarProductoEnGuia/{idGuia:int}/{codigo}")]
@@ -126,6 +130,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
             }
         }
 
+
         [Authorize(Policy = "Productos.Crear")]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] CrearProductoDto request)
@@ -161,6 +166,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                 });
             }
         }
+
 
         [Authorize(Policy = "Productos.Actualizar")]
         [HttpPut("{id:int}")]
@@ -198,6 +204,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
 
         }
 
+
         [Authorize(Policy = "Productos.Actualizar")]
         [HttpPatch("{id:int}/estado")]
         public async Task<IActionResult> CambiarEstado(int id, [FromBody] bool activo) 
@@ -233,6 +240,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
             }
         }
 
+
         [Authorize(Policy = "Productos.Eliminar")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> EliminarProducto(int idProducto)
@@ -265,6 +273,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
             }
         }
 
+
         [Authorize(Policy = "Productos.Ver")]
         [HttpGet("listAlmacenXproducto")]
         public async Task<IActionResult> ObtenerProductosXalmacen(int idAlmacen)
@@ -296,5 +305,6 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                 });
             }
         }
+
     }
 }

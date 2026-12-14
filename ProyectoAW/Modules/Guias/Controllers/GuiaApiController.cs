@@ -564,5 +564,37 @@ public class GuiaApiController : ControllerBase
         }
     }
 
+    [Authorize(Policy = "Guias.Ver")]
+    [HttpGet("ObtenerDetalleProductoSalidaXUbicacion/{idGuia:int}")]
+    public async Task<IActionResult> ObtenerDetalleProductoSalidaXUbicacion(int idGuia)
+    {
+        try
+        {
+            var detalleGuia = await _movimientoStockService.ObtenerResumenSalidaAsync(idGuia);
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Detalle de productos y ubicaciones de salida obtenido correctamente.",
+                Datos = detalleGuia
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo obtener el detalle de salida de la guía."
+            });
+        }
+    }
+
 
 }

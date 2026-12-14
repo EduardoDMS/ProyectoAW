@@ -51,6 +51,7 @@ public class MovimientoStockApiController : ControllerBase
         }
     }
 
+
     [Authorize(Policy = "Stocks.Ver")] 
     [HttpGet("operador/guias/{idGuia:int}")]
     public async Task<IActionResult> ObtenerMiGuia(int idGuia)
@@ -248,12 +249,20 @@ public class MovimientoStockApiController : ControllerBase
 
 
     [Authorize(Policy = "Stocks.Crear")]
-    [HttpPost("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}/ubicaciones")]
-    public async Task<IActionResult> UbicarProductoRecepcion(int idGuia, int idProducto, [FromBody] UbicarProductoRecepcionRequest request)
+    [HttpPost("guias/{idGuia:int}/entrada/recepciones/{codProducto}/ubicaciones")]
+    public async Task<IActionResult> UbicarProductoRecepcion(int idGuia, string codProducto, [FromBody] UbicarProductoRecepcionRequest request)
     {
         try
         {
-            var recepcion = await _service.UbicarProductoRecepcionAsync(idGuia, idProducto, request);
+            var recepcion = await _service.UbicarProductoRecepcionAsync(idGuia, codProducto, request);
+
+            if (recepcion is null)
+                return NotFound(new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = $"No se encontro un producto activo con ese codigo {codProducto}"
+                });
+
             return Ok(new Respuesta
             {
                 Exito = true,
