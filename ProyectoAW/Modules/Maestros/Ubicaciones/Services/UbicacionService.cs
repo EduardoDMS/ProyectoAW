@@ -169,7 +169,8 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
             var ubicacion = await _repository.ComprobarUbicacionPerteneceAlmacenAsync(codUbicacion, idAlmacen);
 
             if (ubicacion == null)
-                throw new NegocioException($"La ubicación con código {codUbicacion} no pertenece al almacén con ID {idAlmacen}.");
+                return null;
+                //throw new NegocioException($"La ubicación con código {codUbicacion} no pertenece al almacén con ID {idAlmacen}.");
 
             return new UbicacionDto
             {

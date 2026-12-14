@@ -93,6 +93,16 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             try
             {
                 var ubicacion = await _service.ComprobarUbicacionPerteneceAlmacenAsync(codUbicacion, idAlmacen);
+                
+                if(ubicacion == null)
+                {
+                    return NotFound(new Respuesta
+                    {
+                        Exito = false,
+                        Mensaje = $"La ubicación con código {codUbicacion} no pertenece al almacén con ID {idAlmacen}"
+                    });
+                }
+
                 return Ok(new Respuesta
                 {
                     Mensaje = "Ubicación verificada exitosamente.",
@@ -108,9 +118,11 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
+                Console.WriteLine(ex.ToString());
+
+                return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
                     Exito = false

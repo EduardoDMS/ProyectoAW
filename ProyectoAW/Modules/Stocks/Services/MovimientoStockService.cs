@@ -265,14 +265,39 @@ namespace ProyectoAW.Modules.Stocks.Services
                 
                 var stock = await _repository.ObtenerCantidadStockAsync(ubicacion.IdUbicacion, producto.IdProducto);
                 
+                var lecturasProducto = await _repository.ListarPreparacionesSalidaAsync(idGuia, producto.IdProducto);
+                var lecturaExistente = lecturasProducto.FirstOrDefault(lectura =>
+                    lectura.IdUbicacionOrigen == ubicacion.IdUbicacion &&
+                    lectura.IdUsuarioOperador == _currentUser.IdUsuario);
                 var preparado = await _repository.ObtenerCantidadLeidaAsync(idGuia, producto.IdProducto, ubicacion.IdUbicacion);
                 
                 if (preparado + request.Cantidad > stock)
                     throw new NegocioException($"La ubicación solo tiene {Math.Max(stock - preparado, 0)} unidades disponibles para preparar.");
-                
-                _repository.AgregarLectura(new LecturaGuia { IdGuia = idGuia, IdProducto = producto.IdProducto,
-                    IdUsuarioOperador = _currentUser.IdUsuario, Cantidad = request.Cantidad, CodigoLeido = producto.Codigo,
-                    IdUbicacionOrigen = ubicacion.IdUbicacion, FechaRegistroUtc = DateTimeText.From(DateTime.Now) });
+
+                if (lecturasProducto.Any(lectura =>
+                        lectura.IdUbicacionOrigen == ubicacion.IdUbicacion &&
+                        lectura.IdUsuarioOperador != _currentUser.IdUsuario))
+                    throw new NegocioException("Ya existe una lectura de este producto y ubicación registrada por otro operador.");
+
+                if (lecturaExistente is not null)
+                {
+                    if (request.Cantidad > int.MaxValue - lecturaExistente.Cantidad)
+                        throw new NegocioException("La cantidad preparada supera el máximo permitido.");
+                    lecturaExistente.Cantidad = checked(lecturaExistente.Cantidad + request.Cantidad);
+                }
+                else
+                {
+                    _repository.AgregarLectura(new LecturaGuia
+                    {
+                        IdGuia = idGuia,
+                        IdProducto = producto.IdProducto,
+                        IdUsuarioOperador = _currentUser.IdUsuario,
+                        Cantidad = request.Cantidad,
+                        CodigoLeido = producto.Codigo,
+                        IdUbicacionOrigen = ubicacion.IdUbicacion,
+                        FechaRegistroUtc = DateTimeText.From(DateTime.Now)
+                    });
+                }
                 idProductoPreparado = producto.IdProducto;
                 
                 await _repository.GuardarCambiosAsync();
@@ -396,14 +421,14 @@ namespace ProyectoAW.Modules.Stocks.Services
                     .Select(x => new DetalleSalidaUbicacionDto
                     {
                         IdPreparacion = x.IdLecturaGuia,
-                        CodigoUbicacion = x.UbicacionOrigen?.Codigo ?? string.Empty,
+                        CodigoUbicacion = x.UbicacionOrigen?.Codigo,
                         Cantidad = x.Cantidad
                     }).ToList(),
                 UbicacionesDespacho = asignaciones.Where(x => x.Lectura?.IdProducto == detalle.IdProducto)
                     .Select(x => new DetalleSalidaUbicacionDto
                     {
                         IdAsignacion = x.IdAsignacionDespachoSalidaGuia,
-                        CodigoUbicacion = x.UbicacionDespacho?.Codigo ?? string.Empty,
+                        CodigoUbicacion = x.UbicacionDespacho?.Codigo,
                         Cantidad = x.Cantidad
                     }).ToList()
             };
@@ -447,8 +472,25 @@ namespace ProyectoAW.Modules.Stocks.Services
                 if (detalle is not null && motivoExtra is not null)
                     throw new NegocioException("El motivo de producto extra solo aplica a productos que no están en la guía.");
 
-                if (await _repository.ObtenerRecepcionProductoAsync(idGuia, producto.IdProducto) is not null)
-                    throw new NegocioException("El producto ya fue registrado en esta guía. Elimínalo para volver a capturarlo.");
+                var recepcionExistente = await _repository.ObtenerRecepcionProductoAsync(idGuia, producto.IdProducto);
+                var lote = NormalizarTexto(request.Lote);
+                var serie = NormalizarTexto(request.Serie);
+                if (recepcionExistente is not null)
+                {
+                    if (recepcionExistente.IdUsuarioOperador != _currentUser.IdUsuario)
+                        throw new NegocioException("La recepción del producto fue registrada por otro operador.");
+                    if (!string.Equals(recepcionExistente.Lote, lote, StringComparison.Ordinal) ||
+                        !string.Equals(recepcionExistente.Serie, serie, StringComparison.Ordinal))
+                        throw new NegocioException("El producto ya tiene una lectura con otro lote o serie.");
+                    if (request.CantidadRecibida > int.MaxValue - recepcionExistente.CantidadRecibida)
+                        throw new NegocioException("La cantidad recibida supera el máximo permitido.");
+
+                    recepcionExistente.CantidadRecibida = checked(
+                        recepcionExistente.CantidadRecibida + request.CantidadRecibida);
+                    await _repository.GuardarCambiosAsync();
+                    idProductoRegistrado = producto.IdProducto;
+                    return;
+                }
 
                 var recepcion = new RecepcionProductoGuia
                 {
@@ -459,8 +501,8 @@ namespace ProyectoAW.Modules.Stocks.Services
                     CodigoLeido = producto.Codigo,
                     EsProductoExtra = detalle is null,
                     MotivoProductoExtra = motivoExtra,
-                    Lote = NormalizarTexto(request.Lote),
-                    Serie = NormalizarTexto(request.Serie),
+                    Lote = lote,
+                    Serie = serie,
                     Observacion = NormalizarTexto(request.Observacion),
                     FechaRegistroUtc = DateTimeText.From(DateTime.Now)
                 };
@@ -493,32 +535,44 @@ namespace ProyectoAW.Modules.Stocks.Services
             return eliminada;
         }
 
-        public async Task<RecepcionProductoGuiaDto> UbicarProductoRecepcionAsync(
-            int idGuia, int idProducto, UbicarProductoRecepcionRequest request)
+        public async Task<RecepcionProductoGuiaDto> UbicarProductoRecepcionAsync(int idGuia, string codProducto, UbicarProductoRecepcionRequest request)
         {
+            var producto = await _repository.ObtenerProductoPorCodigoAsync(codProducto.Trim());
+
+            if (producto is null || !producto.Activo)
+                return null;
+                //throw new NegocioException("No se encontro un producto activo con ese codigo");
+
+            var idProducto = producto.IdProducto;
             await _transactions.ExecuteSerializableAsync(async _ =>
             {
                 var guia = await ObtenerGuiaEntradaAsignadaAsync(idGuia);
+                
                 if (guia.IdAlmacenDestino is not int idAlmacenDestino)
                     throw new NegocioException("La guía no tiene un almacén de destino.");
+                
                 if (string.IsNullOrWhiteSpace(request.CodigoUbicacionDestino))
                     throw new NegocioException("Ingresa el código de la ubicación destino.");
 
                 var recepcion = await _repository.ObtenerRecepcionProductoConUbicacionesAsync(idGuia, idProducto)
                     ?? throw new NegocioException("Primero registra la recepción de este producto.");
+                
                 if (recepcion.IdUsuarioOperador != _currentUser.IdUsuario)
                     throw new NegocioException("La recepción fue registrada por otro operador.");
-                var ubicacion = await _repository.ObtenerUbicacionActivaPorCodigoAsync(
-                    idAlmacenDestino, request.CodigoUbicacionDestino);
+                
+                var ubicacion = await _repository.ObtenerUbicacionActivaPorCodigoAsync(idAlmacenDestino, request.CodigoUbicacionDestino);
+                
                 if (ubicacion is null)
                     throw new NegocioException("La ubicación no existe, está inactiva o no pertenece al almacén destino de la guía.");
 
                 var cantidadYaUbicada = recepcion.Ubicaciones.Sum(item => (long)item.Cantidad);
+                
                 if (cantidadYaUbicada + request.Cantidad > recepcion.CantidadRecibida)
                     throw new NegocioException("La cantidad ubicada no puede superar la cantidad recibida del producto.");
 
                 var distribucion = recepcion.Ubicaciones.FirstOrDefault(
                     item => item.IdUbicacionDestino == ubicacion.IdUbicacion);
+                
                 if (distribucion is null)
                 {
                     _repository.AgregarUbicacionRecepcion(new UbicacionRecepcionGuia
