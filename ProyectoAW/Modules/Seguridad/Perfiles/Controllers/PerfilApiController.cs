@@ -18,6 +18,7 @@ public class PerfilApiController : ControllerBase
         _service = service;
     }
 
+
     [HttpGet("modulos")]
     public async Task<IActionResult> ListarModulos([FromQuery] int idRol)
     {
@@ -32,9 +33,24 @@ public class PerfilApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+            return BadRequest(new Respuesta 
+            { 
+                Exito = false, 
+                Mensaje = ex.Message 
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString()); 
+
+            return StatusCode(500, new Respuesta
+            {
+                Mensaje = "Error interno reintentelo",
+                Exito = false
+            });
         }
     }
+
 
     [HttpGet]
     public async Task<IActionResult> Listar()
@@ -48,8 +64,9 @@ public class PerfilApiController : ControllerBase
                 Datos = await _service.ListarAsync()
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -57,6 +74,7 @@ public class PerfilApiController : ControllerBase
             });
         }
     }
+
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ObtenerPorId(int id)
@@ -78,8 +96,9 @@ public class PerfilApiController : ControllerBase
                 Mensaje = ex.Message 
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -87,6 +106,7 @@ public class PerfilApiController : ControllerBase
             });
         }
     }
+
 
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] CrearPerfilDto request)
@@ -111,8 +131,9 @@ public class PerfilApiController : ControllerBase
                 Mensaje = ex.Message 
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -120,6 +141,7 @@ public class PerfilApiController : ControllerBase
             });
         }
     }
+
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Actualizar(int id, [FromBody] ActualizarPerfilDto request)
@@ -137,8 +159,9 @@ public class PerfilApiController : ControllerBase
         {
             return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -146,6 +169,7 @@ public class PerfilApiController : ControllerBase
             });
         }
     }
+
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Eliminar(int id)
@@ -163,8 +187,9 @@ public class PerfilApiController : ControllerBase
         {
             return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
             return StatusCode(500, new Respuesta
             {
                 Exito = false,

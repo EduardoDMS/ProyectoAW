@@ -16,10 +16,12 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Controllers
     {
         private readonly IClienteService _service;
 
+
         public ClienteApiController(IClienteService service)
         {
             _service = service;
         }
+
 
         [Authorize(Policy = "Clientes.Ver")]
         [HttpGet]
@@ -52,6 +54,7 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Controllers
                 });
             }
         }
+
 
         [Authorize(Policy = "Clientes.Ver")]
         [HttpGet("{id:int}")]
@@ -90,6 +93,7 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Controllers
             }
                     }
 
+
         [Authorize(Policy = "Clientes.Crear")]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] CrearClienteDto request)
@@ -127,6 +131,7 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Controllers
 
         }
 
+
         [Authorize(Policy = "Clientes.Actualizar")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Actualizar(int id, [FromBody] ActualizarClienteDto request)
@@ -162,6 +167,7 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Controllers
 
         }
 
+
         [Authorize(Policy = "Clientes.Actualizar")]
         [HttpPatch("{id:int}/estado")]
         public async Task<IActionResult> CambiarEstado(int id, [FromBody] bool activo)
@@ -196,6 +202,7 @@ namespace ProyectoAW.Modules.Maestros.Clientes.Controllers
                 });
             }
         }
+
 
         [Authorize(Policy = "Clientes.Eliminar")]
         [HttpDelete]

@@ -206,6 +206,7 @@ function renderizarCardsProductoRegistro(detalles, avance=null) {
         };
     });
 
+    console.log(productosGuia);
     actualizarCardsProductoRegistro();
 }
 
@@ -273,20 +274,11 @@ function actualizarCardsProductoRegistro() {
 }
 
 // -- Cards Ubicacion --
-function renderizarCardsProductoUbicacion(detalles, avance = null) {
-    productosUbicacion = (detalles || []).map(detalle => {
-
-        const productoUbicado = avance?.find(
-            p => p.idProducto === detalle.idProducto
-        );
-
-        return {
-            ...detalle,
-            cantidadUbicada: productoUbicado
-                ? Number(productoUbicado.cantidadUbicada)
-                : 0
-        };
-    });
+function renderizarCardsProductoUbicacion(detalles) {
+    productosUbicacion = (detalles || []).map(detalle => ({
+        ...detalle,
+        cantidadUbicada: Number(detalle.cantidadUbicada) || 0
+    }));
 
     actualizarCardsProductoUbicacion();
 }
@@ -342,6 +334,7 @@ function actualizarCardsProductoUbicacion() {
                                  aria-valuenow="${porcentaje}"
                                  aria-valuemin="0"
                                  aria-valuemax="100">
+                                 ${porcentaje}%
                             </div>
                         </div>
 
