@@ -140,13 +140,20 @@ function actualizarBotonRegistro(guia) {
 
     if (!btnRegistro) return;
 
+    btnRegistro.removeEventListener('click', tomarGuia);
+    btnRegistro.removeEventListener('click', continuarGuia);
+
     switch (guia.estado) {
         case 'Pendiente':
             btnRegistro.textContent = 'Comenzar registro';
+            btnRegistro.disabled = false;
+            btnRegistro.addEventListener('click', tomarGuia);
             break;
 
         case 'En proceso':
             btnRegistro.textContent = 'Continuar registro';
+            btnRegistro.disabled = false;
+            btnRegistro.addEventListener('click', continuarGuia);
             break;
 
         default:
@@ -155,6 +162,7 @@ function actualizarBotonRegistro(guia) {
             break;
     }
 }
+
 // EVENTOS
 function inicializarEventos() {
     document.getElementById('btnComenzarRegistro').addEventListener('click', tomarGuia);
@@ -182,8 +190,8 @@ async function tomarGuia() {
         );
 
         const resultado = await response.json();
-        console.log("1");
         console.log(resultado.mensaje);
+
         if (!response.ok || !resultado.exito) {
             throw new Error(resultado.mensaje || 'No se pudo tomar la guía');
         }
@@ -197,4 +205,12 @@ async function tomarGuia() {
     } finally {
         boton.disabled = false;
     }
+}
+
+async function continuarGuia() {
+    const boton = document.getElementById('btnComenzarRegistro');
+
+    const urlOperacion = boton.dataset.urlOperacion;
+
+    window.location.href = urlOperacion;
 }
