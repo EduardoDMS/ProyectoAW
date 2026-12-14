@@ -535,7 +535,7 @@ namespace ProyectoAW.Modules.Stocks.Services
             return eliminada;
         }
 
-        public async Task<RecepcionProductoGuiaDto> UbicarProductoRecepcionAsync(int idGuia, string codProducto, UbicarProductoRecepcionRequest request)
+        public async Task<RecepcionProductoGuiaDto?> UbicarProductoRecepcionAsync(int idGuia, string codProducto, UbicarProductoRecepcionRequest request)
         {
             var producto = await _repository.ObtenerProductoPorCodigoAsync(codProducto.Trim());
 
