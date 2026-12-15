@@ -5,6 +5,7 @@ const contenidosPasos = document.querySelectorAll('.step-content');
 // TEMPORTAL
 let productosGuia = [];
 let productosUbicacion = [];
+let productosResumen = [];
 
 // INICIALIZACION
 document.addEventListener('DOMContentLoaded', () => {
@@ -16,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     cargarGuiaDetalle(idGuia);
-    
+
     inicializarEventos();
 });
 
@@ -51,15 +52,22 @@ async function cargarGuiaDetalle(idGuia) {
             // Consultar avance de recepcion
             const avance = await inicializarOperacion(idGuia);
 
+            // Consultar resumen de productos
+            const resumen = await obtenerResumenRecepcion(idGuia);
+
             // Renderizar avance registro
             renderizarCardsProductoRegistro(guia.detalles, avance.productos);
 
             // Renderizar avance ubicar
             renderizarCardsProductoUbicacion(avance.ubicaciones);
 
+            // Renderizar resumen productos
+            renderizarCardsResumenProducto(resumen);
+
         } else {
             renderizarCardsProductoRegistro(guia.detalles);
             renderizarCardsProductoUbicacion([]);
+            renderizarCardsResumenProducto([]);
         }    
 
     } catch (error) {
@@ -91,6 +99,38 @@ async function inicializarOperacion(idGuia) {
         console.log(resultado);
 
         return resultado.datos;
+
+    } catch (error) {
+        console.error('Error: ', error.message);
+        alert(error.message);
+    }
+}
+
+async function obtenerResumenRecepcion(idGuia) {
+    try {
+        const token = localStorage.getItem('token');
+
+        const response = await fetch(
+            `${API_BASE_URL}/api/movimientos-stock/guias/${idGuia}/entrada/resumen`,
+            {
+                method: 'GET',
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                },
+                credentials: 'include'
+            }
+        );
+
+        const resultado = await response.json();
+
+        if (!response.ok || !resultado.exito) {
+            throw new Error(resultado.mensaje || 'No se pudo obtener el resumen de la guía');
+        }
+
+        console.log(resultado);
+
+        //renderizarCardsResumenProducto(resultado.datos.productos);
+        return resultado.datos.productos;
 
     } catch (error) {
         console.error('Error: ', error.message);
@@ -229,10 +269,11 @@ function actualizarCardsProductoRegistro() {
         const cantidadSolicitada = Number(detalle.cantidad);
         const cantidadRegistrada = detalle.cantidadRegistrada;
 
-        const porcentaje = cantidadSolicitada > 0 ? Math.min((cantidadRegistrada / cantidadSolicitada) * 100,100) : 0;
+        const porcentaje = cantidadSolicitada > 0 ? Math.min((cantidadRegistrada / cantidadSolicitada) * 100, 100).toFixed(2) : 0;
 
-        const card = `
-            
+        console.log(cantidadRegistrada, cantidadSolicitada, porcentaje);
+
+        const card = `     
             <div class="col-12 d-flex align-items-stretch">
                 <div class="card w-100 mb-3">
                     <div class="p-3">
@@ -304,9 +345,9 @@ function actualizarCardsProductoUbicacion() {
         const cantidadRecibida = Number(detalle.cantidadRecibida);
         const cantidadUbicada = Number(detalle.cantidadUbicada);
 
-        const porcentaje = cantidadRecibida > 0
-            ? Math.min((cantidadUbicada / cantidadRecibida) * 100, 100)
-            : 0;
+        const porcentaje = cantidadRecibida > 0 ? Math.min((cantidadUbicada / cantidadRecibida) * 100, 100).toFixed(2) : 0;
+
+        console.log(cantidadUbicada, cantidadRecibida, porcentaje);
 
         const card = `
             <div class="col-12 d-flex align-items-stretch">
@@ -347,6 +388,147 @@ function actualizarCardsProductoUbicacion() {
     });
 }
 
+// -- Cards Resumen --
+function renderizarCardsResumenProducto(productos) {
+    productosResumen = (productos || []).map(producto => {
+
+        return {
+            ...producto,
+            cantidadEsperada: Number(producto.cantidadEsperada),
+            cantidadRecibida: Number(producto.cantidadRecibida),
+            cantidadUbicada: Number(producto.cantidadUbicada),
+            diferencia: Number(producto.diferencia),
+
+            ubicaciones: (producto.ubicaciones || []).map(ubicacion => ({
+                ...ubicacion,
+                cantidad: Number(ubicacion.cantidad)
+            }))
+        };
+
+    });
+
+    console.log(productosResumen);
+
+    actualizarCardsResumenProducto();
+}
+
+function actualizarCardsResumenProducto() {
+    const contenedor = document.getElementById('contenedorResumenProductos');
+    contenedor.innerHTML = '';
+
+    if (productosResumen.length === 0) {
+        contenedor.innerHTML = `
+            <div class="col-12 text-center py-4">
+                <p class="text-muted mb-0">
+                    No hay productos para mostrar en el resumen
+                </p>
+            </div>
+        `;
+        return;
+    }
+
+    productosResumen.forEach(producto => {
+
+        const ubicacionesHTML = producto.ubicaciones.length > 0
+            ? producto.ubicaciones.map(ubicacion => `
+                <div class="d-flex justify-content-between">
+                    <p class="card-subtitle text-black fw-normal mb-1">
+                        ${ubicacion.codigoUbicacion}
+                    </p>
+                    <p class="card-subtitle text-black fw-normal mb-1">
+                        ${ubicacion.cantidad}
+                    </p>
+                </div>
+            `).join('')
+            : `
+                <p class="text-muted mb-1">
+                    Sin ubicaciones asignadas
+                </p>
+            `;
+
+        const pendienteUbicacion = producto.cantidadRecibida - producto.cantidadUbicada;
+
+        const card = `
+            <div class="col-12 d-flex align-items-stretch">
+                <div class="card w-100 mb-3">
+                    <div class="p-3">
+
+                        <!-- Producto -->
+                        <h4 class="card-title mb-3">
+                            ${producto.codigoProducto} / ${producto.nombreProducto}
+                        </h4>
+
+                        <!-- Cantidades -->
+                        <div class="row mb-3">
+
+                            <div class="col-3 text-center">
+                                <p class="card-subtitle">Esperado</p>
+                                <p class="card-subtitle text-black fw-normal">
+                                    ${producto.cantidadEsperada}
+                                </p>
+                            </div>
+
+                            <div class="col-3 text-center">
+                                <p class="card-subtitle">Recibido</p>
+                                <p class="card-subtitle text-black fw-normal">
+                                    ${producto.cantidadRecibida}
+                                </p>
+                            </div>
+
+                            <div class="col-3 text-center">
+                                <p class="card-subtitle">Ubicado</p>
+                                <p class="card-subtitle text-black fw-normal">
+                                    ${producto.cantidadUbicada}
+                                </p>
+                            </div>
+
+                            <div class="col-3 text-center">
+                                <p class="card-subtitle">Diferencia</p>
+                                <p class="card-subtitle text-black fw-normal">
+                                    ${producto.diferencia}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <!-- Ubicaciones -->
+                        <div class="row">
+                            <div class="col-12">
+
+                                <p class="card-subtitle mb-2">
+                                    Ubicaciones destino
+                                </p>
+
+                                ${ubicacionesHTML}
+
+                            </div>
+                        </div>
+
+                        ${pendienteUbicacion > 0 ? `
+                            <div class="mt-2">
+                                <span class="badge bg-warning text-dark">
+                                    Pendiente de ubicar: ${pendienteUbicacion}
+                                </span>
+                            </div>
+                        ` : ''}
+
+                        ${producto.esProductoExtra ? `
+                            <div class="mt-2">
+                                <span class="badge bg-info text-dark">
+                                    Producto extra
+                                </span>
+                            </div>
+                        ` : ''}
+
+                    </div>
+                </div>
+            </div>
+        `;
+
+        contenedor.insertAdjacentHTML('beforeend', card);
+    });
+}
+
 // EVENTOS
 function inicializarEventos() {
     // Pasos
@@ -368,6 +550,9 @@ function inicializarEventos() {
         validarProducto('txtCodigoProductoUbicar', 'txtNombreProductoUbicar', 'txtUnidadMedidaUbicar')
     );
     document.getElementById('btnUbicarProducto').addEventListener('click', registrarUbicacion);
+
+    // Finalizar
+    document.getElementById('btnFinalizarRecepcion').addEventListener('click', finalizarRecepcion);
 }
 
 function siguientePaso(numero) {
@@ -434,6 +619,11 @@ async function registrarProducto() {
 
         // Actualizar cards
         actualizarCardsProductoRegistro();
+
+        // Consultar avance de recepcion -- REVISAR
+        const avance = await inicializarOperacion(idGuia);
+        // Renderizar avance ubicar
+        renderizarCardsProductoUbicacion(avance.ubicaciones);
 
         // Limpiar formulario
         document.getElementById('txtCodigoProducto').value = '';
@@ -509,6 +699,11 @@ async function registrarUbicacion() {
         // Actualizar cards
         actualizarCardsProductoUbicacion();
 
+        // Consultar resumen de productos -- REVISAR
+        const resumen = await obtenerResumenRecepcion(idGuia);
+        // Renderizar resumen productos
+        renderizarCardsResumenProducto(resumen);
+
         // Limpiar formulario
         document.getElementById('txtCodigoUbicacion').value = '';
         document.getElementById('txtCodigoProductoUbicar').value = '';
@@ -519,6 +714,53 @@ async function registrarUbicacion() {
         document.getElementById('txtCodigoUbicacion').focus();
 
         console.log('Producto ubicado:', resultado.datos);
+
+
+    } catch (error) {
+        console.error('Error:', error.message);
+        alert(error.message);
+
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+async function finalizarRecepcion() {
+    const idGuia = document.getElementById('txtIdGuia').value;
+
+    if (!idGuia) {
+        alert('Complete correctamente los datos del registro');
+        return;
+    }
+
+    const boton = document.getElementById('btnFinalizarRecepcion');
+
+    try {
+        boton.disabled = true;
+
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/api/movimientos-stock/guias/${idGuia}/finalizar`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                credentials: 'include'
+            }
+        );
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+            throw new Error(resultado.mensaje || 'Error al finalizar la guia');
+        }
+
+        if (resultado.exito) {
+            console.log(resultado.mensaje);
+
+            window.location.href = boton.dataset.url;
+        }
 
 
     } catch (error) {
