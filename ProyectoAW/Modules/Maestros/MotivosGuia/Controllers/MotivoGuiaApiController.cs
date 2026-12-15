@@ -33,11 +33,21 @@ public class MotivoGuiaApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Mensaje = ex.Message, Exito = false });
+            return BadRequest(new Respuesta 
+            { 
+                Mensaje = ex.Message,
+                Exito = false 
+            });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return StatusCode(500, new Respuesta { Mensaje = "Ocurrio un error inesperado.", Exito = false });
+            Console.WriteLine(ex.ToString());
+
+            return StatusCode(500, new Respuesta 
+            { 
+                Mensaje = "Ocurrio un error inesperado.",
+                Exito = false 
+            });
         }
     }
 
@@ -57,11 +67,21 @@ public class MotivoGuiaApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Mensaje = ex.Message, Exito = false });
+            return BadRequest(new Respuesta 
+            { 
+                Mensaje = ex.Message,
+                Exito = false 
+            });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return StatusCode(500, new Respuesta { Mensaje = "Ocurrio un error inesperado.", Exito = false });
+            Console.WriteLine(ex.ToString());
+
+            return StatusCode(500, new Respuesta 
+            { 
+                Mensaje = "Ocurrio un error inesperado.",
+                Exito = false 
+            });
         }
     }
 
@@ -81,11 +101,21 @@ public class MotivoGuiaApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Mensaje = ex.Message, Exito = false });
+            return BadRequest(new Respuesta 
+            { 
+                Mensaje = ex.Message,
+                Exito = false 
+            });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return StatusCode(500, new Respuesta { Mensaje = "Ocurrio un error inesperado.", Exito = false });
+            Console.WriteLine(ex.ToString());
+
+            return StatusCode(500, new Respuesta 
+            { 
+                Mensaje = "Ocurrio un error inesperado.",
+                Exito = false 
+            });
         }
     }
 
@@ -105,11 +135,21 @@ public class MotivoGuiaApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Mensaje = ex.Message, Exito = false });
+            return BadRequest(new Respuesta 
+            { 
+                Mensaje = ex.Message,
+                Exito = false 
+            });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return StatusCode(500, new Respuesta { Mensaje = "Ocurrio un error inesperado.", Exito = false });
+            Console.WriteLine(ex.ToString());
+
+            return StatusCode(500, new Respuesta 
+            { 
+                Mensaje = "Ocurrio un error inesperado.",
+                Exito = false 
+            });
         }
     }
 
@@ -120,6 +160,7 @@ public class MotivoGuiaApiController : ControllerBase
         try
         {
             var actualizado = await _service.ActualizarAsync(id, request);
+            
             if (!actualizado)
                 throw new NegocioException("No fue posible actualizar el motivo.");
 
@@ -131,11 +172,21 @@ public class MotivoGuiaApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Mensaje = ex.Message, Exito = false });
+            return BadRequest(new Respuesta 
+            { 
+                Mensaje = ex.Message,
+                Exito = false 
+            });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return StatusCode(500, new Respuesta { Mensaje = "Ocurrio un error inesperado.", Exito = false });
+            Console.WriteLine(ex.ToString());
+
+            return StatusCode(500, new Respuesta 
+            { 
+                Mensaje = "Ocurrio un error inesperado.", 
+                Exito = false 
+            });
         }
     }
 
@@ -157,11 +208,21 @@ public class MotivoGuiaApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Mensaje = ex.Message, Exito = false });
+            return BadRequest(new Respuesta 
+            { 
+                Mensaje = ex.Message,
+                Exito = false 
+            });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return StatusCode(500, new Respuesta { Mensaje = "Ocurrio un error inesperado.", Exito = false });
+            Console.WriteLine(ex.ToString());
+
+            return StatusCode(500, new Respuesta 
+            { 
+                Mensaje = "Ocurrio un error inesperado.",
+                Exito = false 
+            });
         }
     }
 
@@ -180,11 +241,21 @@ public class MotivoGuiaApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Mensaje = ex.Message, Exito = false });
+            return BadRequest(new Respuesta 
+            { 
+                Mensaje = ex.Message,
+                Exito = false 
+            });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
-            return StatusCode(500, new Respuesta { Mensaje = "Ocurrio un error inesperado.", Exito = false });
+            Console.WriteLine(ex.ToString());
+
+            return StatusCode(500, new Respuesta 
+            { 
+                Mensaje = "Ocurrio un error inesperado.",
+                Exito = false 
+            });
         }
     }
 }

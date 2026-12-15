@@ -44,8 +44,10 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -76,9 +78,11 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
+                Console.WriteLine(ex.ToString());
+
+                return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
                     Exito = false
@@ -96,7 +100,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                 
                 if(ubicacion == null)
                 {
-                    return NotFound(new Respuesta
+                    return Ok(new Respuesta
                     {
                         Exito = false,
                         Mensaje = $"La ubicación con código {codUbicacion} no pertenece al almacén con ID {idAlmacen}"
@@ -155,9 +159,11 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
+                Console.WriteLine(ex.ToString());
+
+                return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
                     Exito = false
@@ -189,8 +195,10 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -223,8 +231,10 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -255,8 +265,10 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,

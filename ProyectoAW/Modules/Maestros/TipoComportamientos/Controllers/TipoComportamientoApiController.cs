@@ -41,8 +41,10 @@ namespace ProyectoAW.Modules.Maestros.TipoComportamientos.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,

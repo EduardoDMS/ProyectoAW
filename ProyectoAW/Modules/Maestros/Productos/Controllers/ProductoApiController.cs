@@ -46,8 +46,9 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                 });
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -79,8 +80,10 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -99,7 +102,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                 var producto = await _service.ObtenerProductoPorCodigoAsync(idGuia, codigo);
                 if (producto == null)
                 {
-                    return NotFound(new Respuesta
+                    return Ok(new Respuesta
                     {
                         Mensaje = "Producto no encontrado.",
                         Exito = false
@@ -120,8 +123,9 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                     Exito = false
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -157,8 +161,10 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                 });
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -193,8 +199,10 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -230,8 +238,10 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -262,8 +272,10 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -296,8 +308,10 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,

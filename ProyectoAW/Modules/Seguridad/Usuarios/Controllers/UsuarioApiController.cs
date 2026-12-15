@@ -46,8 +46,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                 });
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -83,8 +85,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -116,8 +120,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -153,8 +159,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -186,8 +194,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,

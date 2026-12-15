@@ -41,8 +41,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -75,8 +77,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -107,8 +111,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -140,8 +146,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -172,8 +180,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message 
             }); 
         }
-        catch(Exception)
-        { 
+        catch(Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta 
             { 
                 Exito = false,
@@ -204,8 +214,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message 
             }); 
         }
-        catch(Exception) 
-        { 
+        catch(Exception ex) 
+        {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta 
             { 
                 Exito = false, 
@@ -237,8 +249,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message 
             });
         }
-        catch(Exception)
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -278,8 +292,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message 
             });
         }
-        catch
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -312,8 +328,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -349,8 +367,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -385,8 +405,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -425,8 +447,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -468,8 +492,10 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -502,8 +528,9 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
             return StatusCode(500, new Respuesta
             {
                 Exito = false,

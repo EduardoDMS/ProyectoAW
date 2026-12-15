@@ -622,12 +622,17 @@ namespace ProyectoAW.Modules.Stocks.Services
         public async Task<ResumenRecepcionGuiaDto> ObtenerResumenRecepcionAsync(int idGuia)
         {
             await _validacionesGuia.ExigirOperadorAsync();
+            
             var guia = await _repository.ObtenerGuiaOperadorAsync(idGuia, _currentUser.IdUsuario)
                 ?? throw new NegocioException("La guía no está asignada a este operador o no está disponible.");
+            
             if (guia.IdTipoOperacionGuia != TipoOperacionGuiaIds.Entrada)
                 throw new NegocioException("El resumen de recepción solo está disponible para guías de entrada.");
+            
             var recepciones = await _repository.ListarRecepcionesProductoAsync(idGuia);
+            
             var recibidasPorProducto = recepciones.ToDictionary(item => item.IdProducto);
+            
             var productos = new List<RecepcionProductoGuiaDto>();
 
             foreach (var detalle in guia.Detalles)
@@ -647,8 +652,8 @@ namespace ProyectoAW.Modules.Stocks.Services
 
             var productosEsperados = guia.Detalles.Select(detalle => detalle.IdProducto).ToHashSet();
             productos.AddRange(recepciones
-                .Where(recepcion => !productosEsperados.Contains(recepcion.IdProducto))
-                .Select(recepcion => CrearRecepcionDto(recepcion, null)));
+                    .Where(recepcion => !productosEsperados.Contains(recepcion.IdProducto))
+                    .Select(recepcion => CrearRecepcionDto(recepcion, null)));
 
             return new ResumenRecepcionGuiaDto
             {

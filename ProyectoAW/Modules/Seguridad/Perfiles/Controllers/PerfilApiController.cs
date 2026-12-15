@@ -67,6 +67,7 @@ public class PerfilApiController : ControllerBase
         catch (Exception ex)
         {
             Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -99,6 +100,7 @@ public class PerfilApiController : ControllerBase
         catch (Exception ex)
         {
             Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -134,6 +136,7 @@ public class PerfilApiController : ControllerBase
         catch (Exception ex)
         {
             Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -157,11 +160,16 @@ public class PerfilApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+            return BadRequest(new Respuesta 
+            { 
+                Exito = false,
+                Mensaje = ex.Message 
+            });
         }
         catch (Exception ex)
         {
             Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -185,11 +193,16 @@ public class PerfilApiController : ControllerBase
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+            return BadRequest(new Respuesta 
+            {
+                Exito = false,
+                Mensaje = ex.Message 
+            });
         }
         catch (Exception ex)
         {
             Console.WriteLine(ex.ToString());
+            
             return StatusCode(500, new Respuesta
             {
                 Exito = false,

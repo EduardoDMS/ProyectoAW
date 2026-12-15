@@ -44,8 +44,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -77,8 +79,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception)
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -110,8 +114,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception)
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -156,10 +162,12 @@ public class GuiaApiController : ControllerBase
         }
         catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
-                Mensaje = "No se pudo crear la guia , intentelo nuevamente o comuniquese con DMS " + ex.Message
+                Mensaje = "No se pudo crear la guia , intentelo nuevamente o comuniquese con DMS " 
             });
         }
     }
@@ -187,8 +195,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception)
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -224,8 +234,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -257,8 +269,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception)
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -290,8 +304,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception)
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -323,8 +339,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -356,8 +374,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -389,8 +409,9 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -422,8 +443,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -455,8 +478,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -488,8 +513,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -521,8 +548,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -554,8 +583,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception)
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -586,8 +617,10 @@ public class GuiaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
