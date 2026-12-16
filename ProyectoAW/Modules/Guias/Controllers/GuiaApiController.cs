@@ -126,7 +126,7 @@ public class GuiaApiController : ControllerBase
         }
     }
   
-
+    //cometa
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("salida/{id:int}")]
     public async Task<IActionResult> ObtenerGuiaSalida(int id)
