@@ -41,8 +41,10 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -80,8 +82,10 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -116,8 +120,10 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -155,8 +161,10 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -166,7 +174,7 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
         }
 
         [Authorize(Policy = "Roles.Eliminar")]
-        [HttpDelete]
+        [HttpDelete("{idRol:int}")]
         public async Task<IActionResult> Eliminar(int idRol)
         {
             try
@@ -186,8 +194,10 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,

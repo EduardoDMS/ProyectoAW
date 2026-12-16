@@ -46,8 +46,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                 });
 
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -55,6 +57,7 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                 });
             }
         }
+
 
         [Authorize(Policy = "Usuarios.Ver")]
         [HttpGet("{id:int}")]
@@ -83,8 +86,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -93,6 +98,7 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
             }
             
         }
+
 
         [Authorize(Policy = "Usuarios.Crear")]
         [HttpPost]
@@ -116,8 +122,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -125,6 +133,7 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                 });
             }
         }
+
 
         [Authorize(Policy = "Usuarios.Actualizar")]
         [HttpPut("{id:int}")]
@@ -153,8 +162,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -164,6 +175,7 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
             
             
         }
+
 
         [Authorize(Policy ="Usuarios.Eliminar")]
         [HttpDelete("eliminar-usuario/{id:int}")]
@@ -186,8 +198,10 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,

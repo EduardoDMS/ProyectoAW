@@ -42,8 +42,10 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrio un problema externo , contactate con DMS",
@@ -75,8 +77,10 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -111,8 +115,10 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -146,8 +152,10 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -181,8 +189,10 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error inesperado.",
@@ -212,8 +222,10 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -221,8 +233,6 @@ namespace ProyectoAW.Modules.Maestros.Proveedores.Controllers
                 });
             }
         }
-    
-    
     
     }
 }

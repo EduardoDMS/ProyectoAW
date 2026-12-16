@@ -44,8 +44,10 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -80,8 +82,10 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
@@ -170,12 +174,14 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,
-                    Mensaje = "Error interno: " + e.Message
+                    Mensaje = "Error interno" 
                 });
             }
         }

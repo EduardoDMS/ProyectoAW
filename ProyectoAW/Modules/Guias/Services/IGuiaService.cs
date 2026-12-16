@@ -7,19 +7,19 @@ public interface IGuiaService
     Task<List<GuiaDto>> ObtenerTodosAsync();
     Task<List<GuiaDto>> ListarGuiasXtipoOperacionAsync(int idTipoOperacionGuia);
     Task<GuiaDto?> ObtenerPorIdAsync(int id);
+    Task<GuiaDto?> ObtenerGuiaSalidaAsync(int id);
     Task<GuiaDto> CrearAsync(CrearGuiaDto request);
     Task<bool> ActualizarAsync(int id, ActualizarGuiaDto request);
     Task<bool> CancelarAsync(int id);
-
     Task<ResumenGuiasDto> ObtenerResumenGuiasAsync();
     Task<ResumenOperadorDto> ObtenerMiResumenAsync();
-
     Task<List<GuiaDto>> ListarGuiasEntradaPendienteAsync();
     Task<List<GuiaDto>> ListarGuiasSalidaPendienteAsync();
     Task<List<GuiaDto>> ListarGuiasEntradaPorOperadorAsync();
     Task<List<GuiaDto>> ListarGuiasSalidaPorOperadorAsync();
     Task<List<GuiaDto>> ListarGuiasEnProcesoPorOperadorAsync();
     Task<List<GuiaDto>> ListarGuiasFinalizadasPorOperadorAsync();
-
     Task<ContinuacionGuiaDatos> ObtenerContinuacionGuiaAsync(int idGuia);
+
+    
 }

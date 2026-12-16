@@ -158,6 +158,74 @@ public class GuiaService : IGuiaService
         };
     }
 
+    public async Task<GuiaDto?> ObtenerGuiaSalidaAsync(int id)
+    {
+        
+
+        var guia = await _repository.ObtenerGuiaSalida(id);
+        if (guia is null)
+            return null;
+
+
+
+        var guiaDto = new GuiaDto
+        {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
+            IdGuia = guia.IdGuia,
+            NumeroGuia = guia.NumeroGuia,
+            IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
+            TipoOperacion = guia.TipoOperacion.Nombre,
+            IdMotivoGuia = guia.IdMotivoGuia,
+            IdGuiaRelacionada = guia.IdGuiaRelacionada,
+            Motivo = guia.Motivo?.NombreMotivo ?? string.Empty,
+            Estado = guia.Estado.Nombre,
+            IdProveedor = guia.IdProveedor,
+            Proveedor = guia.Proveedor?.RazonSocial,
+            IdCliente = guia.IdCliente,
+            Cliente = guia.Cliente?.RazonSocial,
+            IdAlmacenOrigen = guia.IdAlmacenOrigen,
+            AlmacenOrigen = guia.AlmacenOrigen?.Nombre,
+            IdAlmacenDestino = guia.IdAlmacenDestino,
+            AlmacenDestino = guia.AlmacenDestino?.Nombre,
+            FechaProgramada = guia.FechaProgramada,
+            TipoDocumentoReferencia = guia.TipoDocumentoReferencia,
+            NumeroDocumentoReferencia = guia.NumeroDocumentoReferencia,
+            Observacion = guia.Observacion,
+            Detalles = new List<DetalleGuiaDto>()
+        };
+
+        foreach (var detalle in guia.Detalles)
+        {
+            var stockAlmacen = guia.IdAlmacenOrigen.HasValue
+                ? await _stockRepository.ObtenerStockAlmacenAsync(guia.IdAlmacenOrigen.Value, detalle.IdProducto)
+                : new List<ProyectoAW.Modules.Stocks.Entities.StockAlmacen>();//nunca se pone la referencia correcta :v
+            var stockUbicaciones = guia.IdAlmacenOrigen.HasValue
+                ? await _stockRepository.ObtenerStockUbicacionAlmacenAsync(guia.IdAlmacenOrigen.Value, detalle.IdProducto)
+                : new List<ProyectoAW.Modules.Stocks.Entities.StockUbicacion>();
+
+            guiaDto.Detalles.Add(new DetalleGuiaDto
+            {
+                IdProducto = detalle.IdProducto,
+                Producto = detalle.Producto.Nombre,
+                CodProducto = detalle.Producto.Codigo,
+                Cantidad = detalle.Cantidad,
+                StockDisponible = stockAlmacen.Sum(item => item.StockDisponible),
+                UbicacionesAlmacen = stockUbicaciones
+                    .Where(item => item.CantidadActual > 0 && item.Ubicacion?.Activo == true)
+                    .Select(item => new UbicacionStockGuiaDto
+                    {
+                        IdUbicacion = item.IdUbicacion,
+                        CodigoUbicacion = item.Ubicacion!.Codigo,
+                        NombreUbicacion = item.Ubicacion.Nombre ?? string.Empty,
+                        Cantidad = item.CantidadActual
+                    }).ToList()
+            });
+        }
+
+        return guiaDto;
+    }
     public async Task<GuiaDto> CrearAsync(CrearGuiaDto request)
     {
         // obtienes el valor del usuario que esta en sesion 

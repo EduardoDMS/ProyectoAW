@@ -40,8 +40,10 @@ namespace ProyectoAW.Modules.Maestros.TipoDocumentos.Controllers
                     Exito = false
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,

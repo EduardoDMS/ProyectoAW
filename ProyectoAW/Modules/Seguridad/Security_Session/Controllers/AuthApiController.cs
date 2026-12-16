@@ -22,6 +22,7 @@ namespace ProyectoAW.Modules.Seguridad.Security_Session.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginRequest request)
         {
+            // le falta try catch xd
             var sesion = await _service.ValidarCredencialAsync(request);
             if(sesion is null)
             {

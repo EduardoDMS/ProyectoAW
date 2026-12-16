@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 namespace ProyectoAW.Modules.Guias.DTOs.Responses;
 
 public class GuiaDto
@@ -37,4 +38,16 @@ public class DetalleGuiaDto
     public string Producto { get; set; } = string.Empty;
     public string CodProducto { get; set; } = string.Empty;
     public decimal Cantidad { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? StockDisponible { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<UbicacionStockGuiaDto>? UbicacionesAlmacen { get; set; }
+}
+
+public class UbicacionStockGuiaDto
+{
+    public int IdUbicacion { get; set; }
+    public string CodigoUbicacion { get; set; } = string.Empty;
+    public string NombreUbicacion { get; set; } = string.Empty;
+    public int Cantidad { get; set; }
 }
