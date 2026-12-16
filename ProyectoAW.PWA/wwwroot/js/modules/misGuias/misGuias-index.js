@@ -70,11 +70,14 @@ async function cargarGuiasAtendidas() {
 // INICIALIZAR DATOS
 function renderizarGuias(guias, contenedorGuias) {
     const contenedor = document.getElementById(contenedorGuias);
-    const urlDetalle = contenedor.dataset.urlDetalle;
+    const urlRecepcion = contenedor.dataset.urlRecepcion;
+    const urlDespacho = contenedor.dataset.urlDespacho;
 
     contenedor.innerHTML = '';
 
     guias.forEach(guia => {
+        const urlDetalle = guia.tipoOperacion === 'Entrada' ? urlRecepcion : urlDespacho;
+
         const datosRelacionados = `
             ${crearFila('Proveedor', guia.proveedor)}
             ${crearFila('Cliente', guia.cliente)}
