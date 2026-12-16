@@ -201,13 +201,45 @@ public class ProductoService : IProductoService
         }).ToList();
     }
 
+    public async Task<ProductoDisponibilidadDto?> ObtenerDisponibilidadPorCodigoAsync(string codigo)
+    {
+        if (string.IsNullOrWhiteSpace(codigo))
+            throw new NegocioException("Ingresa el código del producto.");
+
+        var producto = await _repository.ObtenerPorCodigoAsync(codigo.Trim());
+        if (producto is null || !producto.Activo)
+            return null;
+
+        var stockAlmacenes = await _repository.ListarStockAlmacenPorProductoAsync(producto.IdProducto);
+        var stockUbicaciones = await _repository.ListarStockPorProductoAsync(producto.IdProducto);
+        return new ProductoDisponibilidadDto
+        {
+            IdProducto = producto.IdProducto,
+            Codigo = producto.Codigo,
+            Nombre = producto.Nombre,
+            Almacenes = stockAlmacenes.Select(stockAlmacen => new AlmacenProductoDisponibilidadDto
+            {
+                IdAlmacen = stockAlmacen.IdAlmacen,
+                NombreAlmacen = stockAlmacen.Almacen?.Nombre ?? string.Empty,
+                StockDisponible = stockAlmacen.StockDisponible,
+                Ubicaciones = stockUbicaciones
+                    .Where(item => item.Ubicacion!.IdAlmacen == stockAlmacen.IdAlmacen)
+                    .Select(item => new UbicacionProductoDisponibilidadDto
+                    {
+                        IdUbicacion = item.Ubicacion!.IdUbicacion,
+                        CodigoUbicacion = item.Ubicacion.Codigo,
+                        NombreUbicacion = item.Ubicacion.Nombre ?? string.Empty,
+                        Cantidad = item.CantidadActual
+                    }).ToList()
+            }).ToList()
+        };
+    }
     public async Task<ProductoXcodigoDto?> ObtenerProductoPorCodigoAsync(int idGuia, string codigo)
     {
         var producto = await _repository.ObtenerProductoPorCodigoAsync(idGuia, codigo);
 
         if (producto is null || !producto.Activo)
             return null;
-            //throw new NegocioException("No se encontro una respuesta, Verifique si el producto esta activo o existe.");
 
         return new ProductoXcodigoDto
         {
@@ -215,8 +247,6 @@ public class ProductoService : IProductoService
             Codigo = producto.Codigo,
             Nombre = producto.Nombre,
             Activo = producto.Activo,
-            //IdCategoria = producto.IdCategoria,
-            //NombreCategoria = producto.Categoria?.Nombre ?? string.Empty,
             IdUnidadMedida = producto.IdUnidadMedida,
             //NombreUnidadMedida = producto.UnidadMedida?.Nombre ?? string.Empty,
             CodigoUniMedida = producto.UnidadMedida?.Codigo ?? string.Empty

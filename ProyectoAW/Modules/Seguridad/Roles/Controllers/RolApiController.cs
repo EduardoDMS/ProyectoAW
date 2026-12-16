@@ -174,7 +174,7 @@ namespace ProyectoAW.Modules.Seguridad.Roles.Controllers
         }
 
         [Authorize(Policy = "Roles.Eliminar")]
-        [HttpDelete]
+        [HttpDelete("{idRol:int}")]
         public async Task<IActionResult> Eliminar(int idRol)
         {
             try

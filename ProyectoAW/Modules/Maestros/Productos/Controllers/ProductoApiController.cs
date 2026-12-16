@@ -23,6 +23,39 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
         }
 
 
+        //[Authorize(Policy = "Productos.Ver")]
+        [AllowAnonymous]
+        [HttpGet("{codigo}/disponibilidad")]
+        public async Task<IActionResult> ObtenerDisponibilidadPorCodigo(string codigo)
+        {
+            try
+            {
+                var disponibilidad = await _service.ObtenerDisponibilidadPorCodigoAsync(codigo);
+                if (disponibilidad is null)
+                    return NotFound(new Respuesta
+                    {
+                        Exito = false,
+                        Mensaje = "No se encontró un producto activo con ese código."
+                    });
+
+                return Ok(new Respuesta
+                {
+                    Exito = true,
+                    Mensaje = "Disponibilidad del producto obtenida correctamente.",
+                    Datos = disponibilidad
+                });
+            }
+            catch (NegocioException ex)
+            {
+                return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return StatusCode(500, new Respuesta { Exito = false, Mensaje = "Ocurrió un error inesperado." });
+            }
+        }
+
         [Authorize(Policy = "Productos.Ver")]
         [HttpGet]
         public async Task<IActionResult> ObtenerTodos()

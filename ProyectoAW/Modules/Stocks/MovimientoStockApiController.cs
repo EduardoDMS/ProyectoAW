@@ -159,6 +159,41 @@ public class MovimientoStockApiController : ControllerBase
     }
 
 
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpGet("operador/guias")]
+    public async Task<IActionResult> ListarGuiasOperador([FromQuery] int? idEstadoGuia)
+    {
+        try
+        {
+            var guias = await _service.ListarGuiasOperadorAsync(idEstadoGuia);
+
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Listado de guías del operador obtenido correctamente.",
+                Datos = guias
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudieron consultar las guías del operador."
+            });
+        }
+    }
+
+
     [Authorize(Policy = "Stocks.Crear")]
     [HttpPost("guias/{idGuia:int}/salida/preparaciones")]
     public async Task<IActionResult> PrepararProductoSalida(int idGuia, [FromBody] PrepararProductoSalidaRequest request)
@@ -342,53 +377,18 @@ public class MovimientoStockApiController : ControllerBase
 
 
     [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/salida/despachos/{idAsignacion:int}")]
-    public async Task<IActionResult> EliminarAsignacionDespachoSalida(int idGuia, int idAsignacion)
+    [HttpDelete("guias/{idGuia:int}/entrada/recepciones/{codProducto}")]
+    public async Task<IActionResult> EliminarRecepcionProducto(int idGuia, string codProducto)
     {
         try
         {
-            var deleted = await _service.EliminarAsignacionDespachoSalidaAsync(idGuia, idAsignacion);
-            return deleted ? Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "Asignación a despacho eliminada.",
-                Datos = true
-            }) : NotFound(new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se encontró la asignación."
-            });
-        }
-        catch (NegocioException ex)
-        {
-            return BadRequest(new Respuesta
-            {
-                Exito = false,
-                Mensaje = ex.Message
-            });
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine(ex.ToString());
-
-            return StatusCode(500, new Respuesta
-            {
-                Exito = false,
-                Mensaje = "No se pudo eliminar la asignación."
-            });
-        }
-    }
-
-
-    [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}")]
-    public async Task<IActionResult> EliminarRecepcionProducto(int idGuia, int idProducto)
-    {
-        try
-        {
-            var eliminada = await _service.EliminarRecepcionProductoAsync(idGuia, idProducto);
+            var eliminada = await _service.EliminarRecepcionProductoAsync(idGuia, codProducto);
             if (!eliminada)
-                return NotFound(new Respuesta { Exito = false, Mensaje = "No se encontró la recepción del producto." });
+                return NotFound(new Respuesta 
+                { 
+                    Exito = false,
+                    Mensaje = "No se encontró la recepción del producto." 
+                });
 
             return Ok(new Respuesta
             {
@@ -419,12 +419,12 @@ public class MovimientoStockApiController : ControllerBase
 
 
     [Authorize(Policy = "Stocks.Eliminar")]
-    [HttpDelete("guias/{idGuia:int}/entrada/recepciones/{idProducto:int}/ubicaciones/{idUbicacion:int}")]
-    public async Task<IActionResult> EliminarUbicacionRecepcion(int idGuia, int idProducto, int idUbicacion)
+    [HttpDelete("guias/{idGuia:int}/entrada/recepciones/{codProducto}/ubicaciones/{codUbicacion}")]
+    public async Task<IActionResult> EliminarUbicacionRecepcion(int idGuia, string codProducto, string codUbicacion)
     {
         try
         {
-            var recepcion = await _service.EliminarUbicacionRecepcionAsync(idGuia, idProducto, idUbicacion);
+            var recepcion = await _service.EliminarUbicacionRecepcionAsync(idGuia, codProducto, codUbicacion);
             if (recepcion is null)
                 return NotFound(new Respuesta
                 {
@@ -492,7 +492,7 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             Console.WriteLine(ex.ToString());
 
@@ -505,19 +505,22 @@ public class MovimientoStockApiController : ControllerBase
     }
 
 
-    [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("operador/guias")]
-    public async Task<IActionResult> ListarGuiasOperador([FromQuery] int? idEstadoGuia)
+    [Authorize(Policy = "Stocks.Eliminar")]
+    [HttpDelete("guias/{idGuia:int}/salida/despachos/{idAsignacion:int}")]
+    public async Task<IActionResult> EliminarAsignacionDespachoSalida(int idGuia, int idAsignacion)
     {
         try
         {
-            var guias = await _service.ListarGuiasOperadorAsync(idEstadoGuia);
-
-            return Ok(new Respuesta
+            var deleted = await _service.EliminarAsignacionDespachoSalidaAsync(idGuia, idAsignacion);
+            return deleted ? Ok(new Respuesta
             {
                 Exito = true,
-                Mensaje = "Listado de guías del operador obtenido correctamente.",
-                Datos = guias
+                Mensaje = "Asignación a despacho eliminada.",
+                Datos = true
+            }) : NotFound(new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se encontró la asignación."
             });
         }
         catch (NegocioException ex)
@@ -528,16 +531,17 @@ public class MovimientoStockApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception ex)
+        catch (Exception ex)
         {
             Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
-                Mensaje = "No se pudieron consultar las guías del operador."
+                Mensaje = "No se pudo eliminar la asignación."
             });
         }
     }
 
-
+  
 }

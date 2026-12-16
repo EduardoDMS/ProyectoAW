@@ -58,6 +58,7 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
             }
         }
 
+
         [Authorize(Policy = "Usuarios.Ver")]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> ObtenerPorId(int id)
@@ -98,6 +99,7 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
             
         }
 
+
         [Authorize(Policy = "Usuarios.Crear")]
         [HttpPost]
         public async Task<IActionResult> CrearUsuario([FromBody] CrearUsuarioDto request)
@@ -131,6 +133,7 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
                 });
             }
         }
+
 
         [Authorize(Policy = "Usuarios.Actualizar")]
         [HttpPut("{id:int}")]
@@ -172,6 +175,7 @@ namespace ProyectoAW.Modules.Seguridad.Usuarios.Controllers
             
             
         }
+
 
         [Authorize(Policy ="Usuarios.Eliminar")]
         [HttpDelete("eliminar-usuario/{id:int}")]

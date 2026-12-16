@@ -7,15 +7,14 @@ public interface IGuiaRepository
 {
     Task<List<Guia>> ObtenerTodosAsync();
     Task<Guia?> ObtenerPorIdAsync(int id);
+    Task<Guia?> ObtenerGuiaSalida(int id);
     Task<string?> ValidarReferenciasAsync(Guia guia);
     Task CrearAsync(Guia guia);
     Task ActualizarAsync(Guia guia);
     Task<List<Guia>> ListarGuiasTipoOperacionAsync(int idTipoOperacion);
-
     Task<Dictionary<int, int>> ContarGuiasPorEstadoAsync();
     Task<int> ContarEntradasPendientesAsync();
     Task<int> ContarSalidasPendientesAsync();
-
     Task<Dictionary<int, int>> ContarGuiasOperadorPorEstadoAsync(int idOperador);
 
     // XD
@@ -25,9 +24,7 @@ public interface IGuiaRepository
     //Listado de guías por operador y estado
     Task <List<Guia>> ListarGuiasEntradaPorOperadorAsync(int idOperador);
     Task <List<Guia>> ListarGuiasSalidaPorOperadorAsync(int idOperador);
-
     Task<ContinuacionGuiaDatos> ObtenerContinuacionGuiaAsync(int idGuia, int idOperador);
-
     Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador);
     Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador);
 
