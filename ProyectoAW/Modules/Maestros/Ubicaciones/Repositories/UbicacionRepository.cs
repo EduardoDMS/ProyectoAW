@@ -51,7 +51,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
 
         public async Task<Ubicacion?> ObtenerUbicacionPorCodigoAsync(string codigo)
         {
-            return await _context.Ubicaciones.AsNoTracking().Include(u => u.UbicacionesDespacho).FirstOrDefaultAsync(u => u.Codigo == codigo);
+            return await _context.Ubicaciones.AsNoTracking().Include(u => u.UbicacionesDespacho).Include(u => u.Almacen).FirstOrDefaultAsync(u => u.Codigo == codigo);
         }
 
         public async Task<Ubicacion?> ObtenerUbicacionPorIdAsync(int id)
@@ -69,6 +69,17 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
                     (lectura.Guia.IdEstadoGuia == EstadoGuiasIds.Pendiente || lectura.Guia.IdEstadoGuia == EstadoGuiasIds.EnProceso));
         }
 
+        public Task<List<ProyectoAW.Modules.Stocks.Entities.StockUbicacion>> ListarStockPorUbicacionAsync(int idUbicacion)
+        {
+            return _context.StockUbicacion
+                .AsNoTracking()
+                .Include(stock => stock.Producto)
+                .Where(stock => stock.IdUbicacion == idUbicacion
+                    && stock.CantidadActual > 0
+                    && stock.Producto!.Activo)
+                .OrderBy(stock => stock.Producto!.Nombre)
+                .ToListAsync();
+        }
         public async Task UbicacionEliminarAsync(Ubicacion ubicacion)
         {
             _context.Ubicaciones.Remove(ubicacion);

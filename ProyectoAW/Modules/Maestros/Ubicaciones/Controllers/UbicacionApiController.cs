@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Cors;
 using ProyectoAW.Modules.Maestros.Ubicaciones.DTOs.Requests;
@@ -22,6 +22,43 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             _service = service;
         }
 
+        //[Authorize(Policy = "Stocks.Ver")]
+        [AllowAnonymous]
+        [HttpGet("{codigo}/stock")]
+        public async Task<IActionResult> ObtenerStockPorCodigoUbicacion(string codigo)
+        {
+            try
+            {
+                var ubicacion = await _service.ObtenerDisponibilidadPorCodigoAsync(codigo);
+
+                if (ubicacion is null)
+                    return NotFound(new Respuesta
+                    {
+                        Exito = false,
+                        Mensaje = $"No se encontró una ubicación con código {codigo}."
+                    });
+
+                return Ok(new Respuesta
+                {
+                    Exito = true,
+                    Mensaje = "Stock de la ubicación obtenido correctamente.",
+                    Datos = ubicacion
+                });
+            }
+            catch (NegocioException ex)
+            {
+                return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = "Ocurrió un error inesperado."
+                });
+            }
+        }
         [Authorize(Policy = "Ubicaciones.Ver")]
         [HttpGet]
         public async Task<IActionResult> ObtenerTodos()

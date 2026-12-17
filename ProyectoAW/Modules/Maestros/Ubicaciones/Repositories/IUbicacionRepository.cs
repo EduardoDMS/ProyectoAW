@@ -1,4 +1,5 @@
-﻿using ProyectoAW.Modules.Maestros.Ubicaciones.Entities;
+using ProyectoAW.Modules.Maestros.Ubicaciones.Entities;
+using ProyectoAW.Modules.Stocks.Entities;
 
 namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
 {
@@ -13,5 +14,6 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
         Task UbicacionEliminarAsync(Ubicacion ubicacion);
         Task<bool> TieneGuiaAsignadaAsync(int idUbicacion);
         Task<Ubicacion?> ComprobarUbicacionPerteneceAlmacenAsync(string codUbicacion, int idAlmacen);
+        Task<List<StockUbicacion>> ListarStockPorUbicacionAsync(int idUbicacion);
     }
 }

@@ -126,6 +126,7 @@ public class GuiaApiController : ControllerBase
         }
     }
   
+
     //cometa
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("salida/{id:int}")]
@@ -167,6 +168,8 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
+   
+    
     [Authorize(Policy = "Guias.Crear")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] CrearGuiaDto request)

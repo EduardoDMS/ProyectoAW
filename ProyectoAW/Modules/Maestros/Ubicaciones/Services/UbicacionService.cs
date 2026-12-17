@@ -16,6 +16,33 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
             _repository = repository;
         }
 
+        public async Task<UbicacionStockDto?> ObtenerDisponibilidadPorCodigoAsync(string codigo)
+        {
+            if (string.IsNullOrWhiteSpace(codigo))
+                throw new NegocioException("Ingresa el código de la ubicación.");
+
+            var ubicacion = await _repository.ObtenerUbicacionPorCodigoAsync(codigo.Trim());
+            if (ubicacion is null)
+                return null;
+
+            var stock = await _repository.ListarStockPorUbicacionAsync(ubicacion.IdUbicacion);
+            return new UbicacionStockDto
+            {
+                IdUbicacion = ubicacion.IdUbicacion,
+                CodigoUbicacion = ubicacion.Codigo,
+                NombreUbicacion = ubicacion.Nombre ?? string.Empty,
+                Activa = ubicacion.Activo,
+                IdAlmacen = ubicacion.IdAlmacen,
+                NombreAlmacen = ubicacion.Almacen?.Nombre ?? string.Empty,
+                Productos = stock.Select(item => new ProductoEnUbicacionDto
+                {
+                    IdProducto = item.IdProducto,
+                    CodigoProducto = item.Producto!.Codigo,
+                    NombreProducto = item.Producto.Nombre,
+                    Stock = item.CantidadActual
+                }).ToList()
+            };
+        }
         public async Task<bool> ActualizarAsync(int id, ActualizarUbicacionDto dto)
         {
             var ubicacion = await _repository.ObtenerUbicacionPorIdAsync(id);

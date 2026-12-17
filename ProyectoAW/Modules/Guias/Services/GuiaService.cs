@@ -160,13 +160,9 @@ public class GuiaService : IGuiaService
 
     public async Task<GuiaDto?> ObtenerGuiaSalidaAsync(int id)
     {
-        
-
         var guia = await _repository.ObtenerGuiaSalida(id);
         if (guia is null)
             return null;
-
-
 
         var guiaDto = new GuiaDto
         {
@@ -609,8 +605,6 @@ public class GuiaService : IGuiaService
         }).ToList();
     }
         
-            
-
     public async Task<List<GuiaDto>> ListarGuiasSalidaPorOperadorAsync()
     {
         var idOpera = _currentUser.IdUsuario;
