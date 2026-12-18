@@ -388,7 +388,7 @@ function actualizarCardsProductoUbicacion() {
     });
 }
 
-// -- Cards Resumen --
+// -- Cards Verificar --
 function renderizarCardsResumenProducto(productos) {
     productosResumen = (productos || []).map(producto => {
 
@@ -635,10 +635,10 @@ async function registrarProducto() {
 
         console.log('Recepción registrada:', resultado.datos);
 
-
     } catch (error) {
         console.error('Error:', error.message);
         alert(error.message);
+
     } finally {
         boton.disabled = false;
     }
@@ -715,7 +715,6 @@ async function registrarUbicacion() {
 
         console.log('Producto ubicado:', resultado.datos);
 
-
     } catch (error) {
         console.error('Error:', error.message);
         alert(error.message);
@@ -761,7 +760,6 @@ async function finalizarRecepcion() {
 
             window.location.href = boton.dataset.url;
         }
-
 
     } catch (error) {
         console.error('Error:', error.message);
