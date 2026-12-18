@@ -280,6 +280,10 @@ function inicializarEventos() {
     })
 
     // Preparar
+    document.getElementById('txtCodigoUbicacionOrigen').addEventListener('blur', () =>
+        validarUbicacion()
+    );
+
     document.getElementById('txtCodigoProducto').addEventListener('blur', () =>
         validarProducto('txtCodigoProducto', 'txtNombreProducto', 'txtUnidadMedida')
     );
@@ -306,7 +310,33 @@ function siguientePaso(numero) {
 
 // VALIDACIONES
 async function validarUbicacion() {
+    const idGuia = document.getElementById('txtIdGuia').value;
+    const codigo = document.getElementById('txtCodigoUbicacionOrigen').value.trim();
 
+    console.log(`idGuia: ${idGuia}, codUbicacion: ${codigo}`);
+
+    if (!codigo) return;
+
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/api/guias/VerificarUbicacionEnGuia/${idGuia}/${encodeURIComponent(codigo)}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+            throw new Error(resultado.mensaje || 'Error al validad código de ubicacion')
+        }
+
+        if (resultado.exito) {
+            console.log(resultado.mensaje);
+        }
+    } catch (error) {
+        console.error('Error: ', error.message);
+    }
 }
 
 async function validarProducto(idCodigo, idNombre, idUnidad) {

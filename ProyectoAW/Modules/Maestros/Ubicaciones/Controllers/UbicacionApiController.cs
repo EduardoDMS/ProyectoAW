@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Cors;
 using ProyectoAW.Modules.Maestros.Ubicaciones.DTOs.Requests;
@@ -22,6 +22,45 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             _service = service;
         }
 
+        //[Authorize(Policy = "Stocks.Ver")]
+        [AllowAnonymous]
+        [HttpGet("{codigo}/stock")]
+        public async Task<IActionResult> ObtenerStockPorCodigoUbicacion(string codigo)
+        {
+            try
+            {
+                var ubicacion = await _service.ObtenerDisponibilidadPorCodigoAsync(codigo);
+
+                if (ubicacion is null)
+                    return NotFound(new Respuesta
+                    {
+                        Exito = false,
+                        Mensaje = $"No se encontró una ubicación con código {codigo}."
+                    });
+
+                return Ok(new Respuesta
+                {
+                    Exito = true,
+                    Mensaje = "Stock de la ubicación obtenido correctamente.",
+                    Datos = ubicacion
+                });
+            }
+            catch (NegocioException ex)
+            {
+                return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.ToString());
+                return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
+                {
+                    Exito = false,
+                    Mensaje = "Ocurrió un error inesperado."
+                });
+            }
+        }
+       
+        
         [Authorize(Policy = "Ubicaciones.Ver")]
         [HttpGet]
         public async Task<IActionResult> ObtenerTodos()
@@ -56,6 +95,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             }
         }
 
+
         [Authorize(Policy = "Ubicaciones.Ver")]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> ObtenerPorId(int id)
@@ -89,6 +129,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                 });
             }
         }
+
 
         [AllowAnonymous]
         [HttpGet("comprobar-ubicacion/{codUbicacion}/almacen/{idAlmacen}")]
@@ -134,6 +175,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             }
         }
 
+
         [Authorize(Policy = "Ubicaciones.Crear")]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] CrearUbicacionDto request)
@@ -171,6 +213,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             }
         }
 
+
         [Authorize(Policy = "Ubicaciones.Actualizar")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Actualizar(int id, [FromBody] ActualizarUbicacionDto request)
@@ -206,6 +249,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                 });
             }
         }
+
 
         [Authorize(Policy = "Ubicaciones.Actualizar")]
         [HttpPatch("{id:int}/estado")]
@@ -244,6 +288,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
 
         }
 
+
         [Authorize(Policy = "Ubicaciones.Eliminar")]
         [HttpDelete]
         public async Task<IActionResult> Eliminar(int idUbicaciones)
@@ -276,6 +321,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                 });
             }
         }
+
 
     }
 }

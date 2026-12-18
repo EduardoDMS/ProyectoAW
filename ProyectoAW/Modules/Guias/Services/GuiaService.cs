@@ -160,13 +160,9 @@ public class GuiaService : IGuiaService
 
     public async Task<GuiaDto?> ObtenerGuiaSalidaAsync(int id)
     {
-        
-
         var guia = await _repository.ObtenerGuiaSalida(id);
         if (guia is null)
             return null;
-
-
 
         var guiaDto = new GuiaDto
         {
@@ -609,8 +605,6 @@ public class GuiaService : IGuiaService
         }).ToList();
     }
         
-            
-
     public async Task<List<GuiaDto>> ListarGuiasSalidaPorOperadorAsync()
     {
         var idOpera = _currentUser.IdUsuario;
@@ -736,6 +730,60 @@ public class GuiaService : IGuiaService
         var idOperador = _currentUser.IdUsuario;
         return await _repository.ObtenerContinuacionGuiaAsync(idGuia, idOperador);
     }
+
+    public async Task<List<GuiaDto>> ListarUltimas10GuiasExcedidas()
+    {
+        var guias = await _repository.ListarLasUltimas10GuiasPasadas();
+        return guias.Select(guia => new GuiaDto
+        {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
+            IdGuia = guia.IdGuia,
+            NumeroGuia = guia.NumeroGuia,
+            IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
+            TipoOperacion = guia.TipoOperacion.Nombre,
+            IdMotivoGuia = guia.IdMotivoGuia,
+            IdGuiaRelacionada = guia.IdGuiaRelacionada,
+            Motivo = guia.Motivo?.NombreMotivo ?? string.Empty,
+            Estado = guia.Estado.Nombre,
+            IdProveedor = guia.IdProveedor,
+            Proveedor = guia.Proveedor?.RazonSocial,
+            IdCliente = guia.IdCliente,
+            Cliente = guia.Cliente?.RazonSocial,
+            IdAlmacenOrigen = guia.IdAlmacenOrigen,
+            AlmacenOrigen = guia.AlmacenOrigen?.Nombre,
+            IdAlmacenDestino = guia.IdAlmacenDestino,
+            AlmacenDestino = guia.AlmacenDestino?.Nombre,
+            FechaProgramada = guia.FechaProgramada,
+            TipoDocumentoReferencia = guia.TipoDocumentoReferencia,
+            NumeroDocumentoReferencia = guia.NumeroDocumentoReferencia,
+            Observacion = guia.Observacion,
+            Detalles = guia.Detalles.Select(detalle => new DetalleGuiaDto
+            {
+                IdProducto = detalle.IdProducto,
+                Producto = detalle.Producto.Nombre,
+                CodProducto = detalle.Producto.Codigo,
+                Cantidad = detalle.Cantidad
+            }).ToList()
+        }).ToList();
+    }
+
+    public async Task<bool> ValidarUbicacionSalidaAsync(int idGuia, string codigoUbicacion)
+    {
+        if (string.IsNullOrWhiteSpace(codigoUbicacion))
+            throw new NegocioException("Debe ingresar o escanear un codigo de ubicacion");
+
+        var guiaSalida = await ObtenerGuiaSalidaAsync(idGuia);
+        var codigoNormalizado = codigoUbicacion.Trim().ToUpper();
+
+        return guiaSalida.Detalles
+                                .SelectMany(d => d.UbicacionesAlmacen)
+                                .Any(u => string.Equals(u.CodigoUbicacion?.Trim(), codigoNormalizado, StringComparison.OrdinalIgnoreCase)
+                                        && u.Cantidad > 0);
+
+    }
+
 
 
     #region Metodos de validacion
@@ -903,6 +951,8 @@ public class GuiaService : IGuiaService
 
     private static string NombreCompleto(Usuario? usuario) =>
         usuario is null ? string.Empty : $"{usuario.Nombre} {usuario.Apellido}".Trim();
+
+ 
 
 
 

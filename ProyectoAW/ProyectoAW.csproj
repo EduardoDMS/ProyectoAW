@@ -34,11 +34,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Modules\Dashboard\Dtos\Request\" />
     <Folder Include="Modules\Guias\DTOs\Requests\" />
     <Folder Include="Modules\Guias\Services\" />
     <Folder Include="Modules\Maestros\Almacenes\Controllers\" />
     <Folder Include="Modules\Maestros\Almacenes\DTOs\Requests\" />
-    <Folder Include="Modules\Maestros\Almacenes\DTOs\Responses\" />
     <Folder Include="Modules\Maestros\Almacenes\Entities\" />
     <Folder Include="Modules\Maestros\Almacenes\Services\" />
     <Folder Include="Modules\Maestros\Almacenes\Repositories\" />
