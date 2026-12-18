@@ -15,5 +15,7 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Repositories
         Task ActualizarAsync(Almacen almacen);
         Task EliminarAlmacenAsync(Almacen almacen);
         Task<bool> TieneUbicacionesAsociadasAsync (int idAlmacen);
+
+      // Task<Almacen?> ListarValoresDeUnAlmacen(int idAlmacen);
     }
 }

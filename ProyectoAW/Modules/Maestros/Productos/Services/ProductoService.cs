@@ -194,7 +194,7 @@ public class ProductoService : IProductoService
             Lote = p.Lote,
             Serie = p.Serie,
             NombreCategoria = p.Categoria?.Nombre ?? string.Empty,
-            NombreUnidadMedida = p.Categoria?.Nombre ?? string.Empty,
+            NombreUnidadMedida = p.UnidadMedida?.Nombre ?? string.Empty,
             StockActual = p.StockAlmacen?.Sum(s => s.StockActual) ?? 0,
             StockComprometido = p.StockAlmacen?.Sum(s => s.StockComprometido) ?? 0,
             StockDisponible = p.StockAlmacen?.Sum(s => s.StockDisponible) ?? 0

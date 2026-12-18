@@ -59,6 +59,8 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                 });
             }
         }
+       
+        
         [Authorize(Policy = "Ubicaciones.Ver")]
         [HttpGet]
         public async Task<IActionResult> ObtenerTodos()
@@ -93,6 +95,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             }
         }
 
+
         [Authorize(Policy = "Ubicaciones.Ver")]
         [HttpGet("{id:int}")]
         public async Task<IActionResult> ObtenerPorId(int id)
@@ -126,6 +129,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                 });
             }
         }
+
 
         [AllowAnonymous]
         [HttpGet("comprobar-ubicacion/{codUbicacion}/almacen/{idAlmacen}")]
@@ -171,6 +175,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             }
         }
 
+
         [Authorize(Policy = "Ubicaciones.Crear")]
         [HttpPost]
         public async Task<IActionResult> Crear([FromBody] CrearUbicacionDto request)
@@ -208,6 +213,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             }
         }
 
+
         [Authorize(Policy = "Ubicaciones.Actualizar")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> Actualizar(int id, [FromBody] ActualizarUbicacionDto request)
@@ -243,6 +249,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                 });
             }
         }
+
 
         [Authorize(Policy = "Ubicaciones.Actualizar")]
         [HttpPatch("{id:int}/estado")]
@@ -281,6 +288,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
 
         }
 
+
         [Authorize(Policy = "Ubicaciones.Eliminar")]
         [HttpDelete]
         public async Task<IActionResult> Eliminar(int idUbicaciones)
@@ -313,6 +321,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                 });
             }
         }
+
 
     }
 }
