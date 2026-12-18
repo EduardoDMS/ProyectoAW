@@ -30,6 +30,13 @@ public class GuiaRepository : IGuiaRepository
             .FirstOrDefaultAsync(guia => guia.IdGuia == id);
     }
 
+    public async Task<Guia?> ObtenerGuiaSalida(int id)
+    {
+        return await ConsultaGuias()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(guia => guia.IdGuia == id
+                && guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida);
+    }
     public async Task<string?> ValidarReferenciasAsync(Guia guia)
     {
         if (!await _context.Usuarios.AnyAsync(usuario => usuario.IdUsuario == guia.IdUsuarioRegistro))

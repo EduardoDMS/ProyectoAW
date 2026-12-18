@@ -16,4 +16,5 @@ public interface IProductoService
     Task EliminarProductoAsync(int id);
 
     Task<List<ProductoAlmacenDto>> ListarPorAlmacenAsync(int idAlmacen);
+    Task<ProductoDisponibilidadDto?> ObtenerDisponibilidadPorCodigoAsync(string codigo);
 }

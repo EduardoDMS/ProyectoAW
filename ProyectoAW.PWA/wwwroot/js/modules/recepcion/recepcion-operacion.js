@@ -388,7 +388,7 @@ function actualizarCardsProductoUbicacion() {
     });
 }
 
-// -- Cards Resumen --
+// -- Cards Verificar --
 function renderizarCardsResumenProducto(productos) {
     productosResumen = (productos || []).map(producto => {
 

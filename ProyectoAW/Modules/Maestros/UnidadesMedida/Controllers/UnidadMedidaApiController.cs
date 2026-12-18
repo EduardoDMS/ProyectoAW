@@ -43,8 +43,10 @@ public class UnidadMedidaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Mensaje = "Ocurrio un error al intentar obtener todas las unidades de medida"
@@ -74,8 +76,10 @@ public class UnidadMedidaApiController : ControllerBase
                 Exito = false
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Mensaje = "Problema en el servidor , intentelos nuevamente "
@@ -108,8 +112,10 @@ public class UnidadMedidaApiController : ControllerBase
                 Exito = false
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Mensaje = "No se pudo crear la unidad de medida",
@@ -146,6 +152,8 @@ public class UnidadMedidaApiController : ControllerBase
         }
         catch (Exception e)
         {
+            Console.WriteLine(e.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -180,8 +188,10 @@ public class UnidadMedidaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch(Exception)
+        catch(Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,
@@ -211,8 +221,10 @@ public class UnidadMedidaApiController : ControllerBase
                 Mensaje = ex.Message
             });
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            Console.WriteLine(ex.ToString());
+
             return StatusCode(500, new Respuesta
             {
                 Exito = false,

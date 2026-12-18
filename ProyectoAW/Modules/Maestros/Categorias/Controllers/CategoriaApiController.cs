@@ -40,8 +40,10 @@ namespace ProyectoAW.Modules.Maestros.Categorias.Controllers
                     Exito = false
                 });
             }
-            catch(Exception)
+            catch(Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error al obtener las categorías.",
@@ -72,8 +74,10 @@ namespace ProyectoAW.Modules.Maestros.Categorias.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error al obtener la categoría.",
@@ -108,8 +112,10 @@ namespace ProyectoAW.Modules.Maestros.Categorias.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error al crear la categoría.",
@@ -142,8 +148,10 @@ namespace ProyectoAW.Modules.Maestros.Categorias.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error al actualizar la categoría.",
@@ -178,8 +186,10 @@ namespace ProyectoAW.Modules.Maestros.Categorias.Controllers
                     Exito = false
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Mensaje = "Ocurrió un error al cambiar el estado de la categoría.",
@@ -209,8 +219,10 @@ namespace ProyectoAW.Modules.Maestros.Categorias.Controllers
                     Mensaje = ex.Message
                 });
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                Console.WriteLine(ex.ToString());
+
                 return StatusCode(500, new Respuesta
                 {
                     Exito = false,

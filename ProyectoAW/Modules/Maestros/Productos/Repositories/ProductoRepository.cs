@@ -86,4 +86,29 @@ public class ProductoRepository : IProductoRepository
                                           .OrderBy(p => p.Nombre)
                                           .ToListAsync();
     }
+    public Task<List<ProyectoAW.Modules.Stocks.Entities.StockUbicacion>> ListarStockPorProductoAsync(int idProducto)
+    {
+        return _context.StockUbicacion
+            .AsNoTracking()
+            .Include(stock => stock.Ubicacion!)
+                .ThenInclude(ubicacion => ubicacion.Almacen)
+            .Where(stock => stock.IdProducto == idProducto
+                && stock.CantidadActual > 0
+                && stock.Ubicacion!.Activo
+                && stock.Ubicacion.Almacen!.Activo)
+            .OrderBy(stock => stock.Ubicacion!.Almacen!.Nombre)
+            .ThenBy(stock => stock.Ubicacion!.Codigo)
+            .ToListAsync();
+    }
+    public Task<List<ProyectoAW.Modules.Stocks.Entities.StockAlmacen>> ListarStockAlmacenPorProductoAsync(int idProducto)
+    {
+        return _context.StockAlmacen
+            .AsNoTracking()
+            .Include(stock => stock.Almacen)
+            .Where(stock => stock.IdProducto == idProducto
+                && stock.StockDisponible > 0
+                && stock.Almacen!.Activo)
+            .OrderBy(stock => stock.Almacen!.Nombre)
+            .ToListAsync();
+    }
 }

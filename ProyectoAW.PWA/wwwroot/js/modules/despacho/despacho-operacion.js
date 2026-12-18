@@ -3,6 +3,7 @@ const botonesPasos = document.querySelectorAll('.step-btn');
 const contenidosPasos = document.querySelectorAll('.step-content');
 
 // TEMPORAL
+let productosGuia = [];
 
 
 // INICIALIZACION
@@ -25,7 +26,7 @@ async function cargarGuiaDetalle(idGuia) {
         const token = localStorage.getItem('token');
 
         // SERÁ OTRO ENDPOINT
-        const response = await fetch(`${API_BASE_URL}/api/guias/${idGuia}`, {
+        const response = await fetch(`${API_BASE_URL}/api/guias/salida/${idGuia}`, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }
@@ -45,6 +46,9 @@ async function cargarGuiaDetalle(idGuia) {
         document.getElementById('txtNumeroGuia').textContent = guia.numeroGuia;
 
         renderizarGuia(guia);
+
+
+        renderizarCardsProductoPreparacion(guia.detalles);
 
     } catch(error) {
         console.error('Error: ', error.message);
@@ -73,7 +77,7 @@ function renderizarGuia(guia) {
     mostrarCampo('divCliente', 'txtCliente', guia.cliente);
     mostrarCampo('divAlmacenOrigen', 'txtAlmacenOrigen', guia.almacenOrigen);
 
-    //renderizarProductos(guia.detalles);
+    renderizarProductos(guia.detalles);
 }
 
 function renderizarProductos(detalles) {
@@ -96,26 +100,54 @@ function renderizarProductos(detalles) {
     detalles.forEach(detalle => {
         const fila = document.createElement('tr');
 
+        // Producto
         const tdProducto = document.createElement('td');
-        const tdCantidad = document.createElement('td');
-        const tdUbicacion = document.createElement('td');
 
         const pProducto = document.createElement('p');
         pProducto.className = 'mb-0 fw-normal fs-4';
+        pProducto.textContent = `${detalle.codProducto} / ${detalle.producto}`;
+
+        tdProducto.appendChild(pProducto);
+
+        // Cantidad
+        const tdCantidad = document.createElement('td');
 
         const pCantidad = document.createElement('p');
         pCantidad.className = 'mb-0 fw-normal fs-4 text-center';
-
-        const pUbicacion = document.createElement('p');
-        pUbicacion.className = 'mb-0 fw-normal fs-4 text-center';
-
-        pProducto.textContent = `${detalle.codProducto} / ${detalle.producto}`;
         pCantidad.textContent = detalle.cantidad;
-        //pUbicacion
 
-        tdProducto.appendChild(pProducto);
         tdCantidad.appendChild(pCantidad);
-        tdUbicacion.appendChild(pUbicacion);
+
+        // Ubicaciones
+        const tdUbicacion = document.createElement('td');
+
+        const ubicaciones = detalle.ubicacionesAlmacen || [];
+
+        if (ubicaciones.length > 0) {
+
+            ubicaciones.forEach(ubicacion => {
+                const divUbicacion = document.createElement('div');
+                divUbicacion.className = 'd-flex align-items-center justify-content-between gap-2 mb-1';
+
+                const spanCodigo = document.createElement('span');
+                //spanCodigo.className = 'badge bg-light-primary text-primary';
+                spanCodigo.className = 'mb-0 fw-normal fs-4 text-center';
+                spanCodigo.textContent = ubicacion.codigoUbicacion;
+
+                const spanCantidad = document.createElement('span');
+                spanCantidad.className = 'fs-3 text-muted';
+                spanCantidad.textContent = `Cant. ${ubicacion.cantidad}`;
+
+                divUbicacion.appendChild(spanCodigo);
+                //divUbicacion.appendChild(spanCantidad);
+
+                tdUbicacion.appendChild(divUbicacion);
+            });
+
+        } else {
+            tdUbicacion.textContent = 'Sin ubicaciones asignadas';
+            tdUbicacion.className = 'text-muted';
+        }
 
         fila.appendChild(tdProducto);
         fila.appendChild(tdCantidad);
@@ -151,6 +183,93 @@ function formatearFecha(fecha) {
     });
 }
 
+// -- Cards Preparacion --
+function renderizarCardsProductoPreparacion(detalles, avance=null) {
+    productosGuia = (detalles || []).map(detalle => {
+        const productoPreparado = avance?.find(
+            p => p.idProducto === detalle.idProducto
+        );
+
+        return {
+            ...detalle,
+            cantidadPreparada: productoPreparado
+                ? Number(productoPreparado.cantidadRegistrada)
+                :0
+        };
+    });
+
+    console.log(productosGuia);
+    actualizarCardsProductoPreparacion();
+}
+
+function actualizarCardsProductoPreparacion() {
+    const contenedor = document.getElementById('contenedorProductosGuia');
+    contenedor.innerHTML = '';
+
+    if (productosGuia.length === 0) {
+        contenedor.innerHTML = `
+            <div class="col-12 text-center py-4">
+                <p class="text-muted mb-0">
+                    No hay productos registrados en esta guía
+                </p>
+            </div>
+        `;
+        return;
+    }
+
+    productosGuia.forEach(detalle => {
+        const cantidadSolicitada = Number(detalle.cantidad);
+        const cantidadPreparada = detalle.cantidadPreparada;
+
+        const porcentaje = cantidadSolicitada > 0 ? Math.min((cantidadPreparada / cantidadSolicitada) * 100, 100).toFixed(2) : 0;
+
+        console.log(cantidadPreparada, cantidadSolicitada, porcentaje);
+
+        const card = `     
+            <div class="col-12 d-flex align-items-stretch">
+                <div class="card w-100 mb-3">
+                    <div class="p-3">
+
+                        <!-- Producto -->
+                        <div class="d-flex justify-content-between">
+                            <h4 class="card-title mb-1">
+                                ${detalle.codProducto} / ${detalle.producto}
+                            </h4>
+                            <button class="btn btn-sm btn-danger">
+                                <i class="ti ti-trash fs-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Contador -->
+                        <p class="card-subtitle mb-3">
+                            ${cantidadPreparada} / ${cantidadSolicitada} registrados
+                        </p>
+
+                        <!-- Barra progreso -->
+                        <div class="progress" style="height: 10px">
+                            <div 
+                                class="progress-bar text-bg-success" 
+                                style="width: ${porcentaje}%" 
+                                role="progressbar"
+                                aria-valuenow="${porcentaje}"
+                                aria-valuemin="0"
+                                aria-valuemax="100">
+                                ${porcentaje}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        contenedor.insertAdjacentHTML('beforeend', card);
+    });
+}
+// -- Cards Zona despacho --
+
+// -- Cards Verificar --
+
+
 // EVENTOS
 function inicializarEventos() {
     // Pasos
@@ -159,6 +278,17 @@ function inicializarEventos() {
             siguientePaso(Number(btn.dataset.step));
         })
     })
+
+    // Preparar
+    document.getElementById('txtCodigoProducto').addEventListener('blur', () =>
+        validarProducto('txtCodigoProducto', 'txtNombreProducto', 'txtUnidadMedida')
+    );
+
+
+    // Zona despacho
+
+
+    // Verificar
 }
 
 function siguientePaso(numero) {
@@ -175,3 +305,49 @@ function siguientePaso(numero) {
 }
 
 // VALIDACIONES
+async function validarUbicacion() {
+
+}
+
+async function validarProducto(idCodigo, idNombre, idUnidad) {
+    const idGuia = document.getElementById('txtIdGuia').value;
+    const codigoInput = document.getElementById(idCodigo);
+    const nombre = document.getElementById(idNombre);
+    const unidad = document.getElementById(idUnidad);
+
+    const codigo = codigoInput.value.trim();
+
+    console.log(`idGuia: ${idGuia}, codProducto: ${codigo}`);
+
+    nombre.value = '';
+    unidad.value = '';
+
+    if (!codigo) return;
+
+    try {
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/api/ProductoApi/VerificarProductoEnGuia/${idGuia}/${encodeURIComponent(codigo)}`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+            throw new Error(resultado.mensaje || 'Error al validad código de producto')
+        }
+
+        if (resultado.exito) {
+            const producto = resultado.datos;
+
+            console.log(producto);
+            console.log(resultado.mensaje);
+
+            nombre.value = producto.nombre;
+            unidad.value = producto.codigoUniMedida;
+        }
+    } catch (error) {
+        console.error('Error: ', error.message);
+    }
+}
