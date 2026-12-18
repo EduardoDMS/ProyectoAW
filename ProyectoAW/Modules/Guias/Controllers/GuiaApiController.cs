@@ -58,6 +58,41 @@ public class GuiaApiController : ControllerBase
 
 
     [Authorize(Policy = "Guias.Ver")]
+    [HttpGet("guias-vencidas")]
+    public async Task<IActionResult> ListarGuiasPasadas()
+    {
+        try
+        {
+            var lista = await _service.ListarUltimas10GuiasExcedidas();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Se listo las guias vencidas",
+                Datos = lista
+            });
+        }
+        catch(NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno del servidor",
+            });
+
+        }
+    }
+
+
+    [Authorize(Policy = "Guias.Ver")]
     [HttpGet("tipo-operacion/{idTipoOperacionGuia:int}")]
     public async Task<IActionResult> ListarPorOperacion(int idTipoOperacionGuia)
     {
@@ -126,6 +161,7 @@ public class GuiaApiController : ControllerBase
         }
     }
   
+
     //cometa
     [Authorize(Policy = "Guias.Ver")]
     [HttpGet("salida/{id:int}")]
@@ -167,6 +203,43 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
+
+    [Authorize]
+    [HttpGet("VerificarUbicacionEnGuia/{idGuia:int}/{codigo}")]
+    public async Task<IActionResult> ComprobarUbicacionOrigen(int idGuia, string codigo)
+    {
+        try
+        {
+            var esValida = await _service.ValidarUbicacionSalidaAsync(idGuia, codigo);
+            return Ok(new Respuesta
+            {
+                Exito = esValida,
+                Mensaje = esValida
+                    ? "Ubicación válida."
+                    : "La ubicación no es válida o no tiene stock para esta guía."
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta 
+            { 
+                Exito = false,
+                Mensaje = ex.Message 
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            
+            return StatusCode(500, new Respuesta 
+            { 
+                Exito = false,
+                Mensaje = "Ocurrió un error inesperado." 
+            });
+        }
+    }
+
+
     [Authorize(Policy = "Guias.Crear")]
     [HttpPost]
     public async Task<IActionResult> Crear([FromBody] CrearGuiaDto request)

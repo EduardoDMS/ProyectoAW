@@ -42,6 +42,9 @@ using ProyectoAW.Modules.Seguridad.Roles.Services;
 using ProyectoAW.Modules.Seguridad.Perfiles.Repositories;
 using ProyectoAW.Modules.Seguridad.Perfiles.Services;
 using ProyectoAW.Modules.Seguridad.Perfiles.Entites;
+//
+using ProyectoAW.Modules.Dashboard.Services;
+using ProyectoAW.Modules.Dashboard.Repositories;
 //Security(ni se por que lo pongo)
 using ProyectoAW.Modules.Seguridad.Security_Session.Permisos.HttpAuth;
 using ProyectoAW.Modules.Seguridad.Security_Session.Repositories;
@@ -146,6 +149,9 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<ITipoComportamientosRepository, TipoComportamientosRepository>();
 builder.Services.AddScoped<ITipoComportamientoService, TipoComportamientoService>();
+builder.Services.AddScoped<IDashboardService, DashboardService>();
+builder.Services.AddScoped<IDashboardRepository, DashboardRepository>();
+
 
 builder.Services.AddScoped<ValidacionesBase>();
 builder.Services.AddScoped<ValidacionesGuia>();

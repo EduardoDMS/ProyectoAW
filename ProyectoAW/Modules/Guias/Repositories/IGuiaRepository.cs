@@ -28,4 +28,6 @@ public interface IGuiaRepository
     Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador);
     Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador);
 
+    Task<List<Guia>> ListarLasUltimas10GuiasPasadas();
+
 }

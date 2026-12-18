@@ -135,5 +135,12 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Repositories
         {
             return await _context.Almacenes.FirstOrDefaultAsync(almacen => almacen.IdAlmacen == id);
         }
+
+        //public async Task<Almacen?> ListarValoresDeUnAlmacen(int idAlmacen)
+        //{
+        //    return await _context.Almacenes.AsNoTracking()
+        //                                   .Include(m => m.MovimientoStock)
+        //                                   .Include(m => m.)
+        //}
     }
 }

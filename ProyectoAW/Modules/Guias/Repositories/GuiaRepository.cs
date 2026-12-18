@@ -175,6 +175,19 @@ public class GuiaRepository : IGuiaRepository
         return await ConsultaGuias().AsNoTracking().Where(g => idOperador == g.IdUsuarioOperador && g.IdEstadoGuia == EstadoGuiasIds.Atendida).ToListAsync();
     }
 
+    public async Task<List<Guia>> ListarLasUltimas10GuiasPasadas()
+    {
+        string ahora = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"); // pues como no es un date tuve q orientarlo a un string 
+
+        return await ConsultaGuias()
+                            .AsNoTracking() // se filtra por fecha
+                            .Where(g => g.Estado.IdEstadoGuia == EstadoGuiasIds.Pendiente
+                                        && g.FechaProgramada != null 
+                                        && g.FechaProgramada.CompareTo(ahora) < 0) 
+                            .OrderByDescending(g => g.FechaProgramada)//primero las recientes
+                            .Take(10)//aca es el top 10
+                            .ToListAsync();
+    }
 
     #region Metodos_Privados
     // en vez de colocar todo en la funcion de repo mejor lo corte en metodos privados :v
