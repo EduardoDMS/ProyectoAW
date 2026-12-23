@@ -26,18 +26,12 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Services
             var codigo = dto.Codigo.Trim();
             await ValidarCodigoUnicoAsync(id, codigo);
 
-            var ubicacionesSeleccionadas = (dto.IdUbicacionesDespacho ?? [])
-                .Distinct()
-                .ToArray();
-            await ValidarUbicacionesDespachoAsync(id, ubicacionesSeleccionadas.ToHashSet());
-
             almacen.Codigo = codigo;
             almacen.Nombre = dto.Nombre?.Trim();
             almacen.Activo = dto.Activo;
             almacen.FchModificacion = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
 
-            await _repository.ActualizarAlmacenYUbicacionesDespachoAsync(
-                almacen, ubicacionesSeleccionadas);
+            await _repository.ActualizarAlmacenAsync(almacen);
             return true;
         }
 
@@ -61,8 +55,6 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Services
        
         public async Task<AlmacenDTO> CrearAlmacenAsync(CrearAlmacenDto dto)
         {
-            if (dto.IdUbicacionesDespacho?.Count > 0)
-                throw new NegocioException("Primero crea el almacén y sus ubicaciones; después podrás asignar las ubicaciones de despacho al editarlo.");
             var codigo = dto.Codigo.Trim();
             var almacenExistente = await _repository.ObtenerAlmacenPorCodigoAsync(codigo);
 
@@ -85,8 +77,7 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Services
                 Codigo = almacen.Codigo,
                 Nombre = almacen.Nombre,
                 Activo = almacen.Activo,
-                FchRegistro = almacen.FchRegistro,
-                IdUbicacionesDespacho = []
+                FchRegistro = almacen.FchRegistro
             };
 
         }
@@ -115,8 +106,7 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Services
                 Codigo = a.Codigo,
                 Nombre = a.Nombre,
                 Activo = a.Activo,
-                FchRegistro = a.FchRegistro,
-                IdUbicacionesDespacho = a.UbicacionesDespacho.Select(u => u.IdUbicacion).ToList()
+                FchRegistro = a.FchRegistro
             }).ToList();
         }
 
@@ -133,8 +123,7 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Services
                 Codigo = almacen.Codigo,
                 Nombre = almacen.Nombre,
                 Activo = almacen.Activo,
-                FchRegistro = almacen.FchRegistro,
-                IdUbicacionesDespacho = almacen.UbicacionesDespacho.Select(u => u.IdUbicacion).ToList()
+                FchRegistro = almacen.FchRegistro
             };
         }
 
@@ -151,8 +140,7 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Services
                  Codigo = almacen.Codigo,
                  Nombre = almacen.Nombre,
                  Activo = almacen.Activo,
-                 FchRegistro = almacen.FchRegistro,
-                 IdUbicacionesDespacho = almacen.UbicacionesDespacho.Select(u => u.IdUbicacion).ToList()
+                 FchRegistro = almacen.FchRegistro
              };
         }
 
@@ -161,14 +149,6 @@ namespace ProyectoAW.Modules.Maestros.Almacenes.Services
             var almacenExistente = await _repository.ObtenerAlmacenPorCodigoAsync(codigo);
             if (almacenExistente is not null && almacenExistente.IdAlmacen != idAlmacen)
                 throw new NegocioException("El código del almacén ya existe.");
-        }
-
-        private async Task ValidarUbicacionesDespachoAsync( int idAlmacen, IReadOnlySet<int> idsSeleccionados)
-        {
-            var idsValidos = await _repository.ListarUbicacionesDelAlmacenAsync(
-                idAlmacen, idsSeleccionados);
-            if (idsSeleccionados.Except(idsValidos).Any())
-                throw new NegocioException("Selecciona únicamente ubicaciones pertenecientes a este almacén.");
         }
 
     }

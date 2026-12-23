@@ -90,14 +90,15 @@ public class MovimientoStockApiController : ControllerBase
     }
 
 
+    //oBTENERrESUMENSALIDA / colocar el campo de Ubicados agregar
     [Authorize(Policy = "Stocks.Ver")]
     [HttpGet("guias/{idGuia:int}/salida/resumen")]
     public async Task<IActionResult> ObtenerResumenSalida(int idGuia)
-    {
+    {//ubicado
         try
         {
             return Ok(new Respuesta
-            {
+            {   
                 Exito = true,
                 Mensaje = "Resumen de salida obtenido.",
                 Datos = await _service.ObtenerResumenSalidaAsync(idGuia)
@@ -224,6 +225,44 @@ public class MovimientoStockApiController : ControllerBase
                 Exito = false,
                 Mensaje = "No se pudo preparar el producto de salida." 
             }); 
+        }
+    }
+
+
+    [AllowAnonymous]
+    [HttpGet("guias/{idGuia:int}/salida/despachos/validar/{codigo}")]
+    public async Task<IActionResult> ValidarUbicacionDespachoSalida(int idGuia, string codigo)
+    {
+        try
+        {
+            var idUbicacion = await _service.ValidarUbicacionDespachoSalidaAsync(idGuia, codigo);
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Ubicación de despacho válida.",
+                Datos = new 
+                { 
+                    IdUbicacion = idUbicacion,
+                    Codigo = codigo.Trim() 
+                }
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta 
+            { 
+                Exito = false,
+                Mensaje = ex.Message 
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo validar la ubicación de despacho, ERROR contactese con dms"
+            });
         }
     }
 

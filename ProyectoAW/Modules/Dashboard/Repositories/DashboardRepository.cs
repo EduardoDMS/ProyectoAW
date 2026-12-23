@@ -25,7 +25,7 @@ namespace ProyectoAW.Modules.Dashboard.Repositories
                                      {
                                          IdAlmacen = a.IdAlmacen,
                                          Codigo = a.Codigo,
-                                         Nombre = a.Nombre
+                                         Nombre = a.Nombre ?? string.Empty
                                      }).ToListAsync();
         }
 
@@ -37,7 +37,7 @@ namespace ProyectoAW.Modules.Dashboard.Repositories
                                      {
                                          IdAlmacen = a.IdAlmacen,
                                          Codigo = a.Codigo,
-                                         Nombre = a.Nombre
+                                         Nombre = a.Nombre ?? string.Empty
                                      }).FirstOrDefaultAsync();
         }
 

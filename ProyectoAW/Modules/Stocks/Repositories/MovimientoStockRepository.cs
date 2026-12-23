@@ -66,9 +66,7 @@ namespace ProyectoAW.Modules.Stocks.Repositories
                            .AnyAsync(ubicacion =>
                                      ubicacion.IdAlmacen == idAlmacen &&
                                      ubicacion.Activo &&
-                                     _context.UbicacionesDespacho.Any(despacho =>
-                                                                      despacho.IdAlmacen == idAlmacen &&
-                                                                      despacho.IdUbicacion == ubicacion.IdUbicacion));
+                                     ubicacion.EsUbicacionDespacho);
 
         }
     }

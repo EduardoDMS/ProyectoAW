@@ -20,6 +20,9 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Entities
             builder.Property(u => u.Activo)
                    .IsRequired();
 
+            builder.Property(u => u.EsUbicacionDespacho)
+                   .HasDefaultValue(false);
+
 
             builder.Property(u => u.FchRegistro)
                    .IsRequired()
