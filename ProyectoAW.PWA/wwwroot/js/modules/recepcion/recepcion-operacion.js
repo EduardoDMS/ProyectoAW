@@ -321,6 +321,7 @@ function renderizarCardsProductoUbicacion(detalles) {
         cantidadUbicada: Number(detalle.cantidadUbicada) || 0
     }));
 
+    console.log(productosUbicacion);
     actualizarCardsProductoUbicacion();
 }
 
