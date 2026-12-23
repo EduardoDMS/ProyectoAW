@@ -25,6 +25,7 @@ public interface IGuiaRepository
     Task <List<Guia>> ListarGuiasEntradaPorOperadorAsync(int idOperador);
     Task <List<Guia>> ListarGuiasSalidaPorOperadorAsync(int idOperador);
     Task<ContinuacionGuiaDatos> ObtenerContinuacionGuiaAsync(int idGuia, int idOperador);
+    Task<ContinuacionSalidaDatos> ObtenerContinuacionSalidaAsync(int idGuia, int idOperador);
     Task<List<Guia>> ListarGuiasEnProcesoPorOperadorAsync(int idOperador);
     Task<List<Guia>> ListarGuiasFinalizadasPorOperadorAsync(int idOperador);
 

@@ -61,9 +61,14 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
                 throw new NegocioException($"Ya existe una ubicación con el código '{codigo}'.");
             }
 
+            if ((!dto.Activo || !dto.EsUbicacionDespacho || dto.IdAlmacen != ubicacion.IdAlmacen) &&
+                await _repository.TieneDespachosEnCursoAsync(id))
+                throw new NegocioException("La ubicación tiene asignaciones de despacho en guías pendientes o en proceso.");
+
             ubicacion.Codigo = codigo;
             ubicacion.Nombre = dto.Nombre?.Trim();
             ubicacion.Activo = dto.Activo;
+            ubicacion.EsUbicacionDespacho = dto.EsUbicacionDespacho;
             ubicacion.FchModificacion = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
             ubicacion.IdAlmacen = dto.IdAlmacen;
 
@@ -87,6 +92,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
                 Codigo = codigo,
                 Nombre = dto.Nombre?.Trim(),
                 Activo = dto.Activo,
+                EsUbicacionDespacho = dto.EsUbicacionDespacho,
                 FchRegistro = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now),
                 IdAlmacen = dto.IdAlmacen
             };
@@ -101,23 +107,11 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
                 Activo = ubicacion.Activo,
                 IdAlmacen = ubicacion.IdAlmacen,
                 NombreAlmacen = ubicacion.Almacen?.Nombre ?? string.Empty,
-                EsUbicacionDespacho = ubicacion.UbicacionesDespacho.Any(x => x.IdAlmacen == ubicacion.IdAlmacen)
+                EsUbicacionDespacho = ubicacion.EsUbicacionDespacho
             };
         }
 
-        public async Task<bool> CambiarEstadoAsync(int id, bool activo)
-        {
-            var ubicacion = await _repository.ObtenerUbicacionPorIdAsync(id);
-            
-            if (ubicacion == null)
-                throw new NegocioException($"No se encontró la ubicación con ID {id}.");
-
-            ubicacion.Activo = activo;
-            ubicacion.FchModificacion = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);// estaria buena evaluar aqui el cambio tambien de fecha
-
-            await _repository.ActualizarUbicacionAsync(ubicacion);
-            return true;
-        }
+    
 
         public async Task<List<UbicacionDto>> ObtenerUbicacionesAsync()
         {
@@ -130,7 +124,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
                 Activo = u.Activo,
                 IdAlmacen = u.IdAlmacen,
                 NombreAlmacen = u.Almacen?.Nombre ?? string.Empty,
-                EsUbicacionDespacho = u.UbicacionesDespacho.Any(x => x.IdAlmacen == u.IdAlmacen)
+                EsUbicacionDespacho = u.EsUbicacionDespacho
             }).ToList();
 
         }
@@ -138,7 +132,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
         //public async Task<List<UbicacionDto>> ObtenerUbicacionesAsync(int? idAlmacen, bool soloActivas)
         //{
         //    var ubicaciones = await _repository.ListarUbicacionesAsync(idAlmacen, soloActivas);
-        //    return ubicaciones.Select(u => new UbicacionDto { IdUbicacion = u.IdUbicacion, Codigo = u.Codigo, Descripcion = u.Descripcion, Activo = u.Activo, EsUbicacionDespacho = u.UbicacionesDespacho.Any(x => x.IdAlmacen == u.IdAlmacen), IdAlmacen = u.IdAlmacen }).ToList();
+        //    return ubicaciones.Select(u => new UbicacionDto { IdUbicacion = u.IdUbicacion, Codigo = u.Codigo, Descripcion = u.Descripcion, Activo = u.Activo, EsUbicacionDespacho = u.EsUbicacionDespacho, IdAlmacen = u.IdAlmacen }).ToList();
         //}
 
         public async Task<UbicacionDto?> ObtenerUbicacionPorCodigoAsync(string codigo)
@@ -155,7 +149,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
                 Nombre = ubicacion.Nombre,
                 Activo = ubicacion.Activo,
                 IdAlmacen = ubicacion.IdAlmacen,
-                EsUbicacionDespacho = ubicacion.UbicacionesDespacho.Any(x => x.IdAlmacen == ubicacion.IdAlmacen)
+                EsUbicacionDespacho = ubicacion.EsUbicacionDespacho
             };
         }
 
@@ -172,7 +166,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
                 Nombre = ubicacion.Nombre,
                 Activo = ubicacion.Activo,
                 IdAlmacen = ubicacion.IdAlmacen,
-                EsUbicacionDespacho = ubicacion.UbicacionesDespacho.Any(x => x.IdAlmacen == ubicacion.IdAlmacen)
+                EsUbicacionDespacho = ubicacion.EsUbicacionDespacho
             };
 
         }
@@ -206,7 +200,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
                 Nombre = ubicacion.Nombre,
                 Activo = ubicacion.Activo,
                 IdAlmacen = ubicacion.IdAlmacen,
-                EsUbicacionDespacho = ubicacion.UbicacionesDespacho.Any(x => x.IdAlmacen == ubicacion.IdAlmacen)
+                EsUbicacionDespacho = ubicacion.EsUbicacionDespacho
             };
         }
     }

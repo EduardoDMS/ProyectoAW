@@ -112,8 +112,7 @@ namespace ProyectoAW.Modules.Stocks.Repositories
 
             if (soloDespacho)
             {
-                query = query.Where(ubicacion => _context.UbicacionesDespacho.Any(despacho =>
-                        despacho.IdAlmacen == idAlmacen && despacho.IdUbicacion == ubicacion.IdUbicacion));
+                query = query.Where(ubicacion => ubicacion.EsUbicacionDespacho);
             }
 
             var idsValidos = await query
@@ -259,9 +258,7 @@ namespace ProyectoAW.Modules.Stocks.Repositories
             _context.Ubicaciones.AsNoTracking()
                                 .AnyAsync(ubicacion =>
                                     ubicacion.IdAlmacen == idAlmacen && ubicacion.Activo &&
-                                            _context.UbicacionesDespacho.Any(despacho =>
-                                                                             despacho.IdAlmacen == idAlmacen &&
-                                                                             despacho.IdUbicacion == ubicacion.IdUbicacion));
+                                            ubicacion.EsUbicacionDespacho);
         }
 
         public async Task GuardarCambiosAsync()

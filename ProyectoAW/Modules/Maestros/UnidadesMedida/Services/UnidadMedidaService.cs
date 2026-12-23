@@ -28,7 +28,7 @@ namespace ProyectoAW.Modules.Maestros.UnidadesMedida.Services
                 throw new NegocioException("Ya existe una unidad de medida con ese codigo ");
             }
             unidadMedida.Codigo = codigo;
-            unidadMedida.Nombre = dto.Nombre?.Trim();
+            unidadMedida.Nombre = dto.Nombre?.Trim() ?? string.Empty;
             unidadMedida.Activo = dto.Activo;
 
             await _repository.ActualizarAsync(unidadMedida);
@@ -61,7 +61,7 @@ namespace ProyectoAW.Modules.Maestros.UnidadesMedida.Services
             var unidadMedida = new UnidadMedida
             {
                 Codigo = codigo,
-                Nombre = dto.Nombre?.Trim(),
+                Nombre = dto.Nombre?.Trim() ?? string.Empty,
                 Activo = dto.Activo
             };
 

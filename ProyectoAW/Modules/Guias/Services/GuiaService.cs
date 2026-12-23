@@ -724,6 +724,18 @@ public class GuiaService : IGuiaService
             }).ToList();
     }
 
+    //
+    public async Task<ContinuacionSalidaDatos> ObtenerContinuacionSalidaAsync(int idGuia)
+    {
+        await _validacionesGuia.ExigirOperadorAsync();
+        var idOperador = _currentUser.IdUsuario;
+        var guia = await _repository.ObtenerGuiaSalida(idGuia);
+        if (guia is null || guia.IdUsuarioOperador != idOperador)
+            throw new NegocioException("La guía de salida no está asignada a este operador o no está disponible.");
+
+        return await _repository.ObtenerContinuacionSalidaAsync(idGuia, idOperador);
+    }
+
     public async Task<ContinuacionGuiaDatos> ObtenerContinuacionGuiaAsync(int idGuia)
     {
         await _validacionesGuia.ExigirOperadorAsync();
@@ -774,14 +786,13 @@ public class GuiaService : IGuiaService
         if (string.IsNullOrWhiteSpace(codigoUbicacion))
             throw new NegocioException("Debe ingresar o escanear un codigo de ubicacion");
 
-        var guiaSalida = await ObtenerGuiaSalidaAsync(idGuia);
+        var guiaSalida = await ObtenerGuiaSalidaAsync(idGuia) ?? throw new NegocioException("No se encontro la guia de Salida");
         var codigoNormalizado = codigoUbicacion.Trim().ToUpper();
-
+        
         return guiaSalida.Detalles
                                 .SelectMany(d => d.UbicacionesAlmacen)
                                 .Any(u => string.Equals(u.CodigoUbicacion?.Trim(), codigoNormalizado, StringComparison.OrdinalIgnoreCase)
                                         && u.Cantidad > 0);
-
     }
 
 

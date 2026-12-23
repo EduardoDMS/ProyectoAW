@@ -47,7 +47,11 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
             }
             catch (NegocioException ex)
             {
-                return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+                return BadRequest(new Respuesta 
+                { 
+                    Exito = false,
+                    Mensaje = ex.Message 
+                });
             }
             catch (Exception ex)
             {
@@ -248,44 +252,6 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Controllers
                     Exito = false
                 });
             }
-        }
-
-
-        [Authorize(Policy = "Ubicaciones.Actualizar")]
-        [HttpPatch("{id:int}/estado")]
-        public async Task<IActionResult> CambiarEstado(int id, [FromQuery] bool activo)
-        {
-            try
-            {
-                var resultado = await _service.CambiarEstadoAsync(id, activo);
-                if (!resultado)
-                    throw new NegocioException($"No se pudo cambiar el estado de la ubicación con ID {id}");
-
-                return Ok(new Respuesta
-                {
-                    Mensaje = "Estado de la ubicación cambiado exitosamente.",
-                    Exito = true
-                });
-            }
-            catch (NegocioException ex)
-            {
-                return BadRequest(new Respuesta
-                {
-                    Mensaje = ex.Message,
-                    Exito = false
-                });
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine(ex.ToString());
-
-                return StatusCode(StatusCodes.Status500InternalServerError, new Respuesta
-                {
-                    Mensaje = "Ocurrió un error inesperado.",
-                    Exito = false
-                });
-            }
-
         }
 
 

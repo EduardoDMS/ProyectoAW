@@ -29,7 +29,7 @@ public class PerfilService : IPerfilService
             IdPerfil = perfil.IdPerfil,
             NombrePerfil = perfil.NombrePerfil,
             IdRol = perfil.IdRol,
-            NombreRol = perfil.rol.Nombre,
+            NombreRol = perfil.rol?.Nombre.Trim() ?? string.Empty,
             Activo = perfil.Activo,
             Permisos = perfil.Permisos.Select(permiso => new PermisoPerfilDto
             {
@@ -54,7 +54,7 @@ public class PerfilService : IPerfilService
             IdPerfil = perfil.IdPerfil,
             NombrePerfil = perfil.NombrePerfil,
             IdRol = perfil.IdRol,
-            NombreRol = perfil.rol.Nombre,
+            NombreRol = perfil.rol?.Nombre.Trim() ?? string.Empty,
             Activo = perfil.Activo,
             Permisos = perfil.Permisos.Select(permiso => new PermisoPerfilDto
             {

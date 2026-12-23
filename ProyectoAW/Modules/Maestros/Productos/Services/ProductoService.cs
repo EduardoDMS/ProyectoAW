@@ -93,7 +93,7 @@ public class ProductoService : IProductoService
         var producto = new Producto
         {
             Codigo = codigo,
-            Nombre = dto.Nombre?.Trim(),
+            Nombre = dto.Nombre?.Trim() ?? string.Empty,
             Lote = dto.Lote,
             Serie = dto.Serie,
             Activo = dto.Activo,
@@ -108,7 +108,7 @@ public class ProductoService : IProductoService
         {
             IdProducto = producto.IdProducto,
             Codigo = producto.Codigo,
-            Nombre = producto.Nombre,
+            Nombre = producto.Nombre ?? string.Empty,
             Lote = producto.Lote,
             Serie = producto.Serie,
             Activo = producto.Activo,
@@ -133,7 +133,7 @@ public class ProductoService : IProductoService
         }
 
         producto.Codigo = codigo;
-        producto.Nombre=dto.Nombre?.Trim();
+        producto.Nombre = dto.Nombre?.Trim() ?? string.Empty ;
         producto.Lote = dto.Lote;
         producto.Serie = dto.Serie;
         producto.Activo = dto.Activo;
@@ -234,6 +234,7 @@ public class ProductoService : IProductoService
             }).ToList()
         };
     }
+
     public async Task<ProductoXcodigoDto?> ObtenerProductoPorCodigoAsync(int idGuia, string codigo)
     {
         var producto = await _repository.ObtenerProductoPorCodigoAsync(idGuia, codigo);
@@ -252,4 +253,5 @@ public class ProductoService : IProductoService
             CodigoUniMedida = producto.UnidadMedida?.Codigo ?? string.Empty
         };
     }
+
 }

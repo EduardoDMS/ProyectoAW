@@ -189,8 +189,18 @@ public class GuiaRepository : IGuiaRepository
                             .ToListAsync();
     }
 
+    public async Task<ContinuacionSalidaDatos> ObtenerContinuacionSalidaAsync(int idGuia, int idOperador)
+    {
+        return new ContinuacionSalidaDatos
+        {
+            Productos = await ObtenerContinuacionPreparacionSalidaAsync(idGuia, idOperador),
+            Despachos = await ObtenerContinuacionDespachoSalidaAsync(idGuia, idOperador)
+        };
+    }
+
+   
     #region Metodos_Privados
-    // en vez de colocar todo en la funcion de repo mejor lo corte en metodos privados :v
+    // En vez de colocar todo en la funcion de repo mejor lo corte en metodos privados :v
     private async Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia, int idOperador)
     {
         var productosSolicitados = await _context.DetallesGuia
@@ -329,6 +339,102 @@ public class GuiaRepository : IGuiaRepository
             })
             .ToList();
     }
+
+
+    // 
+    private async Task<List<ContinuacionPreparacionSalidaDatos>> ObtenerContinuacionPreparacionSalidaAsync(int idGuia, int idOperador)
+    {
+        var productos = await _context.DetallesGuia.AsNoTracking()
+            .Where(d => d.IdGuia == idGuia && d.Guia.IdUsuarioOperador == idOperador &&
+                        d.Guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida)
+            .Select(d => new {
+                d.IdProducto,
+                CodProducto = d.Producto.Codigo,
+                NombreProducto = d.Producto.Nombre,
+                CantidadSolicitada = d.Cantidad
+            })
+            .ToListAsync();
+
+        var preparadas = await _context.LecturasGuia.AsNoTracking()
+            .Where(l => l.IdGuia == idGuia && l.IdUsuarioOperador == idOperador &&
+                        l.Guia!.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida && l.Guia.IdUsuarioOperador == idOperador)
+            .GroupBy(l => l.IdProducto)
+            .Select(g => new { IdProducto = g.Key, Cantidad = g.Sum(l => (long)l.Cantidad) })
+            .ToDictionaryAsync(x => x.IdProducto, x => (decimal)x.Cantidad);
+
+        return productos.Select(p =>
+        {
+            var preparada = preparadas.GetValueOrDefault(p.IdProducto);
+            return new ContinuacionPreparacionSalidaDatos
+            {
+                IdProducto = p.IdProducto,
+                CodProducto = p.CodProducto,
+                NombreProducto = p.NombreProducto,
+                CantidadSolicitada = p.CantidadSolicitada,
+                CantidadPreparada = preparada,
+                CantidadPendiente = p.CantidadSolicitada - preparada
+            };
+        }).ToList();
+    }
+
+    private async Task<List<ContinuacionDespachoSalidaDatos>> ObtenerContinuacionDespachoSalidaAsync(int idGuia, int idOperador)
+    {
+        var productos = await _context.DetallesGuia.AsNoTracking()
+            .Where(d => d.IdGuia == idGuia && d.Guia.IdUsuarioOperador == idOperador &&
+                        d.Guia.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida)
+            .Select(d => new { d.IdProducto, CodProducto = d.Producto.Codigo, NombreProducto = d.Producto.Nombre })
+            .ToListAsync();
+
+        var preparadas = await _context.LecturasGuia.AsNoTracking()
+            .Where(l => l.IdGuia == idGuia && l.IdUsuarioOperador == idOperador &&
+                        l.Guia!.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida && l.Guia.IdUsuarioOperador == idOperador)
+            .GroupBy(l => l.IdProducto)
+            .Select(g => new { IdProducto = g.Key, Cantidad = g.Sum(l => (long)l.Cantidad) })
+            .ToDictionaryAsync(x => x.IdProducto, x => (decimal)x.Cantidad);
+
+        var asignaciones = await _context.AsignacionesDespachoSalidaGuia.AsNoTracking()
+            .Where(a => a.Lectura!.IdGuia == idGuia && a.Lectura.IdUsuarioOperador == idOperador &&
+                        a.Lectura.Guia!.IdTipoOperacionGuia == TipoOperacionGuiaIds.Salida &&
+                        a.Lectura.Guia.IdUsuarioOperador == idOperador)
+            .Select(a => new {
+                a.Lectura!.IdProducto,
+                IdAsignacion = a.IdAsignacionDespachoSalidaGuia,
+                IdPreparacion = a.IdLecturaGuia,
+                IdUbicacion = a.IdUbicacionDespacho,
+                CodigoUbicacion = a.UbicacionDespacho!.Codigo,
+                NombreUbicacion = a.UbicacionDespacho.Nombre ?? string.Empty,
+                a.Cantidad
+            })
+            .ToListAsync();
+
+        return productos.Select(p =>
+        {
+            var preparada = preparadas.GetValueOrDefault(p.IdProducto);
+            var ubicaciones = asignaciones.Where(a => a.IdProducto == p.IdProducto)
+                .Select(a => new UbicacionDespachoSalidaDatos
+                {
+                    IdAsignacion = a.IdAsignacion,
+                    IdPreparacion = a.IdPreparacion,
+                    IdUbicacion = a.IdUbicacion,
+                    CodigoUbicacion = a.CodigoUbicacion,
+                    NombreUbicacion = a.NombreUbicacion,
+                    Cantidad = a.Cantidad
+                }).ToList();
+            var despachada = ubicaciones.Sum(u => (decimal)u.Cantidad);
+            return new ContinuacionDespachoSalidaDatos
+            {
+                IdProducto = p.IdProducto,
+                CodProducto = p.CodProducto,
+                NombreProducto = p.NombreProducto,
+                CantidadPreparada = preparada,
+                CantidadDespachada = despachada,
+                CantidadPendiente = preparada - despachada,
+                Ubicaciones = ubicaciones
+            };
+        }).ToList();
+    }
+
+
     #endregion
 
 }

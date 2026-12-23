@@ -675,8 +675,8 @@ public class GuiaApiController : ControllerBase
 
 
     [Authorize(Policy = "Guias.Ver")]
-    [HttpGet("ObtenerDetalleProductoXUbicacion/{idGuia:int}")]
-    public async Task<IActionResult> ObtenerDetalleProductoXUbicacion(int idGuia)
+    [HttpGet("ContinuarOperacionRecepcion/{idGuia:int}")]
+    public async Task<IActionResult> ContinuarOperacionRecepcion(int idGuia)
     {
         try
         {
@@ -709,38 +709,70 @@ public class GuiaApiController : ControllerBase
     }
 
     [Authorize(Policy = "Guias.Ver")]
-    [HttpGet("ObtenerDetalleProductoSalidaXUbicacion/{idGuia:int}")]
-    public async Task<IActionResult> ObtenerDetalleProductoSalidaXUbicacion(int idGuia)
+    [HttpGet("ContinuarOperacionSalida/{idGuia:int}")]
+    public async Task<IActionResult> ContinuarOperacionSalida(int idGuia)
     {
         try
         {
-            var detalleGuia = await _movimientoStockService.ObtenerResumenSalidaAsync(idGuia);
-            return Ok(new Respuesta
-            {
-                Exito = true,
-                Mensaje = "Detalle de productos y ubicaciones de salida obtenido correctamente.",
-                Datos = detalleGuia
+            var detalle = await _service.ObtenerContinuacionSalidaAsync(idGuia);
+            return Ok(new Respuesta 
+            { 
+                Exito = true, 
+                Mensaje = "Continuación de salida obtenida.",
+                Datos = detalle 
             });
         }
         catch (NegocioException ex)
         {
-            return BadRequest(new Respuesta
-            {
+            return BadRequest(new Respuesta 
+            { 
                 Exito = false,
-                Mensaje = ex.Message
+                Mensaje = ex.Message 
             });
         }
         catch (Exception ex)
         {
             Console.WriteLine(ex.ToString());
-
-            return StatusCode(500, new Respuesta
+            return StatusCode(500, new Respuesta 
             {
                 Exito = false,
-                Mensaje = "No se pudo obtener el detalle de salida de la guía."
-            });
+                Mensaje = "No se pudo obtener la continuación de salida." });
         }
     }
+
+    //[Authorize(Policy = "Guias.Ver")]
+    //[HttpGet("ContinuarOperacionDespacho/{idGuia:int}")]
+    //public async Task<IActionResult> ContinuarOperacionDespacho(int idGuia)
+    //{
+    //    try
+    //    {
+    //        var detalleGuia = await _movimientoStockService.ObtenerResumenSalidaAsync(idGuia);
+    //        return Ok(new Respuesta
+    //        {
+    //            Exito = true,
+    //            Mensaje = "Detalle de productos y ubicaciones de salida obtenido correctamente.",
+    //            Datos = detalleGuia
+    //        });
+    //    }
+    //    catch (NegocioException ex)
+    //    {
+    //        return BadRequest(new Respuesta
+    //        {
+    //            Exito = false,
+    //            Mensaje = ex.Message
+    //        });
+    //    }
+    //    catch (Exception ex)
+    //    {
+    //        Console.WriteLine(ex.ToString());
+
+    //        return StatusCode(500, new Respuesta
+    //        {
+    //            Exito = false,
+    //            Mensaje = "No se pudo obtener el detalle de salida de la guía."
+    //        });
+    //    }
+    //}
 
 
 }

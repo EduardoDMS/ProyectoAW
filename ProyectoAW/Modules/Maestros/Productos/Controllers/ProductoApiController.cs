@@ -16,12 +16,10 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
     {
         private readonly IProductoService _service;
 
-
         public ProductoApiController(IProductoService service)
         {
             _service = service;
         }
-
 
         //[Authorize(Policy = "Productos.Ver")]
         [AllowAnonymous]
@@ -47,14 +45,23 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
             }
             catch (NegocioException ex)
             {
-                return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+                return BadRequest(new Respuesta 
+                { 
+                    Exito = false,
+                    Mensaje = ex.Message 
+                });
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.ToString());
-                return StatusCode(500, new Respuesta { Exito = false, Mensaje = "Ocurrió un error inesperado." });
+                return StatusCode(500, new Respuesta 
+                { 
+                    Exito = false,
+                    Mensaje = "Ocurrió un error inesperado." 
+                });
             }
         }
+
 
         [Authorize(Policy = "Productos.Ver")]
         [HttpGet]
@@ -352,6 +359,7 @@ namespace ProyectoAW.Modules.Maestros.Productos.Controllers
                 });
             }
         }
+
 
     }
 }

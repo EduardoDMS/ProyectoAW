@@ -11,6 +11,7 @@ async function guardarUbicacion() {
     const nombre = document.getElementById('txtNombre').value.trim();
     const idAlmacen = parseInt(document.getElementById('slcAlmacen').value);
     const activo = document.getElementById('chkActivo').checked;
+    const esUbicacionDespacho = document.getElementById('chkEsUbicacionDespacho').checked;
 
     console.log(idAlmacen);
     // Validaciones
@@ -23,7 +24,8 @@ async function guardarUbicacion() {
         codigo: codigo,
         nombre: nombre,
         idAlmacen: idAlmacen,
-        activo: activo
+        activo: activo,
+        esUbicacionDespacho: esUbicacionDespacho
     };
 
     try {
@@ -61,6 +63,7 @@ function limpiarFormularioUbicacion() {
     document.getElementById('txtNombre').value = "";
     document.getElementById('slcAlmacen').value = "0";
     document.getElementById('chkActivo').checked = true;
+    document.getElementById('chkEsUbicacionDespacho').checked = false;
 }
 
 // EDITAR UBICACION
@@ -86,7 +89,8 @@ async function editarUbicacion(ubicacion) {
             document.getElementById('txtCodigoEditar').value = ubicacion.codigo;
             document.getElementById('txtNombreEditar').value = ubicacion.nombre;
             document.getElementById('slcAlmacenEditar').value = String(ubicacion.idAlmacen);
-            document.getElementById('chkActivoEditar').value = ubicacion.activo;
+            document.getElementById('chkActivoEditar').checked = ubicacion.activo;
+            document.getElementById('chkEsUbicacionDespachoEditar').checked = ubicacion.esUbicacionDespacho;
 
             // Abrir modal
             const modalElement = document.getElementById('modalEditarUbicacion');
@@ -108,7 +112,8 @@ async function actualizarUbicacion() {
         codigo: document.getElementById('txtCodigoEditar').value.trim(),
         nombre: document.getElementById('txtNombreEditar').value.trim(),
         idAlmacen: parseInt(document.getElementById('slcAlmacenEditar').value),
-        activo: document.getElementById('chkActivoEditar').checked
+        activo: document.getElementById('chkActivoEditar').checked,
+        esUbicacionDespacho: document.getElementById('chkEsUbicacionDespachoEditar').checked
     };
 
     // Validaciones

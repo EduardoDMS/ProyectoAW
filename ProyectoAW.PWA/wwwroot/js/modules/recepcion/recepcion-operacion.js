@@ -80,7 +80,7 @@ async function inicializarOperacion(idGuia) {
         const token = localStorage.getItem('token');
 
         const response = await fetch(
-            `${API_BASE_URL}/api/guias/ObtenerDetalleProductoXUbicacion/${idGuia}`,
+            `${API_BASE_URL}/api/guias/ContinuarOperacionRecepcion/${idGuia}`,
             {
                 method: 'GET',
                 headers: {
