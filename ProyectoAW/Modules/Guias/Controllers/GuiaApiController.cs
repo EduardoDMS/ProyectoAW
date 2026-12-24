@@ -204,7 +204,7 @@ public class GuiaApiController : ControllerBase
         }
     }
 
-    [Authorize]
+    [AllowAnonymous]
     [HttpGet("VerificarUbicacionEnGuia/{idGuia:int}/{codigo}")]
     public async Task<IActionResult> ComprobarUbicacionOrigen(int idGuia, string codigo)
     {

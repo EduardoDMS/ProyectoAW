@@ -35,11 +35,17 @@
 </div>
 
 <!-- Guias en proceso -->
-<div class="row" id="contenedorGuiasProceso" data-url-detalle="@Url.Action("Detalle", "Recepcion")">
+<div class="row" 
+     id="contenedorGuiasProceso" 
+     data-url-recepcion="@Url.Action("Detalle", "Recepcion")"
+     data-url-despacho="@Url.Action("Detalle", "Despacho")">
 </div>
 
 <!-- Guias atendidas -->
-<div class="row d-none" id="contenedorGuiasAtendidas" data-url-detalle="@Url.Action("Detalle", "Recepcion")">
+<div class="row d-none" 
+     id="contenedorGuiasAtendidas" 
+     data-url-recepcion="@Url.Action("Detalle", "Recepcion")"
+     data-url-despacho="@Url.Action("Detalle", "Despacho")">
 </div>
 
 @section Scripts{
