@@ -796,7 +796,6 @@ public class GuiaService : IGuiaService
     }
 
 
-
     #region Metodos de validacion
 
 

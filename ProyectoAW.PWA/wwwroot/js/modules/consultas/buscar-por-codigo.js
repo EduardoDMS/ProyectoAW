@@ -80,7 +80,12 @@ async function obtenerDetallesViaCodigoDeProducto(codProducto) {
     }
 }
 
+async function obtenerDetallesViaUbicacion(codUbicacion) {
 
+    const contenedor = document.getElementById('contenedorResultados');
+    const template = document.getElementById('templateUbicacion');
+
+}
 
 
 
