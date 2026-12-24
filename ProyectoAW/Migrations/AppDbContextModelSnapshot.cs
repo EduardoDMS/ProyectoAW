@@ -623,6 +623,11 @@ namespace ProyectoAW.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<bool>("EsUbicacionDespacho")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("FchModificacion")
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
@@ -650,21 +655,6 @@ namespace ProyectoAW.Migrations
                     b.HasIndex("IdAlmacen");
 
                     b.ToTable("Ubicaciones");
-                });
-
-            modelBuilder.Entity("ProyectoAW.Modules.Maestros.Ubicaciones.Entities.UbicacionDespacho", b =>
-                {
-                    b.Property<int>("IdAlmacen")
-                        .HasColumnType("int");
-
-                    b.Property<int>("IdUbicacion")
-                        .HasColumnType("int");
-
-                    b.HasKey("IdAlmacen", "IdUbicacion");
-
-                    b.HasIndex("IdUbicacion");
-
-                    b.ToTable("UbicacionesDespacho", (string)null);
                 });
 
             modelBuilder.Entity("ProyectoAW.Modules.Maestros.UnidadesMedida.Entities.UnidadMedida", b =>
@@ -1372,25 +1362,6 @@ namespace ProyectoAW.Migrations
                     b.Navigation("Almacen");
                 });
 
-            modelBuilder.Entity("ProyectoAW.Modules.Maestros.Ubicaciones.Entities.UbicacionDespacho", b =>
-                {
-                    b.HasOne("ProyectoAW.Modules.Maestros.Almacenes.Entities.Almacen", "Almacen")
-                        .WithMany("UbicacionesDespacho")
-                        .HasForeignKey("IdAlmacen")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("ProyectoAW.Modules.Maestros.Ubicaciones.Entities.Ubicacion", "Ubicacion")
-                        .WithMany("UbicacionesDespacho")
-                        .HasForeignKey("IdUbicacion")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Almacen");
-
-                    b.Navigation("Ubicacion");
-                });
-
             modelBuilder.Entity("ProyectoAW.Modules.Seguridad.Perfiles.Entites.Perfil", b =>
                 {
                     b.HasOne("ProyectoAW.Modules.Seguridad.Roles.Entities.Rol", "rol")
@@ -1650,7 +1621,6 @@ namespace ProyectoAW.Migrations
 
                     b.Navigation("Ubicaciones");
 
-                    b.Navigation("UbicacionesDespacho");
                 });
 
             modelBuilder.Entity("ProyectoAW.Modules.Maestros.Categorias.Entities.Categoria", b =>
@@ -1680,11 +1650,6 @@ namespace ProyectoAW.Migrations
                     b.Navigation("Clientes");
 
                     b.Navigation("Proveedores");
-                });
-
-            modelBuilder.Entity("ProyectoAW.Modules.Maestros.Ubicaciones.Entities.Ubicacion", b =>
-                {
-                    b.Navigation("UbicacionesDespacho");
                 });
 
             modelBuilder.Entity("ProyectoAW.Modules.Maestros.UnidadesMedida.Entities.UnidadMedida", b =>

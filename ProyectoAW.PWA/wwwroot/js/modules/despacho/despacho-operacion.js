@@ -49,23 +49,26 @@ async function cargarGuiaDetalle(idGuia) {
         renderizarGuia(guia);
 
         if (guia.estado == "En proceso") {
-            inicializarOperacion(idGuia);
+            // Consultar avance de recepcion
+            const avance = await inicializarOperacion(idGuia);
+
+            // Consultar resumen de despacho
             const resumen = await obtenerResumenDespacho(idGuia);
 
             // Renderizar avance preparacion
-            renderizarCardsProductoPreparacion(guia.detalles);
+            renderizarCardsProductoPreparacion(guia.detalles, avance.productos);
 
             // Renderizar avance ubicacion
-            renderizarCardsProductoUbicacion(guia.detalles);
+            renderizarCardsProductoUbicacion(avance.despachos);
 
             // Renderizar resumen productos
             renderizarCardsResumenProducto(resumen);
+
         } else {
             renderizarCardsProductoPreparacion(guia.detalles);
             renderizarCardsProductoUbicacion([]);
-            // renderizarResumen
-        }
-        
+            renderizarCardsResumenProducto([]);
+        }       
 
     } catch(error) {
         console.error('Error: ', error.message);
@@ -77,7 +80,7 @@ async function inicializarOperacion(idGuia) {
         const token = localStorage.getItem('token');
 
         const response = await fetch(
-            `${API_BASE_URL}/api/guias/ObtenerDetalleProductoSalidaXUbicacion/${idGuia}`,
+            `${API_BASE_URL}/api/guias/ContinuarOperacionSalida/${idGuia}`,
             {
                 method: 'GET',
                 headers: {
@@ -95,7 +98,7 @@ async function inicializarOperacion(idGuia) {
 
         console.log(resultado);
 
-        //return resultado.datos;
+        return resultado.datos;
 
     } catch (error) {
         console.error('Error: ', error.message);
@@ -273,7 +276,7 @@ function renderizarCardsProductoPreparacion(detalles, avance=null) {
         return {
             ...detalle,
             cantidadPreparada: productoPreparado
-                ? Number(productoPreparado.cantidadRegistrada)
+                ? Number(productoPreparado.cantidadPreparada)
                 :0
         };
     });
@@ -350,7 +353,7 @@ function actualizarCardsProductoPreparacion() {
 function renderizarCardsProductoUbicacion(detalles) {
     productosUbicacion = (detalles || []).map(detalle => ({
         ...detalle,
-        cantidadUbicada: Number(detalle.cantidadUbicada) || 0
+        cantidadUbicada: Number(detalle.cantidadDespachada) || 0
     }));
 
     console.log(productosUbicacion);
@@ -375,7 +378,7 @@ function actualizarCardsProductoUbicacion() {
 
     productosUbicacion.forEach(detalle => {
 
-        const cantidadPreparada = Number(detalle.cantidad);
+        const cantidadPreparada = Number(detalle.cantidadPreparada);
         const cantidadUbicada = Number(detalle.cantidadUbicada);
 
         const porcentaje = cantidadPreparada > 0 ? Math.min((cantidadUbicada / cantidadPreparada) * 100, 100).toFixed(2) : 0;
@@ -389,7 +392,7 @@ function actualizarCardsProductoUbicacion() {
 
                         <div class="d-flex justify-content-between">
                             <h4 class="card-title mb-1">
-                                ${detalle.codProducto} / ${detalle.producto}
+                                ${detalle.codProducto} / ${detalle.nombreProducto}
                             </h4>
 
                             <button class="btn btn-sm btn-danger">
@@ -611,13 +614,14 @@ function inicializarEventos() {
         validarUbicacionDespacho()
     );
 
-    document.getElementById('txtCodigoProducto').addEventListener('blur', () =>
+    document.getElementById('txtCodigoProductoUbicar').addEventListener('blur', () =>
         validarProducto('txtCodigoProductoUbicar', 'txtNombreProductoUbicar', 'txtUnidadMedidaUbicar')
     );
 
     document.getElementById('btnUbicarProducto').addEventListener('click', ubicarProducto);
 
     // Verificar
+    document.getElementById('btnFinalizarDespacho').addEventListener('click', finalizarDespacho);
 }
 
 function siguientePaso(numero) {
@@ -688,9 +692,9 @@ async function prepararProducto() {
         actualizarCardsProductoPreparacion();
 
         // Consultar avance de recepcion -- REVISAR
-        //const avance = await inicializarOperacion(idGuia);
+        const avance = await inicializarOperacion(idGuia);
         // Renderizar avance ubicar
-        //renderizarCardsProductoUbicacion(avance.ubicaciones);
+        renderizarCardsProductoUbicacion(avance.despachos);
 
         // Limpiar formulario
         document.getElementById('txtCodigoUbicacionOrigen').value = '';
@@ -766,10 +770,10 @@ async function ubicarProducto() {
         // Actualizar cards
         actualizarCardsProductoUbicacion();
 
-        // Consultar avance de recepcion -- REVISAR
-        //const avance = await inicializarOperacion(idGuia);
+        // Consultar resumen de productos -- REVISAR
+        const resumen = await obtenerResumenDespacho(idGuia);
         // Renderizar avance ubicar
-        //renderizarCardsProductoUbicacion(avance.ubicaciones);
+        renderizarCardsResumenProducto(resumen);
 
         // Limpiar formulario
         document.getElementById('txtCodigoUbicacionDespacho').value = '';
@@ -781,6 +785,52 @@ async function ubicarProducto() {
         document.getElementById('txtCodigoUbicacionDespacho').focus();
 
         console.log('Producto ubicado:', resultado.datos);
+
+    } catch (error) {
+        console.error('Error:', error.message);
+        alert(error.message);
+
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+async function finalizarDespacho() {
+    const idGuia = document.getElementById('txtIdGuia').value;
+
+    if (!idGuia) {
+        alert('Complete correctamente los datos del registro');
+        return;
+    }
+
+    const boton = document.getElementById('btnFinalizarDespacho');
+
+    try {
+        boton.disabled = true;
+
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/api/movimientos-stock/guias/${idGuia}/finalizar`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                credentials: 'include'
+            }
+        );
+
+        const resultado = await response.json();
+
+        if (!response.ok) {
+            throw new Error(resultado.mensaje || 'Error al finalizar la guia');
+        }
+
+        if (resultado.exito) {
+            console.log(resultado.mensaje);
+
+            window.location.href = boton.dataset.url;
+        }
 
     } catch (error) {
         console.error('Error:', error.message);
@@ -872,7 +922,7 @@ async function validarUbicacionDespacho() {
 
     try {
         const token = localStorage.getItem('token');
-        const response = await fetch(`${API_BASE_URL}/api/guias/VerificarUbicacionEnGuia/${idGuia}/${encodeURIComponent(codigo)}`, {
+        const response = await fetch(`${API_BASE_URL}/api/movimientos-stock/guias/${idGuia}/salida/despachos/validar/${encodeURIComponent(codigo)}`, {
             headers: {
                 'Authorization': `Bearer ${token}`
             }

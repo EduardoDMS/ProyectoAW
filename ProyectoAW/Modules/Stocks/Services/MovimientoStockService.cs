@@ -319,13 +319,7 @@ namespace ProyectoAW.Modules.Stocks.Services
                 
                 idProductoAsignado = producto.IdProducto;
                 
-                if (!await _repository.TieneUbicacionesDeDespacho(guia.IdAlmacenOrigen!.Value))
-                    throw new NegocioException("El almacén no tiene ubicaciones de despacho configuradas.");
-                
-                var ubicacion = await _repository.ObtenerUbicacionActivaPorCodigoAsync(guia.IdAlmacenOrigen.Value, request.CodigoUbicacionDespacho.Trim());
-                
-                if (ubicacion is null || !(await _repository.ObtenerUbicacionesActivasAsync(guia.IdAlmacenOrigen.Value, [ubicacion.IdUbicacion], true)).Contains(ubicacion.IdUbicacion))
-                    throw new NegocioException("La ubicación no está habilitada como despacho para este almacén.");
+                var idUbicacion = await ValidarUbicacionDespachoAsync(guia, request.CodigoUbicacionDespacho);
                 
                 var preparaciones = await _repository.ListarPreparacionesSalidaAsync(idGuia, producto.IdProducto);
                 var asignaciones = await _repository.ListarAsignacionesDespachoAsync(idGuia);
@@ -338,12 +332,12 @@ namespace ProyectoAW.Modules.Stocks.Services
                     
                     if (tomar <= 0) continue;
                     
-                    var existente = asignaciones.FirstOrDefault(x => x.IdLecturaGuia == lectura.IdLecturaGuia && x.IdUbicacionDespacho == ubicacion.IdUbicacion);
+                    var existente = asignaciones.FirstOrDefault(x => x.IdLecturaGuia == lectura.IdLecturaGuia && x.IdUbicacionDespacho == idUbicacion);
                     
                     if (existente is null) _repository.AgregarAsignacionDespacho(new AsignacionDespachoSalidaGuia 
                     { 
                         IdLecturaGuia = lectura.IdLecturaGuia, 
-                        IdUbicacionDespacho = ubicacion.IdUbicacion, 
+                        IdUbicacionDespacho = idUbicacion,
                         Cantidad = tomar 
                     });
 
@@ -380,6 +374,7 @@ namespace ProyectoAW.Modules.Stocks.Services
             return eliminada;
         }
 
+        //emote
         public async Task<IReadOnlyList<ResumenSalidaGuiaDto>> ObtenerResumenSalidaAsync(int idGuia)
         {
             await _validacionesGuia.ExigirOperadorAsync();
@@ -434,6 +429,31 @@ namespace ProyectoAW.Modules.Stocks.Services
             };
         }
 
+        public async Task<int> ValidarUbicacionDespachoSalidaAsync(int idGuia, string codigo)
+        {
+            var guia = await ObtenerGuiaSalidaAsignadaAsync(idGuia);
+            return await ValidarUbicacionDespachoAsync(guia, codigo);
+        }
+
+        private async Task<int> ValidarUbicacionDespachoAsync(Guia guia, string codigo)
+        {
+            if (string.IsNullOrWhiteSpace(codigo))
+                throw new NegocioException("Ingresa o escanea el código de ubicación de despacho.");
+
+            if (!guia.IdAlmacenOrigen.HasValue)
+                throw new NegocioException("La guía no tiene un almacén de origen.");
+
+            var idAlmacen = guia.IdAlmacenOrigen.Value;
+            if (!await _repository.TieneUbicacionesDeDespacho(idAlmacen))
+                throw new NegocioException("El almacén no tiene ubicaciones de despacho configuradas.");
+
+            var ubicacion = await _repository.ObtenerUbicacionActivaPorCodigoAsync(idAlmacen, codigo.Trim());
+            if (ubicacion is null || !(await _repository.ObtenerUbicacionesActivasAsync(idAlmacen, [ubicacion.IdUbicacion], true)).Contains(ubicacion.IdUbicacion))
+                throw new NegocioException("La ubicación no está habilitada como despacho para este almacén.");
+
+            return ubicacion.IdUbicacion;
+        }
+
         private async Task<Guia> ObtenerGuiaSalidaAsignadaAsync(int idGuia)
         {
             await _validacionesGuia.ExigirOperadorAsync();
@@ -448,8 +468,7 @@ namespace ProyectoAW.Modules.Stocks.Services
             return guia;
         }
 
-        public async Task<RecepcionProductoGuiaDto> RegistrarRecepcionProductoAsync(
-            int idGuia, RegistrarRecepcionProductoRequest request)
+        public async Task<RecepcionProductoGuiaDto> RegistrarRecepcionProductoAsync(int idGuia, RegistrarRecepcionProductoRequest request)
         {
             var idProductoRegistrado = 0;
             await _transactions.ExecuteSerializableAsync(async _ =>
@@ -821,13 +840,14 @@ namespace ProyectoAW.Modules.Stocks.Services
                 throw new NegocioException("La guía de recepción del traslado no está pendiente.");
 
             var cantidadesEnviadas = lecturasSalida
-                .GroupBy(lectura => lectura.IdProducto)
-                .ToDictionary(grupo => grupo.Key, grupo => grupo.Sum(lectura => (long)lectura.Cantidad));
+                                      .GroupBy(lectura => lectura.IdProducto)
+                                      .ToDictionary(grupo => grupo.Key, grupo => grupo.Sum(lectura => (long)lectura.Cantidad));
 
             foreach (var detalle in guiaEntrada.Detalles)
             {
                 if (!cantidadesEnviadas.TryGetValue(detalle.IdProducto, out var cantidad) || cantidad > int.MaxValue)
                     throw new NegocioException($"No se pudo determinar la cantidad enviada del producto {detalle.IdProducto}.");
+                
                 detalle.Cantidad = cantidad;
             }
         }

@@ -52,7 +52,7 @@ async function cargarGuiaDetalle(idGuia) {
             // Consultar avance de recepcion
             const avance = await inicializarOperacion(idGuia);
 
-            // Consultar resumen de productos
+            // Consultar resumen de recepcion
             const resumen = await obtenerResumenRecepcion(idGuia);
 
             // Renderizar avance registro
@@ -80,7 +80,7 @@ async function inicializarOperacion(idGuia) {
         const token = localStorage.getItem('token');
 
         const response = await fetch(
-            `${API_BASE_URL}/api/guias/ObtenerDetalleProductoXUbicacion/${idGuia}`,
+            `${API_BASE_URL}/api/guias/ContinuarOperacionRecepcion/${idGuia}`,
             {
                 method: 'GET',
                 headers: {

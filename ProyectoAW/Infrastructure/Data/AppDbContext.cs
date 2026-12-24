@@ -26,7 +26,6 @@ namespace ProyectoAW.Infrastructure.Data
         public DbSet<Producto> Productos => Set<Producto>();
         public DbSet<Almacen> Almacenes => Set<Almacen>();
         public DbSet<Ubicacion> Ubicaciones => Set<Ubicacion>();
-        public DbSet<UbicacionDespacho> UbicacionesDespacho => Set<UbicacionDespacho>();
         public DbSet<UnidadMedida> UnidadesMedida => Set<UnidadMedida>();
         public DbSet<Categoria> Categorias => Set<Categoria>();
         public DbSet<Cliente> Clientes => Set<Cliente>();

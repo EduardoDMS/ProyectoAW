@@ -37,13 +37,12 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
             return await _context.Ubicaciones
                 .AsNoTracking()
                 .Include(u => u.Almacen) // ahora trae toda la propiedad de almacen ya en el service solitas oslolo que necestas pasar al json 
-                .Include(u => u.UbicacionesDespacho)
                 .ToListAsync();
         }
 
         //public Task<List<Ubicacion>> ListarUbicacionesAsync(int? idAlmacen, bool soloActivas)
         //{
-        //    var query = _context.Ubicaciones.AsNoTracking().Include(u => u.UbicacionesDespacho).AsQueryable();
+        //    var query = _context.Ubicaciones.AsNoTracking().AsQueryable();
         //    if (idAlmacen.HasValue) query = query.Where(u => u.IdAlmacen == idAlmacen.Value);
         //    if (soloActivas) query = query.Where(u => u.Activo);
         //    return query.OrderBy(u => u.Codigo).ToListAsync();
@@ -51,12 +50,21 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
 
         public async Task<Ubicacion?> ObtenerUbicacionPorCodigoAsync(string codigo)
         {
-            return await _context.Ubicaciones.AsNoTracking().Include(u => u.UbicacionesDespacho).Include(u => u.Almacen).FirstOrDefaultAsync(u => u.Codigo == codigo);
+            return await _context.Ubicaciones.AsNoTracking().Include(u => u.Almacen).FirstOrDefaultAsync(u => u.Codigo == codigo);
         }
 
         public async Task<Ubicacion?> ObtenerUbicacionPorIdAsync(int id)
         {
-            return await _context.Ubicaciones.AsNoTracking().Include(u => u.UbicacionesDespacho).FirstOrDefaultAsync(u => u.IdUbicacion == id);
+            return await _context.Ubicaciones.AsNoTracking().FirstOrDefaultAsync(u => u.IdUbicacion == id);
+        }
+
+        public Task<bool> TieneDespachosEnCursoAsync(int idUbicacion)
+        {
+            return _context.AsignacionesDespachoSalidaGuia.AsNoTracking()
+                .AnyAsync(asignacion => asignacion.IdUbicacionDespacho == idUbicacion &&
+                    asignacion.Lectura != null && asignacion.Lectura.Guia != null &&
+                    (asignacion.Lectura.Guia.IdEstadoGuia == EstadoGuiasIds.Pendiente ||
+                     asignacion.Lectura.Guia.IdEstadoGuia == EstadoGuiasIds.EnProceso));
         }
 
         public Task<bool> TieneGuiaAsignadaAsync(int idUbicacion)
