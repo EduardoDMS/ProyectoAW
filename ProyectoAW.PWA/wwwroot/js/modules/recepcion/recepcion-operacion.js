@@ -52,7 +52,7 @@ async function cargarGuiaDetalle(idGuia) {
             // Consultar avance de recepcion
             const avance = await inicializarOperacion(idGuia);
 
-            // Consultar resumen de productos
+            // Consultar resumen de recepcion
             const resumen = await obtenerResumenRecepcion(idGuia);
 
             // Renderizar avance registro
@@ -321,6 +321,7 @@ function renderizarCardsProductoUbicacion(detalles) {
         cantidadUbicada: Number(detalle.cantidadUbicada) || 0
     }));
 
+    console.log(productosUbicacion);
     actualizarCardsProductoUbicacion();
 }
 
