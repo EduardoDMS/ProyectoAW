@@ -266,6 +266,20 @@ namespace ProyectoAW.Modules.Stocks.Services
                 var stock = await _repository.ObtenerCantidadStockAsync(ubicacion.IdUbicacion, producto.IdProducto);
                 
                 var lecturasProducto = await _repository.ListarPreparacionesSalidaAsync(idGuia, producto.IdProducto);
+                if (request.Cantidad <= 0)
+                    throw new NegocioException("La cantidad a preparar debe ser mayor que cero.");
+
+                var cantidadSolicitada = guia.Detalles
+                    .Where(detalle => detalle.IdProducto == producto.IdProducto)
+                    .Sum(detalle => detalle.Cantidad);
+                var cantidadPreparada = lecturasProducto.Sum(lectura => (long)lectura.Cantidad);
+                var cantidadPendiente = cantidadSolicitada - cantidadPreparada;
+
+                if (request.Cantidad > cantidadPendiente)
+                    throw new NegocioException(
+                        $"La cantidad a preparar supera lo solicitado en la guía. " +
+                        $"Solicitado: {cantidadSolicitada}, preparado: {cantidadPreparada}, pendiente: {Math.Max(cantidadPendiente, 0)}.");
+
                 var lecturaExistente = lecturasProducto.FirstOrDefault(lectura =>
                     lectura.IdUbicacionOrigen == ubicacion.IdUbicacion &&
                     lectura.IdUsuarioOperador == _currentUser.IdUsuario);
@@ -605,6 +619,9 @@ namespace ProyectoAW.Modules.Stocks.Services
                 
                 if (ubicacion is null)
                     throw new NegocioException("La ubicación no existe, está inactiva o no pertenece al almacén destino de la guía.");
+
+                if (ubicacion.EsUbicacionDespacho)
+                    throw new NegocioException("La ubicación seleccionada está habilitada para despacho. Para una guía de entrada, selecciona una ubicación que no sea de despacho.");
 
                 var cantidadYaUbicada = recepcion.Ubicaciones.Sum(item => (long)item.Cantidad);
                 

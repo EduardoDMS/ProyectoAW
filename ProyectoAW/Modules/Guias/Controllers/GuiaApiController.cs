@@ -160,6 +160,41 @@ public class GuiaApiController : ControllerBase
             });
         }
     }
+
+
+    [Authorize(Policy = "Guias.Ver")]
+    [HttpGet("obtenerXcodigo/{codigo}")]
+    public async Task<IActionResult> ObtenerGuiaPorCodigo(string codigo)
+    {
+        try
+        {
+            var guia = await _service.ObtenerGuiaXcodigo(codigo);
+            return Ok(new Respuesta
+            {
+               Exito = true,
+               Mensaje = $"Se obtuvo la guia con el codigo {codigo}",
+               Datos = guia
+            });
+        }
+        catch(NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch(Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Error interno en el servidor "
+            });
+        }
+    }
   
 
     //cometa
