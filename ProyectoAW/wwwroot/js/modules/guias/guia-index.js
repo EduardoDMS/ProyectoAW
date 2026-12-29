@@ -44,8 +44,8 @@ function inicializarTabla() {
                     const estados = {
                         'Pendiente': '<span class="badge bg-warning"> Pendiente </span>',
                         'En proceso': '<span class="badge bg-primary"> En proceso </span>',
-                        'Atendida': '<span class="badge bg-success"> Atendido </span>',
-                        'Cancelada': '<span class="badge bg-danger"> Cancelado </span>'
+                        'Atendida': '<span class="badge bg-success"> Atendida </span>',
+                        'Cancelada': '<span class="badge bg-danger"> Cancelada </span>'
                     };
 
                     return estados[estado] || '<span class="badge bg-secondary">Desconocido</span>'
@@ -312,7 +312,7 @@ function cargarProductosSelect(fila) {
 // EVENTOS
 function inicializarEventos() {
     document.getElementById('txtBuscarGuia').addEventListener('input', filtrarGuia);
-    document.getElementById('slcOperacion').addEventListener('change', filtrarGuia);
+    document.getElementById('slcOperacionFiltro').addEventListener('change', filtrarGuia);
     document.getElementById('slcEstado').addEventListener('change', filtrarGuia);
     document.getElementById('btnLimpiarFiltros').addEventListener('click', limpiarFiltros);
     document.getElementById('slcMotivoGuia').addEventListener('change', () => {
@@ -424,7 +424,7 @@ function filtrarGuia() {
         filtros.push({
             field: 'idTipoOperacionGuia',
             type: '=',
-            value: Number(operacion)
+            value: operacion
         });
     }
 
