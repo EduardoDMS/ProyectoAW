@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ProyectoAW.Modules.Maestros.Estados.Entities;
 using ProyectoAW.Infrastructure.Data;
 using ProyectoAW.Modules.Stocks.Entities;
 
@@ -46,6 +47,31 @@ namespace ProyectoAW.Modules.Stocks.Repositories
             return await query
                     .OrderByDescending(m => m.FchMovimiento).ToListAsync();
         }
+
+        public Task<MovimientoStock?> ObtenerTrasladoPorSolicitudAsync(Guid idSolicitud) =>
+            _context.MovimientoStock.AsNoTracking()
+                .Include(m => m.Producto)
+                .Include(m => m.Almacen)
+                .Include(m => m.UbicacionOrigen)
+                .Include(m => m.UbicacionDestino)
+                .FirstOrDefaultAsync(m => m.IdSolicitudTraslado == idSolicitud);
+
+        public Task<PreparacionTrasladoUbicacion?> ObtenerPreparacionTrasladoAsync(Guid idSolicitud) =>
+            _context.PreparacionesTrasladoUbicacion
+                .Include(p => p.Almacen)
+                .Include(p => p.Producto)
+                .Include(p => p.UbicacionOrigen)
+                .Include(p => p.UbicacionDestino)
+                .FirstOrDefaultAsync(p => p.IdSolicitud == idSolicitud);
+
+        public void AgregarPreparacionTraslado(PreparacionTrasladoUbicacion preparacion) =>
+            _context.PreparacionesTrasladoUbicacion.Add(preparacion);
+
+        public async Task<long> ObtenerCantidadPreparadaEnUbicacionAsync(int idProducto, int idUbicacion) =>
+            await _context.LecturasGuia.AsNoTracking()
+                .Where(l => l.IdProducto == idProducto && l.IdUbicacionOrigen == idUbicacion
+                    && l.Guia!.IdEstadoGuia == EstadoGuiasIds.EnProceso)
+                .SumAsync(l => (long?)l.Cantidad) ?? 0;
 
         public void AgregarMovimiento(MovimientoStock movimiento) =>
             _context.MovimientoStock.Add(movimiento);

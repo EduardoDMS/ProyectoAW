@@ -5,10 +5,11 @@ namespace ProyectoAW.Modules.Stocks.Dtos.Response
         public int IdMovimientoStock { get; set; }
         public int IdProducto { get; set; }
         public int IdAlmacen { get; set; }
-        public int IdTipoOperacion { get; set; }
+        public int? IdTipoOperacion { get; set; }
+        public string ClaseMovimiento { get; set; } = string.Empty;
         public int Cantidad { get; set; }
         public string FchMovimiento { get; set; } = string.Empty;
-        public int IdGuia { get; set; }
+        public int? IdGuia { get; set; }
         public string Observacion { get; set; } = string.Empty;
         public int CantidadDiferenciada { get; set; }
         public int? IdUbicacionOrigen { get; set; }

@@ -1,16 +1,56 @@
-﻿document.addEventListener('DOMContentLoaded', () => {
+let tipoConsulta = 'productos';
+let consultaActual = 0;
+
+document.addEventListener('DOMContentLoaded', () => {
     // dentro colocar los metodos q deseas cargar de este js
     const btnBuscar = document.getElementById('btnBuscar');
     const txtCodigo = document.getElementById('txtCodigo');
+    const botones = document.querySelectorAll('[data-tipo]');
+
+    function buscar() {
+        if (tipoConsulta === 'productos') obtenerDetallesViaCodigoDeProducto(txtCodigo.value);
+        else obtenerDetallesViaUbicacion(txtCodigo.value);
+    }
+
+    txtCodigo.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            buscar();
+        }
+    });
+
+    botones.forEach(boton => {
+        boton.addEventListener('click', () => {
+            if (tipoConsulta === boton.dataset.tipo) return;
+            tipoConsulta = boton.dataset.tipo;
+            consultaActual++;
+            botones.forEach(opcion => {
+                const activo = opcion === boton;
+                opcion.classList.toggle('active', activo);
+                opcion.setAttribute('aria-pressed', String(activo));
+            });
+            document.getElementById('lblCodigo').textContent = tipoConsulta === 'productos'
+                ? 'Código del producto' : 'Código de la ubicación';
+            txtCodigo.value = '';
+            const productos = document.getElementById('contenedorResultadosProductos');
+            const ubicaciones = document.getElementById('contenedorResultadosUbicaciones');
+            productos.classList.toggle('d-none', tipoConsulta !== 'productos');
+            ubicaciones.classList.toggle('d-none', tipoConsulta !== 'ubicaciones');
+            productos.replaceChildren();
+            ubicaciones.replaceChildren();
+            txtCodigo.focus();
+        });
+    });
 
     btnBuscar.addEventListener('click', () => {
-        obtenerDetallesViaCodigoDeProducto(txtCodigo.value);
+        buscar();
     });
 
 });
 
 async function obtenerDetallesViaCodigoDeProducto(codProducto) {
-    const contenedor = document.getElementById('contenedorResultados');
+    const consulta = ++consultaActual;
+    const contenedor = document.getElementById('contenedorResultadosProductos');
     const template = document.getElementById('templateProducto');
 
     try {
@@ -30,6 +70,7 @@ async function obtenerDetallesViaCodigoDeProducto(codProducto) {
         });
 
         const resultado = await response.json();
+        if (consulta !== consultaActual) return;
 
         if (!response.ok || !resultado.exito) {
             throw new Error(resultado.mensaje || 'Error al cargar la guia');
@@ -76,13 +117,54 @@ async function obtenerDetallesViaCodigoDeProducto(codProducto) {
             contenedor.appendChild(card);
         });
     } catch (error) {
-        contenedor.textContent = error.message;
+        if (consulta === consultaActual) contenedor.textContent = error.message;
     }
 }
 
+async function obtenerDetallesViaUbicacion(codUbicacion) {
+    const consulta = ++consultaActual;
+    const contenedor = document.getElementById('contenedorResultadosUbicaciones');
+    const template = document.getElementById('templateUbicacion');
+    const templateProducto = document.getElementById('templateProductoEnUbicacion');
 
+    try {
+        contenedor.replaceChildren();
+        if (!codUbicacion?.trim()) {
+            contenedor.textContent = 'Ingrese el código de la ubicación.';
+            return;
+        }
 
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_BASE_URL}/api/UbicacionApi/${encodeURIComponent(codUbicacion.trim())}/stock`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const resultado = await response.json();
+        if (consulta !== consultaActual) return;
+        if (!response.ok || !resultado.exito) {
+            throw new Error(resultado.mensaje || 'No se pudo consultar la ubicación.');
+        }
 
+        const ubicacion = resultado.datos;
+        const card = template.content.cloneNode(true);
+        card.querySelector('.nombre-almacen').textContent = ubicacion.nombreAlmacen;
+        card.querySelector('.nombre-Ubicacion').textContent = `${ubicacion.codigoUbicacion} - ${ubicacion.nombreUbicacion}`;
+        const productos = card.querySelector('.productos');
+
+        if (!ubicacion.productos?.length) {
+            productos.textContent = 'Esta ubicación no tiene productos con stock.';
+        } else {
+            ubicacion.productos.forEach(producto => {
+                const fila = templateProducto.content.cloneNode(true);
+                fila.querySelector('.codigo').textContent = `${producto.codigoProducto} - ${producto.nombreProducto}`;
+                fila.querySelector('.cantidad').textContent = producto.stock;
+                productos.appendChild(fila);
+            });
+        }
+        contenedor.appendChild(card);
+    } catch (error) {
+        if (consulta === consultaActual) contenedor.textContent = error.message;
+    }
+}
 
 function mostrarCampo(idContenedor, idTexto, valor) {
     const contenedor = document.getElementById(idContenedor);

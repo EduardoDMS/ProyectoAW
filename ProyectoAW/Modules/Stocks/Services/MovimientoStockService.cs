@@ -86,6 +86,7 @@ namespace ProyectoAW.Modules.Stocks.Services
                 IdProducto = movimiento.IdProducto,
                 IdAlmacen = movimiento.IdAlmacen,
                 IdTipoOperacion = movimiento.IdTipoOperacion,
+                ClaseMovimiento = movimiento.ClaseMovimiento.ToString(),
                 Cantidad = movimiento.Cantidad,
                 FchMovimiento = movimiento.FchMovimiento,
                 IdGuia = movimiento.IdGuia,
@@ -95,11 +96,14 @@ namespace ProyectoAW.Modules.Stocks.Services
                 IdUbicacionDestino = movimiento.IdUbicacionDestino,
                 NumeroGuia = movimiento.Guia?.NumeroGuia ?? string.Empty,
                 MotivoGuia = movimiento.Guia?.Motivo?.NombreMotivo ?? "—",
-                Operacion = movimiento.OperacionGuias?.Nombre ?? string.Empty,
+                Operacion = movimiento.ClaseMovimiento == ClaseMovimientoStock.TrasladoUbicaciones
+                    ? "Traslado entre ubicaciones" : movimiento.OperacionGuias?.Nombre ?? string.Empty,
                 CodigoProducto = movimiento.Producto?.Codigo ?? string.Empty,
                 Producto = movimiento.Producto?.Nombre ?? string.Empty,
-                Origen = NombreOrigen(movimiento),
-                Destino = NombreDestino(movimiento),
+                Origen = movimiento.ClaseMovimiento == ClaseMovimientoStock.TrasladoUbicaciones
+                    ? movimiento.Almacen?.Nombre ?? string.Empty : NombreOrigen(movimiento),
+                Destino = movimiento.ClaseMovimiento == ClaseMovimientoStock.TrasladoUbicaciones
+                    ? movimiento.Almacen?.Nombre ?? string.Empty : NombreDestino(movimiento),
                 CantidadEsperada = movimiento.Guia?.Detalles
                     .FirstOrDefault(detalle => detalle.IdProducto == movimiento.IdProducto)?.Cantidad ?? 0,
                 IdUsuarioOperador = movimiento.IdUsuarioOperador,
@@ -266,6 +270,20 @@ namespace ProyectoAW.Modules.Stocks.Services
                 var stock = await _repository.ObtenerCantidadStockAsync(ubicacion.IdUbicacion, producto.IdProducto);
                 
                 var lecturasProducto = await _repository.ListarPreparacionesSalidaAsync(idGuia, producto.IdProducto);
+                if (request.Cantidad <= 0)
+                    throw new NegocioException("La cantidad a preparar debe ser mayor que cero.");
+
+                var cantidadSolicitada = guia.Detalles
+                    .Where(detalle => detalle.IdProducto == producto.IdProducto)
+                    .Sum(detalle => detalle.Cantidad);
+                var cantidadPreparada = lecturasProducto.Sum(lectura => (long)lectura.Cantidad);
+                var cantidadPendiente = cantidadSolicitada - cantidadPreparada;
+
+                if (request.Cantidad > cantidadPendiente)
+                    throw new NegocioException(
+                        $"La cantidad a preparar supera lo solicitado en la guía. " +
+                        $"Solicitado: {cantidadSolicitada}, preparado: {cantidadPreparada}, pendiente: {Math.Max(cantidadPendiente, 0)}.");
+
                 var lecturaExistente = lecturasProducto.FirstOrDefault(lectura =>
                     lectura.IdUbicacionOrigen == ubicacion.IdUbicacion &&
                     lectura.IdUsuarioOperador == _currentUser.IdUsuario);
@@ -605,6 +623,9 @@ namespace ProyectoAW.Modules.Stocks.Services
                 
                 if (ubicacion is null)
                     throw new NegocioException("La ubicación no existe, está inactiva o no pertenece al almacén destino de la guía.");
+
+                if (ubicacion.EsUbicacionDespacho)
+                    throw new NegocioException("La ubicación seleccionada está habilitada para despacho. Para una guía de entrada, selecciona una ubicación que no sea de despacho.");
 
                 var cantidadYaUbicada = recepcion.Ubicaciones.Sum(item => (long)item.Cantidad);
                 
@@ -1001,12 +1022,12 @@ namespace ProyectoAW.Modules.Stocks.Services
         private static string NombreOrigen(MovimientoStock movimiento) =>
                                                            movimiento.IdTipoOperacion == TipoOperacionGuiaIds.Entrada
                                                            ? movimiento.Guia?.Proveedor?.RazonSocial ?? "Cliente"
-                                                           : movimiento.Guia?.AlmacenDestino?.Nombre ?? "Almacen";
+                                                           : movimiento.Guia?.AlmacenOrigen?.Nombre ?? movimiento.Almacen?.Nombre ?? "Almacen";
 
         private static string NombreDestino(MovimientoStock movimiento) =>
                                                             movimiento.IdTipoOperacion == TipoOperacionGuiaIds.Salida
                                                             ? movimiento.Guia?.Proveedor?.RazonSocial ?? "Cliente"
-                                                            : movimiento.Guia?.AlmacenDestino?.Nombre ?? "Almacen";
+                                                            : movimiento.Guia?.AlmacenDestino?.Nombre ?? movimiento.Almacen?.Nombre ?? "Almacen";
 
         private static int? ObtenerUbicacionComun(IEnumerable<int?> ubicaciones)
         {

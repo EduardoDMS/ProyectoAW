@@ -198,7 +198,12 @@ public class GuiaRepository : IGuiaRepository
         };
     }
 
-   
+
+    public async Task<Guia?> ObtenerGuiaXCodigo(string codigo) => await ConsultaGuias().FirstOrDefaultAsync(g => g.NumeroGuia == codigo);
+    
+
+
+
     #region Metodos_Privados
     // En vez de colocar todo en la funcion de repo mejor lo corte en metodos privados :v
     private async Task<List<ContinuacionRecepcionDatos>> ObtenerContinuacionRecepcionAsync(int idGuia, int idOperador)
@@ -252,7 +257,6 @@ public class GuiaRepository : IGuiaRepository
             })
             .ToList();
     }
-
     private async Task<List<ContinuacionUbicacionDatos>> ObtenerContinuacionUbicacionAsync(int idGuia, int idOperador)
     {
         var productosGuia = await _context.DetallesGuia
@@ -339,8 +343,7 @@ public class GuiaRepository : IGuiaRepository
             })
             .ToList();
     }
-
-
+    //
     // 
     private async Task<List<ContinuacionPreparacionSalidaDatos>> ObtenerContinuacionPreparacionSalidaAsync(int idGuia, int idOperador)
     {
@@ -376,7 +379,6 @@ public class GuiaRepository : IGuiaRepository
             };
         }).ToList();
     }
-
     private async Task<List<ContinuacionDespachoSalidaDatos>> ObtenerContinuacionDespachoSalidaAsync(int idGuia, int idOperador)
     {
         var productos = await _context.DetallesGuia.AsNoTracking()
@@ -433,8 +435,7 @@ public class GuiaRepository : IGuiaRepository
             };
         }).ToList();
     }
-
-
+    //
     #endregion
 
 }
