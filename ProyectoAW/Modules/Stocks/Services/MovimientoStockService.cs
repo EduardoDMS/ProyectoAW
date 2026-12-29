@@ -86,6 +86,7 @@ namespace ProyectoAW.Modules.Stocks.Services
                 IdProducto = movimiento.IdProducto,
                 IdAlmacen = movimiento.IdAlmacen,
                 IdTipoOperacion = movimiento.IdTipoOperacion,
+                ClaseMovimiento = movimiento.ClaseMovimiento.ToString(),
                 Cantidad = movimiento.Cantidad,
                 FchMovimiento = movimiento.FchMovimiento,
                 IdGuia = movimiento.IdGuia,
@@ -95,11 +96,14 @@ namespace ProyectoAW.Modules.Stocks.Services
                 IdUbicacionDestino = movimiento.IdUbicacionDestino,
                 NumeroGuia = movimiento.Guia?.NumeroGuia ?? string.Empty,
                 MotivoGuia = movimiento.Guia?.Motivo?.NombreMotivo ?? "—",
-                Operacion = movimiento.OperacionGuias?.Nombre ?? string.Empty,
+                Operacion = movimiento.ClaseMovimiento == ClaseMovimientoStock.TrasladoUbicaciones
+                    ? "Traslado entre ubicaciones" : movimiento.OperacionGuias?.Nombre ?? string.Empty,
                 CodigoProducto = movimiento.Producto?.Codigo ?? string.Empty,
                 Producto = movimiento.Producto?.Nombre ?? string.Empty,
-                Origen = NombreOrigen(movimiento),
-                Destino = NombreDestino(movimiento),
+                Origen = movimiento.ClaseMovimiento == ClaseMovimientoStock.TrasladoUbicaciones
+                    ? movimiento.Almacen?.Nombre ?? string.Empty : NombreOrigen(movimiento),
+                Destino = movimiento.ClaseMovimiento == ClaseMovimientoStock.TrasladoUbicaciones
+                    ? movimiento.Almacen?.Nombre ?? string.Empty : NombreDestino(movimiento),
                 CantidadEsperada = movimiento.Guia?.Detalles
                     .FirstOrDefault(detalle => detalle.IdProducto == movimiento.IdProducto)?.Cantidad ?? 0,
                 IdUsuarioOperador = movimiento.IdUsuarioOperador,
@@ -1018,12 +1022,12 @@ namespace ProyectoAW.Modules.Stocks.Services
         private static string NombreOrigen(MovimientoStock movimiento) =>
                                                            movimiento.IdTipoOperacion == TipoOperacionGuiaIds.Entrada
                                                            ? movimiento.Guia?.Proveedor?.RazonSocial ?? "Cliente"
-                                                           : movimiento.Guia?.AlmacenDestino?.Nombre ?? "Almacen";
+                                                           : movimiento.Guia?.AlmacenOrigen?.Nombre ?? movimiento.Almacen?.Nombre ?? "Almacen";
 
         private static string NombreDestino(MovimientoStock movimiento) =>
                                                             movimiento.IdTipoOperacion == TipoOperacionGuiaIds.Salida
                                                             ? movimiento.Guia?.Proveedor?.RazonSocial ?? "Cliente"
-                                                            : movimiento.Guia?.AlmacenDestino?.Nombre ?? "Almacen";
+                                                            : movimiento.Guia?.AlmacenDestino?.Nombre ?? movimiento.Almacen?.Nombre ?? "Almacen";
 
         private static int? ObtenerUbicacionComun(IEnumerable<int?> ubicaciones)
         {
