@@ -46,6 +46,11 @@ namespace ProyectoAW.Modules.Stocks.Repositories
             .ToListAsync();
         }
 
+        public async Task<long> ObtenerTotalUbicadoAsync(int idAlmacen, int idProducto) =>
+            await _context.StockUbicacion.AsNoTracking()
+                .Where(s => s.IdProducto == idProducto && s.Ubicacion!.IdAlmacen == idAlmacen)
+                .SumAsync(s => (long?)s.CantidadActual) ?? 0;
+
         public Task<List<StockUbicacion>> ObtenerStockUbicacionAlmacenAsync(int idAlmacen, int isProducto)
         {
             return _context.StockUbicacion

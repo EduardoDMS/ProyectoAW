@@ -3,6 +3,10 @@ using ProyectoAW.Modules.Maestros.Ubicaciones.DTOs.Responses;
 using ProyectoAW.Modules.Maestros.Ubicaciones.Repositories;
 using ProyectoAW.Modules.Maestros.Ubicaciones.Entities;
 using ProyectoAW.Infraestructure.RP;
+using ProyectoAW.Infrastructure.Data;
+using ProyectoAW.Modules.Maestros.Almacenes.Repositories;
+using ProyectoAW.Modules.Stocks.Entities;
+using ProyectoAW.Modules.Stocks.Repositories;
 
 
 namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
@@ -10,10 +14,17 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
     public class UbicacionService : IUbicacionService
     {
         private readonly IUbicacionRepository _repository;
+        private readonly IStockBalanceRepository _stocks;
+        private readonly IAlmacenRepository _almacenes;
+        private readonly ITransactionManager _transactions;
 
-        public UbicacionService(IUbicacionRepository repository)
+        public UbicacionService(IUbicacionRepository repository, IStockBalanceRepository stocks,
+            IAlmacenRepository almacenes, ITransactionManager transactions)
         {
             _repository = repository;
+            _stocks = stocks;
+            _almacenes = almacenes;
+            _transactions = transactions;
         }
 
         public async Task<UbicacionStockDto?> ObtenerDisponibilidadPorCodigoAsync(string codigo)
@@ -45,39 +56,94 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Services
         }
         public async Task<bool> ActualizarAsync(int id, ActualizarUbicacionDto dto)
         {
-            var ubicacion = await _repository.ObtenerUbicacionPorIdAsync(id);
-            
-            if(ubicacion == null)
-                return false;
-            // ya todos los services cumplen la la lavor de proteger en caso se ingrese un codigo que ya existe en otra ubicacion, por lo que no es necesario validar aqui, pero si se puede validar que el codigo no sea nulo o vacio
-            var codigo = dto.Codigo.Trim();
-
-            if(string.IsNullOrEmpty(codigo))
-                throw new NegocioException("El código de la ubicación no puede ser nulo o vacío.");
-
-            var ubicacionConElMismoCodigo = await _repository.ObtenerUbicacionPorCodigoAsync(codigo);
-            if(ubicacionConElMismoCodigo != null && ubicacionConElMismoCodigo.IdUbicacion != id)
+            bool actualizado = false;
+            await _transactions.ExecuteSerializableAsync(async _ =>
             {
-                throw new NegocioException($"Ya existe una ubicación con el código '{codigo}'.");
-            }
+                var ubicacion = await _repository.ObtenerUbicacionPorIdAsync(id);
+                if (ubicacion is null)
+                    return;
 
-            if ((!dto.Activo || !dto.EsUbicacionDespacho || dto.IdAlmacen != ubicacion.IdAlmacen) &&
-                await _repository.TieneDespachosEnCursoAsync(id))
-                throw new NegocioException("La ubicación tiene asignaciones de despacho en guías pendientes o en proceso.");
+                var codigo = dto.Codigo?.Trim();
+                if (string.IsNullOrWhiteSpace(codigo))
+                    throw new NegocioException("El código de la ubicación no puede ser nulo o vacío.");
 
-            ubicacion.Codigo = codigo;
-            ubicacion.Nombre = dto.Nombre?.Trim();
-            ubicacion.Activo = dto.Activo;
-            ubicacion.EsUbicacionDespacho = dto.EsUbicacionDespacho;
-            ubicacion.FchModificacion = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
-            ubicacion.IdAlmacen = dto.IdAlmacen;
+                var existente = await _repository.ObtenerUbicacionPorCodigoAsync(codigo);
+                if (existente != null && existente.IdUbicacion != id)
+                    throw new NegocioException($"Ya existe una ubicación con el código '{codigo}'.");
 
-            await _repository.ActualizarUbicacionAsync(ubicacion);
+                int almacenAnterior = ubicacion.IdAlmacen;
+                bool cambiaAlmacen = dto.IdAlmacen != almacenAnterior;
+                bool cambiaUso = cambiaAlmacen || !dto.Activo || dto.EsUbicacionDespacho != ubicacion.EsUbicacionDespacho;
+                if (cambiaUso && (await _repository.TieneGuiaAsignadaAsync(id) ||
+                                  await _repository.TieneDespachosEnCursoAsync(id)))
+                    throw new NegocioException("La ubicación está asociada a una guía pendiente o en proceso.");
 
-            return true;
+                List<StockUbicacion> saldos = [];
+                if (cambiaAlmacen)
+                {
+                    var destino = await _almacenes.ObtenerAlmacenPorIdAsync(dto.IdAlmacen);
+                    if (destino?.Activo != true)
+                        throw new NegocioException("El almacén de destino no existe o está inactivo.");
 
+                    saldos = await _repository.ListarSaldosUbicacionAsync(id);
+                    foreach (var saldo in saldos)
+                    {
+                        var stockAnterior = (await _stocks.ObtenerStockAlmacenAsync(almacenAnterior, saldo.IdProducto)).FirstOrDefault();
+                        if (stockAnterior is null)
+                            throw new NegocioException($"Falta el saldo del producto {saldo.IdProducto} en el almacén de origen. Revisa la consistencia del inventario.");
+                        if (stockAnterior.StockComprometido > 0)
+                            throw new NegocioException($"No se puede cambiar de almacén. El producto {saldo.IdProducto} tiene stock comprometido en el almacén de origen.");
+                    }
+                }
+
+                ubicacion.Codigo = codigo;
+                ubicacion.Nombre = dto.Nombre?.Trim();
+                ubicacion.Activo = dto.Activo;
+                ubicacion.EsUbicacionDespacho = dto.EsUbicacionDespacho;
+                ubicacion.FchModificacion = DateTimeText.From(DateTime.Now);
+                ubicacion.IdAlmacen = dto.IdAlmacen;
+                await _repository.ActualizarUbicacionAsync(ubicacion);
+
+                if (cambiaAlmacen)
+                {
+                    foreach (var saldo in saldos)
+                    {
+                        await SincronizarSaldoAlmacenAsync(almacenAnterior, saldo.IdProducto);
+                        await SincronizarSaldoAlmacenAsync(dto.IdAlmacen, saldo.IdProducto);
+                    }
+                }
+                actualizado = true;
+            });
+            return actualizado;
         }
 
+        private async Task SincronizarSaldoAlmacenAsync(int idAlmacen, int idProducto)
+        {
+            // La ubicación ya cambió de almacén dentro de la misma transacción.
+            long total = await _stocks.ObtenerTotalUbicadoAsync(idAlmacen, idProducto);
+            var saldo = (await _stocks.ObtenerStockAlmacenAsync(idAlmacen, idProducto)).FirstOrDefault();
+            int comprometido = saldo?.StockComprometido ?? 0;
+            if (total < comprometido || total > int.MaxValue)
+                throw new NegocioException($"El saldo del producto {idProducto} en el almacén {idAlmacen} es inconsistente. Revisa el inventario.");
+
+            string fecha = DateTimeText.From(DateTime.Now);
+            if (saldo is null)
+            {
+                await _stocks.CrearSaldoAlmacenAsync(new StockAlmacen
+                {
+                    IdAlmacen = idAlmacen, IdProducto = idProducto, StockActual = (int)total,
+                    StockComprometido = comprometido, StockDisponible = (int)total - comprometido,
+                    FechaUltimoRegitro = fecha
+                });
+            }
+            else
+            {
+                saldo.StockActual = (int)total;
+                saldo.StockDisponible = (int)total - comprometido;
+                saldo.FechaUltimoRegitro = fecha;
+                await _stocks.ActualizarSaldoAlmacenAsync(saldo);
+            }
+        }
         public async Task<UbicacionDto> CrearUbicacionAsync(CrearUbicacionDto dto)
         {
             var codigo = dto.Codigo.Trim();

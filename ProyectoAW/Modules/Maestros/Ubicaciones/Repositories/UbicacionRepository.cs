@@ -67,14 +67,26 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
                      asignacion.Lectura.Guia.IdEstadoGuia == EstadoGuiasIds.EnProceso));
         }
 
-        public Task<bool> TieneGuiaAsignadaAsync(int idUbicacion)
+        public Task<List<ProyectoAW.Modules.Stocks.Entities.StockUbicacion>> ListarSaldosUbicacionAsync(int idUbicacion) =>
+            _context.StockUbicacion.AsNoTracking()
+                .Where(s => s.IdUbicacion == idUbicacion && s.CantidadActual > 0)
+                .OrderBy(s => s.IdProducto)
+                .ToListAsync();
+
+        public async Task<bool> TieneGuiaAsignadaAsync(int idUbicacion)
         {
-            return _context.LecturasGuia
+            bool lecturaAsignada = await _context.LecturasGuia
                 .AsNoTracking()
                 .AnyAsync(lectura =>
                     (lectura.IdUbicacionOrigen == idUbicacion || lectura.IdUbicacionDestino == idUbicacion) &&
                     lectura.Guia != null &&
                     (lectura.Guia.IdEstadoGuia == EstadoGuiasIds.Pendiente || lectura.Guia.IdEstadoGuia == EstadoGuiasIds.EnProceso));
+
+            return lecturaAsignada || await _context.UbicacionesRecepcionGuia.AsNoTracking()
+                .AnyAsync(ubicacion => ubicacion.IdUbicacionDestino == idUbicacion &&
+                    ubicacion.RecepcionProducto != null && ubicacion.RecepcionProducto.Guia != null &&
+                    (ubicacion.RecepcionProducto.Guia.IdEstadoGuia == EstadoGuiasIds.Pendiente ||
+                     ubicacion.RecepcionProducto.Guia.IdEstadoGuia == EstadoGuiasIds.EnProceso));
         }
 
         public Task<List<ProyectoAW.Modules.Stocks.Entities.StockUbicacion>> ListarStockPorUbicacionAsync(int idUbicacion)

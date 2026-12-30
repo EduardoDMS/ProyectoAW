@@ -14,6 +14,7 @@ namespace ProyectoAW.Modules.Maestros.Ubicaciones.Repositories
         Task UbicacionEliminarAsync(Ubicacion ubicacion);
         Task<bool> TieneGuiaAsignadaAsync(int idUbicacion);
         Task<bool> TieneDespachosEnCursoAsync(int idUbicacion);
+        Task<List<StockUbicacion>> ListarSaldosUbicacionAsync(int idUbicacion);
         Task<Ubicacion?> ComprobarUbicacionPerteneceAlmacenAsync(string codUbicacion, int idAlmacen);
         Task<List<StockUbicacion>> ListarStockPorUbicacionAsync(int idUbicacion);
     }

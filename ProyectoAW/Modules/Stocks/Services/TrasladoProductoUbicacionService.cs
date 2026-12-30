@@ -51,7 +51,7 @@ public class TrasladoProductoUbicacionService
         await _movimientos.GuardarCambiosAsync();
         return CrearResumen(p);
     }
-
+    
     public async Task<IReadOnlyList<TrasladoProductoUbicacionDto>> ListarEnProcesoAsync()
     {
         await _validaciones.ExigirOperadorAsync();
