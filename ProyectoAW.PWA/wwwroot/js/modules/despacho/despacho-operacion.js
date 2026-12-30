@@ -375,7 +375,7 @@ function actualizarCardsProductoUbicacion() {
         `;
         return;
     }
-
+    console.log(productosUbicacion);
     productosUbicacion.forEach(detalle => {
 
         const cantidadPreparada = Number(detalle.cantidadPreparada);
@@ -728,7 +728,7 @@ async function ubicarProducto() {
     }
 
     // Verificar que el producto pertenezca a la guía
-    const productoGuia = productosGuia.find(p => p.codProducto.toLowerCase() === codProducto.toLowerCase());
+    const productoGuia = productosUbicacion.find(p => p.codProducto.toLowerCase() === codProducto.toLowerCase());
 
     if (!productoGuia) {
         alert('El producto no pertenece a esta guía');
@@ -760,11 +760,13 @@ async function ubicarProducto() {
 
         const resultado = await response.json();
         console.log(resultado.mensaje);
+
         if (!response.ok || !resultado.exito) {
             throw new Error(resultado.mensaje || 'Error al ubicar el producto');
         }
 
-        // Actualizar cantidad registrada
+        // Actualizar cantidad ubicada
+        console.log("PRODUCTO GUIAAA" + productoGuia);
         productoGuia.cantidadUbicada += cantidad;
 
         // Actualizar cards
