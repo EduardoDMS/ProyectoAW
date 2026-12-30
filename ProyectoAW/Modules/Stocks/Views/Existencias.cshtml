@@ -18,5 +18,34 @@
 				</button> *@
 			</div>
 		</div>
+		<!-- Almacen -->
+		<div class="col-md-12 mb-3">
+			<label class="form-label">
+				Seleccione un almacén
+			</label>
+			<select id="slcAlmacen" class="form-select">
+				<option value="0">Ninguno</option>
+			</select>
+		</div>
 	</div>
 </div>
+
+<div id="divTblExistencias" class="card card-body d-none">
+	<div class="row mb-3">
+		<div class="col-md-6">
+			<label class="form-label">Movimiento</label>
+			<div class="input-group">
+				<input id="txtBuscarExistencias" class="form-control" placeholder="Buscar..." />
+				<button id="btnLimpiarFiltros" class="btn btn-outline-secondary"><i class="ti ti-eraser fs-5"></i></button>
+			</div>
+		</div>
+	</div>
+
+	<div id="tblExistencias" class="table-striped">
+
+	</div>
+</div>
+
+@section Scripts{
+	<script src="~/js/modules/stocks/stock-existencias.js" asp-append-version="true"></script>
+}

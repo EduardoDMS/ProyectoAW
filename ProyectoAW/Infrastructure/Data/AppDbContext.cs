@@ -43,6 +43,7 @@ namespace ProyectoAW.Infrastructure.Data
         public DbSet<EstadoGuia> EstadosGuia => Set<EstadoGuia>();
         public DbSet<TipoDocumento> TipoDocument => Set<TipoDocumento>();
         public DbSet<StockAlmacen> StockAlmacen => Set<StockAlmacen>();
+        public DbSet<PreparacionTrasladoUbicacion> PreparacionesTrasladoUbicacion => Set<PreparacionTrasladoUbicacion>();
         public DbSet<MovimientoStock> MovimientoStock => Set<MovimientoStock>();
         public DbSet<StockUbicacion> StockUbicacion => Set<StockUbicacion>();
         public DbSet<LecturaGuia> LecturasGuia => Set<LecturaGuia>();

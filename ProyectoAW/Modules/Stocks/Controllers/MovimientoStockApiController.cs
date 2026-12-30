@@ -12,10 +12,13 @@ namespace ProyectoAW.Modules.Stocks.Controllers;
 public class MovimientoStockApiController : ControllerBase
 {
     private readonly IMovimientoStockService _service;
+    private readonly IStockService _stockService;
 
-    public MovimientoStockApiController(IMovimientoStockService service)
+
+    public MovimientoStockApiController(IMovimientoStockService service,IStockService stockservice)
     {
         _service = service;
+        _stockService = stockservice;
     }
 
     [Authorize(Policy = "Stocks.Ver")]
@@ -85,6 +88,39 @@ public class MovimientoStockApiController : ControllerBase
             {
                 Exito = false,
                 Mensaje = "No se pudo obtener la guía solicitada."
+            });
+        }
+    }
+
+    //Existencias Service 
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpGet("existencias/{idAlmacen:int}")]
+    public async Task<IActionResult> Listar(int idAlmacen)
+    {
+        if (idAlmacen <= 0)
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = "Selecciona un almacén."
+            });
+
+        try
+        {
+            var existencias = await _stockService.ListarAsync(idAlmacen);
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Existencias obtenidas correctamente.",
+                Datos = existencias
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudieron consultar las existencias."
             });
         }
     }

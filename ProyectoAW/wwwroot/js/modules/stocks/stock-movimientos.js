@@ -60,13 +60,13 @@ async function cargarMovimientos() {
 }
 // EVENTOS
 function inicializarEventos() {
-    document.getElementById('txtBuscarMovimiento').addEventListener('input', filtrarGuia);
-    document.getElementById('slcOperacionFiltro').addEventListener('change', filtrarGuia);
+    document.getElementById('txtBuscarMovimiento').addEventListener('input', filtrarMovimiento);
+    document.getElementById('slcOperacionFiltro').addEventListener('change', filtrarMovimiento);
     document.getElementById('btnLimpiarFiltros').addEventListener('click', limpiarFiltros);
 }
 
 // FILTROS
-function filtrarGuia() {
+function filtrarMovimiento() {
     const busqueda = document.getElementById('txtBuscarMovimiento').value.trim();
     const operacion = document.getElementById('slcOperacionFiltro').value;
 

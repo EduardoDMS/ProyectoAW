@@ -158,6 +158,48 @@ public class GuiaService : IGuiaService
         };
     }
 
+    public async Task<GuiaDto> ObtenerGuiaXcodigo(string codigo)
+    {
+        var guia = await _repository.ObtenerGuiaXCodigo(codigo);
+
+        if (guia == null)
+            throw new NegocioException($"No se encontro una guia con el codigo de {codigo}");
+
+        return new GuiaDto
+        {
+            IdUsuarioRegistro = guia.IdUsuarioRegistro,
+            UsuarioNombre = NombreCompleto(guia.UsuarioRegistro),
+            NombreOperador = guia.UsuarioOperador is null ? null : NombreCompleto(guia.UsuarioOperador),
+            IdGuia = guia.IdGuia,
+            NumeroGuia = guia.NumeroGuia,
+            IdTipoOperacionGuia = guia.IdTipoOperacionGuia,
+            TipoOperacion = guia.TipoOperacion.Nombre,
+            IdMotivoGuia = guia.IdMotivoGuia,
+            IdGuiaRelacionada = guia.IdGuiaRelacionada,
+            Motivo = guia.Motivo?.NombreMotivo ?? string.Empty,
+            Estado = guia.Estado.Nombre,
+            IdProveedor = guia.IdProveedor,
+            Proveedor = guia.Proveedor?.RazonSocial,
+            IdCliente = guia.IdCliente,
+            Cliente = guia.Cliente?.RazonSocial,
+            IdAlmacenOrigen = guia.IdAlmacenOrigen,
+            AlmacenOrigen = guia.AlmacenOrigen?.Nombre,
+            IdAlmacenDestino = guia.IdAlmacenDestino,
+            AlmacenDestino = guia.AlmacenDestino?.Nombre,
+            FechaProgramada = guia.FechaProgramada,
+            TipoDocumentoReferencia = guia.TipoDocumentoReferencia,
+            NumeroDocumentoReferencia = guia.NumeroDocumentoReferencia,
+            Observacion = guia.Observacion,
+            Detalles = guia.Detalles.Select(detalle => new DetalleGuiaDto
+            {
+                IdProducto = detalle.IdProducto,
+                Producto = detalle.Producto.Nombre,
+                CodProducto = detalle.Producto.Codigo,
+                Cantidad = detalle.Cantidad
+            }).ToList()
+        };
+    }
+    
     public async Task<GuiaDto?> ObtenerGuiaSalidaAsync(int id)
     {
         var guia = await _repository.ObtenerGuiaSalida(id);
@@ -208,20 +250,51 @@ public class GuiaService : IGuiaService
                 CodProducto = detalle.Producto.Codigo,
                 Cantidad = detalle.Cantidad,
                 StockDisponible = stockAlmacen.Sum(item => item.StockDisponible),
-                UbicacionesAlmacen = stockUbicaciones
-                    .Where(item => item.CantidadActual > 0 && item.Ubicacion?.Activo == true)
-                    .Select(item => new UbicacionStockGuiaDto
-                    {
-                        IdUbicacion = item.IdUbicacion,
-                        CodigoUbicacion = item.Ubicacion!.Codigo,
-                        NombreUbicacion = item.Ubicacion.Nombre ?? string.Empty,
-                        Cantidad = item.CantidadActual
-                    }).ToList()
+                UbicacionesAlmacen = SeleccionarUbicacionesSugeridas(stockUbicaciones, detalle.Cantidad)
             });
         }
 
         return guiaDto;
     }
+    private static List<UbicacionStockGuiaDto> SeleccionarUbicacionesSugeridas(
+        IEnumerable<ProyectoAW.Modules.Stocks.Entities.StockUbicacion> stocks, decimal cantidadSolicitada)
+    {
+        var disponibles = stocks
+            .Where(stock => stock.CantidadActual > 0 && stock.Ubicacion?.Activo == true)
+            .OrderBy(stock => stock.CantidadActual)
+            .ThenBy(stock => stock.IdUbicacion)
+            .ToList();
+
+        if (cantidadSolicitada <= 0)
+            return new List<UbicacionStockGuiaDto>();
+
+        var suficiente = disponibles.FirstOrDefault(stock => stock.CantidadActual >= cantidadSolicitada);
+        var seleccionadas = new List<ProyectoAW.Modules.Stocks.Entities.StockUbicacion>();
+        if (suficiente is not null)
+        {
+            seleccionadas.Add(suficiente);
+        }
+        else
+        {
+            decimal acumulado = 0;
+            foreach (var stock in disponibles.OrderByDescending(stock => stock.CantidadActual).ThenBy(stock => stock.IdUbicacion))
+            {
+                seleccionadas.Add(stock);
+                acumulado += stock.CantidadActual;
+                if (acumulado >= cantidadSolicitada)
+                    break;
+            }
+        }
+
+        return seleccionadas.Select(stock => new UbicacionStockGuiaDto
+        {
+            IdUbicacion = stock.IdUbicacion,
+            CodigoUbicacion = stock.Ubicacion!.Codigo,
+            NombreUbicacion = stock.Ubicacion.Nombre ?? string.Empty,
+            Cantidad = stock.CantidadActual
+        }).ToList();
+    }
+
     public async Task<GuiaDto> CrearAsync(CrearGuiaDto request)
     {
         // obtienes el valor del usuario que esta en sesion 
@@ -786,16 +859,22 @@ public class GuiaService : IGuiaService
         if (string.IsNullOrWhiteSpace(codigoUbicacion))
             throw new NegocioException("Debe ingresar o escanear un codigo de ubicacion");
 
-        var guiaSalida = await ObtenerGuiaSalidaAsync(idGuia) ?? throw new NegocioException("No se encontro la guia de Salida");
-        var codigoNormalizado = codigoUbicacion.Trim().ToUpper();
-        
-        return guiaSalida.Detalles
-                                .SelectMany(d => d.UbicacionesAlmacen)
-                                .Any(u => string.Equals(u.CodigoUbicacion?.Trim(), codigoNormalizado, StringComparison.OrdinalIgnoreCase)
-                                        && u.Cantidad > 0);
+        var guia = await _repository.ObtenerGuiaSalida(idGuia)
+            ?? throw new NegocioException("No se encontro la guia de Salida");
+        if (!guia.IdAlmacenOrigen.HasValue)
+            return false;
+
+        foreach (var idProducto in guia.Detalles.Select(detalle => detalle.IdProducto).Distinct())
+        {
+            var stocks = await _stockRepository.ObtenerStockUbicacionAlmacenAsync(guia.IdAlmacenOrigen.Value, idProducto);
+            if (stocks.Any(stock => stock.CantidadActual > 0 && stock.Ubicacion?.Activo == true
+                && string.Equals(stock.Ubicacion.Codigo?.Trim(), codigoUbicacion.Trim(), StringComparison.OrdinalIgnoreCase)))
+                return true;
+        }
+        return false;
     }
 
-
+  
 
     #region Metodos de validacion
 
@@ -963,7 +1042,8 @@ public class GuiaService : IGuiaService
     private static string NombreCompleto(Usuario? usuario) =>
         usuario is null ? string.Empty : $"{usuario.Nombre} {usuario.Apellido}".Trim();
 
- 
+
+
 
 
 
@@ -971,5 +1051,5 @@ public class GuiaService : IGuiaService
 
 
     #endregion
-
+  
 }

@@ -24,4 +24,5 @@ public interface IGuiaService
     Task<bool> ValidarUbicacionSalidaAsync(int idGuia, string codigoUbicacion);
 
     Task<List<GuiaDto>> ListarUltimas10GuiasExcedidas();
+    Task<GuiaDto> ObtenerGuiaXcodigo(string codigo);
 }

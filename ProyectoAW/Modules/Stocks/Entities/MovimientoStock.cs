@@ -7,16 +7,24 @@ using ProyectoAW.Modules.Seguridad.Usuarios.Entitites;
 
 namespace ProyectoAW.Modules.Stocks.Entities
 {
+    public enum ClaseMovimientoStock
+    {
+        Guia = 0,
+        TrasladoUbicaciones = 1
+    }
+
     public class MovimientoStock
     {
         public int IdMovimientoStock { get; set; }
         public int IdProducto { get; set; }
         public int IdAlmacen { get; set; }
-        public int IdTipoOperacion { get; set; }
+        public int? IdTipoOperacion { get; set; }
+        public ClaseMovimientoStock ClaseMovimiento { get; set; }
+        public Guid? IdSolicitudTraslado { get; set; }
         public int Cantidad { get; set; }
         public string FchMovimiento { get; set; } = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
 
-        public int IdGuia { get; set; }
+        public int? IdGuia { get; set; }
         public int IdUsuarioOperador { get; set; }
         public string Observacion { get; set; } = string.Empty;
         public int CantidadDiferenciada { get; set; }
