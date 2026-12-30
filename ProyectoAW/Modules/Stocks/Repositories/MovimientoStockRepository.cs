@@ -16,6 +16,7 @@ namespace ProyectoAW.Modules.Stocks.Repositories
           var query = _context.MovimientoStock
                 .AsNoTracking()
                 .Include(m => m.Producto)
+                .Include(m => m.PreparacionTraslado)
                 .Include(m => m.Almacen)
                 .Include(m => m.OperacionGuias)
                 .Include(m => m.Guia).ThenInclude(g => g!.Proveedor)
@@ -48,21 +49,22 @@ namespace ProyectoAW.Modules.Stocks.Repositories
                     .OrderByDescending(m => m.FchMovimiento).ToListAsync();
         }
 
-        public Task<MovimientoStock?> ObtenerTrasladoPorSolicitudAsync(Guid idSolicitud) =>
-            _context.MovimientoStock.AsNoTracking()
-                .Include(m => m.Producto)
-                .Include(m => m.Almacen)
-                .Include(m => m.UbicacionOrigen)
-                .Include(m => m.UbicacionDestino)
-                .FirstOrDefaultAsync(m => m.IdSolicitudTraslado == idSolicitud);
-
-        public Task<PreparacionTrasladoUbicacion?> ObtenerPreparacionTrasladoAsync(Guid idSolicitud) =>
+        public Task<PreparacionTrasladoUbicacion?> ObtenerPreparacionTrasladoAsync(int idPreparacion) =>
             _context.PreparacionesTrasladoUbicacion
                 .Include(p => p.Almacen)
-                .Include(p => p.Producto)
-                .Include(p => p.UbicacionOrigen)
-                .Include(p => p.UbicacionDestino)
-                .FirstOrDefaultAsync(p => p.IdSolicitud == idSolicitud);
+                .Include(p => p.Detalles).ThenInclude(d => d.Producto)
+                .Include(p => p.Detalles).ThenInclude(d => d.UbicacionOrigen)
+                .Include(p => p.Detalles).ThenInclude(d => d.Destinos).ThenInclude(d => d.UbicacionDestino)
+                .FirstOrDefaultAsync(p => p.IdPreparacionTraslado == idPreparacion);
+
+        public async Task<IReadOnlyList<PreparacionTrasladoUbicacion>> ListarTrasladosEnProcesoAsync(int idOperador) =>
+            await _context.PreparacionesTrasladoUbicacion.AsNoTracking()
+                .Include(p => p.Almacen)
+                .Include(p => p.Detalles).ThenInclude(d => d.Producto)
+                .Include(p => p.Detalles).ThenInclude(d => d.UbicacionOrigen)
+                .Include(p => p.Detalles).ThenInclude(d => d.Destinos).ThenInclude(d => d.UbicacionDestino)
+                .Where(p => p.IdUsuarioOperador == idOperador && p.Estado == EstadoTrasladoUbicacion.EnProceso)
+                .OrderByDescending(p => p.IdPreparacionTraslado).ToListAsync();
 
         public void AgregarPreparacionTraslado(PreparacionTrasladoUbicacion preparacion) =>
             _context.PreparacionesTrasladoUbicacion.Add(preparacion);

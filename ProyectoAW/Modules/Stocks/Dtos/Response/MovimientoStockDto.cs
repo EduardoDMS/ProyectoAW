@@ -17,6 +17,7 @@ namespace ProyectoAW.Modules.Stocks.Dtos.Response
 
         // No estan en MovimientoStock; se obtienen desde las entidades relacionadas.
         public string NumeroGuia { get; set; } = string.Empty;
+        public string? NumeroMovimiento { get; set; }
         public string MotivoGuia { get; set; } = string.Empty;
         public string Operacion { get; set; } = string.Empty;
         public string CodigoProducto { get; set; } = string.Empty;
