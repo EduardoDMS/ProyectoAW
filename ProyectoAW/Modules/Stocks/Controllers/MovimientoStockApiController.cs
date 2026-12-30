@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using ProyectoAW.Infraestructure.RP;
 using ProyectoAW.Modules.Stocks.Dtos.Request;
 using ProyectoAW.Modules.Stocks.Services;
@@ -13,12 +13,15 @@ public class MovimientoStockApiController : ControllerBase
 {
     private readonly IMovimientoStockService _service;
     private readonly IStockService _stockService;
+    private readonly TrasladoProductoUbicacionService _traslados;
 
 
-    public MovimientoStockApiController(IMovimientoStockService service,IStockService stockservice)
+    public MovimientoStockApiController(IMovimientoStockService service,IStockService stockservice,
+        TrasladoProductoUbicacionService traslados)
     {
         _service = service;
         _stockService = stockservice;
+        _traslados = traslados;
     }
 
     [Authorize(Policy = "Stocks.Ver")]
@@ -619,4 +622,298 @@ public class MovimientoStockApiController : ControllerBase
     }
 
   
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Crear")]
+    [HttpPost("ubicaciones/iniciar")]
+    public async Task<IActionResult> IniciarTraslado()
+    {
+        try
+        {
+            var inicio = await _traslados.IniciarAsync();
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Traslado iniciado correctamente.",
+                Datos = inicio
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo completar la operación de traslado."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpGet("ubicaciones/en-proceso")]
+    public async Task<IActionResult> ListarTrasladosEnProceso()
+    {
+        try
+        {
+            var traslado_proceso = await _traslados.ListarEnProcesoAsync();
+
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Traslados en proceso obtenidos correctamente.",
+                Datos = traslado_proceso
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo completar la operación de traslado."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Actualizar")]
+    [HttpPost("ubicaciones/{idPreparacion:int}/preparar")]
+    public async Task<IActionResult> PrepararTraslado(int idPreparacion, [FromBody] PrepararTrasladoUbicacionRequest request)
+    {
+        try
+        {
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Origen preparado correctamente.",
+                Datos = await _traslados.PrepararAsync(idPreparacion, request)
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo completar la operación de traslado."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Actualizar")]
+    [HttpPost("ubicaciones/{idPreparacion:int}/ubicar")]
+    public async Task<IActionResult> UbicarTraslado(int idPreparacion, [FromBody] UbicarTrasladoRequest request)
+    {
+        try
+        {
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Destino asignado correctamente.",
+                Datos = await _traslados.UbicarAsync(idPreparacion, request)
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo completar la operación de traslado."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpGet("ubicaciones/{idPreparacion:int}/resumen")]
+    public async Task<IActionResult> ObtenerResumenTraslado(int idPreparacion)
+    {
+        try
+        {
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Resumen obtenido correctamente.",
+                Datos = await _traslados.ObtenerResumenAsync(idPreparacion)
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo completar la operación de traslado."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Actualizar")]
+    [HttpPost("ubicaciones/{idPreparacion:int}/finalizar")]
+    public async Task<IActionResult> FinalizarTraslado(int idPreparacion)
+    {
+        try
+        {
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Traslado finalizado correctamente.",
+                Datos = await _traslados.FinalizarAsync(idPreparacion)
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo completar la operación de traslado."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Actualizar")]
+    [HttpPost("ubicaciones/{idPreparacion:int}/cancelar")]
+    public async Task<IActionResult> CancelarTraslado(int idPreparacion)
+    {
+        try
+        {
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Traslado cancelado correctamente.",
+                Datos = await _traslados.CancelarAsync(idPreparacion)
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta
+            {
+                Exito = false,
+                Mensaje = ex.Message
+            });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta
+            {
+                Exito = false,
+                Mensaje = "No se pudo completar la operación de traslado."
+            });
+        }
+    }
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpPost("ubicaciones/{idPreparacion:int}/validar-ubicacion")]
+    public async Task<IActionResult> ValidarUbicacionTraslado(int idPreparacion, [FromBody] ValidarUbicacionTrasladoRequest request)
+    {
+        try
+        {
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Ubicación válida para el almacén seleccionado.",
+                Datos = await _traslados.ValidarUbicacionAsync(idPreparacion, request)
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta { Exito = false, Mensaje = "No se pudo validar la ubicación." });
+        }
+    }
+
+    [Authorize(Policy = "Operador")]
+    [Authorize(Policy = "Stocks.Ver")]
+    [HttpGet("ubicaciones/{idPreparacion:int}/detalles")]
+    public async Task<IActionResult> ObtenerDetallesTraslado(int idPreparacion)
+    {
+        try
+        {
+            var resumen = await _traslados.ObtenerResumenAsync(idPreparacion);
+            return Ok(new Respuesta
+            {
+                Exito = true,
+                Mensaje = "Detalles del traslado obtenidos correctamente.",
+                Datos = new
+                {
+                    resumen.IdPreparacionTraslado,
+                    resumen.NumeroMovimiento,
+                    resumen.IdAlmacen,
+                    resumen.NombreAlmacen,
+                    resumen.Estado,
+                    resumen.PuedeFinalizar,
+                    resumen.Productos
+                }
+            });
+        }
+        catch (NegocioException ex)
+        {
+            return BadRequest(new Respuesta { Exito = false, Mensaje = ex.Message });
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.ToString());
+            return StatusCode(500, new Respuesta { Exito = false, Mensaje = "No se pudieron obtener los detalles." });
+        }
+    }
 }

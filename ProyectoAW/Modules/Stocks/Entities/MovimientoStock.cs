@@ -20,7 +20,6 @@ namespace ProyectoAW.Modules.Stocks.Entities
         public int IdAlmacen { get; set; }
         public int? IdTipoOperacion { get; set; }
         public ClaseMovimientoStock ClaseMovimiento { get; set; }
-        public Guid? IdSolicitudTraslado { get; set; }
         public int Cantidad { get; set; }
         public string FchMovimiento { get; set; } = ProyectoAW.Infrastructure.Data.DateTimeText.From(DateTime.Now);
 
@@ -38,6 +37,8 @@ namespace ProyectoAW.Modules.Stocks.Entities
         public Usuario? Usuario { get; set; } // tecnicamente solo reconocera a los usuarios que sean de rol operador :v pero aun estamos probando todo y faltaria crear ese proyecto asi que por ahora simulamos con un api 
         public Ubicacion? UbicacionOrigen { get; set; }
         public Ubicacion? UbicacionDestino { get; set; }
+        public int? IdPreparacionTraslado { get; set; }
+        public PreparacionTrasladoUbicacion? PreparacionTraslado { get; set; }
     }
 
 }

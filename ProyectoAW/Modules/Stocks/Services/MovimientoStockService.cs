@@ -95,6 +95,7 @@ namespace ProyectoAW.Modules.Stocks.Services
                 IdUbicacionOrigen = movimiento.IdUbicacionOrigen,
                 IdUbicacionDestino = movimiento.IdUbicacionDestino,
                 NumeroGuia = movimiento.Guia?.NumeroGuia ?? string.Empty,
+                NumeroMovimiento = movimiento.PreparacionTraslado?.NumeroMovimiento,
                 MotivoGuia = movimiento.Guia?.Motivo?.NombreMotivo ?? "—",
                 Operacion = movimiento.ClaseMovimiento == ClaseMovimientoStock.TrasladoUbicaciones
                     ? "Traslado entre ubicaciones" : movimiento.OperacionGuias?.Nombre ?? string.Empty,

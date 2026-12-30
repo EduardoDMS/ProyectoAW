@@ -8,10 +8,10 @@ namespace ProyectoAW.Modules.Stocks.Repositories
         Task GuardarCambiosAsync();
         Task<IReadOnlyList<LecturaGuia>> ObtenerLecturasParaFinalizarAsync(int idGuia);
         void AgregarMovimiento(MovimientoStock movimiento);
-        Task<MovimientoStock?> ObtenerTrasladoPorSolicitudAsync(Guid idSolicitud);
         Task<long> ObtenerCantidadPreparadaEnUbicacionAsync(int idProducto, int idUbicacion);
         Task<bool> TieneUbicacionesDespachoActivasAsync(int idAlmacen);
-        Task<PreparacionTrasladoUbicacion?> ObtenerPreparacionTrasladoAsync(Guid idSolicitud);
+        Task<PreparacionTrasladoUbicacion?> ObtenerPreparacionTrasladoAsync(int idPreparacion);
+        Task<IReadOnlyList<PreparacionTrasladoUbicacion>> ListarTrasladosEnProcesoAsync(int idOperador);
         void AgregarPreparacionTraslado(PreparacionTrasladoUbicacion preparacion);
     }
 }

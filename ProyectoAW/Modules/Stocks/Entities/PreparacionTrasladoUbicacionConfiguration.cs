@@ -8,14 +8,14 @@ public class PreparacionTrasladoUbicacionConfiguration : IEntityTypeConfiguratio
     public void Configure(EntityTypeBuilder<PreparacionTrasladoUbicacion> builder)
     {
         builder.ToTable("PreparacionesTrasladoUbicacion", table =>
-            table.HasCheckConstraint("CK_PreparacionTraslado_Cantidad", "Cantidad > 0"));
-        builder.HasKey(x => x.IdSolicitud);
-        builder.Property(x => x.IdSolicitud).ValueGeneratedNever();
+            table.HasCheckConstraint("CK_PreparacionTraslado_Estado", "[Estado] IN (1, 2, 3)"));
+        builder.HasKey(x => x.IdPreparacionTraslado);
+        builder.Property(x => x.IdPreparacionTraslado).UseIdentityColumn();
+        builder.Property(x => x.NumeroMovimiento).HasMaxLength(24).HasComputedColumnSql(
+            "('MOV-'+CASE WHEN [IdPreparacionTraslado] < 100000 THEN RIGHT('00000'+CONVERT(varchar(20),[IdPreparacionTraslado]),5) ELSE CONVERT(varchar(20),[IdPreparacionTraslado]) END)", stored: true);
+        builder.HasIndex(x => x.NumeroMovimiento).IsUnique().HasFilter(null);
+        builder.Property(x => x.Estado).HasDefaultValue(EstadoTrasladoUbicacion.EnProceso);
         builder.Property(x => x.FechaRegistro).HasMaxLength(16).IsRequired();
         builder.HasOne(x => x.Almacen).WithMany().HasForeignKey(x => x.IdAlmacen).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Producto).WithMany().HasForeignKey(x => x.IdProducto).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.UbicacionOrigen).WithMany().HasForeignKey(x => x.IdUbicacionOrigen).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.UbicacionDestino).WithMany().HasForeignKey(x => x.IdUbicacionDestino).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne(x => x.Movimiento).WithMany().HasForeignKey(x => x.IdMovimientoStock).OnDelete(DeleteBehavior.Restrict);
     }
 }

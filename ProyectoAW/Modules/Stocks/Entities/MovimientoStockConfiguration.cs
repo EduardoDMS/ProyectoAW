@@ -12,16 +12,14 @@ namespace ProyectoAW.Modules.Stocks.Entities
             builder.Property(m => m.IdMovimientoStock).ValueGeneratedOnAdd();
             builder.HasIndex(m => new { m.IdGuia, m.IdProducto }).IsUnique()
                 .HasFilter("[IdGuia] IS NOT NULL");
-            builder.HasIndex(m => m.IdSolicitudTraslado).IsUnique()
-                .HasFilter("[IdSolicitudTraslado] IS NOT NULL");
             builder.Property(m => m.ClaseMovimiento).HasDefaultValue(ClaseMovimientoStock.Guia);
             builder.ToTable("MovimientoStock", table =>
             {
                 table.HasCheckConstraint("CK_MovimientoStock_Cantidad", "Cantidad >= 0");
                 table.HasCheckConstraint("CK_MovimientoStock_Clase", """
-                    ([ClaseMovimiento] = 0 AND [IdGuia] IS NOT NULL AND [IdTipoOperacion] IS NOT NULL AND [IdSolicitudTraslado] IS NULL)
+                    ([ClaseMovimiento] = 0 AND [IdGuia] IS NOT NULL AND [IdTipoOperacion] IS NOT NULL)
                     OR ([ClaseMovimiento] = 1 AND [IdGuia] IS NULL AND [IdTipoOperacion] IS NULL
-                    AND [IdSolicitudTraslado] IS NOT NULL AND [Cantidad] > 0
+                    AND [Cantidad] > 0
                     AND [IdUbicacionOrigen] IS NOT NULL AND [IdUbicacionDestino] IS NOT NULL
                     AND [IdUbicacionOrigen] <> [IdUbicacionDestino])
                     """);
@@ -38,6 +36,8 @@ namespace ProyectoAW.Modules.Stocks.Entities
                    .HasMaxLength(300);
 
             builder.Property(m => m.CantidadDiferenciada);
+            builder.HasOne(m => m.PreparacionTraslado).WithMany(p => p.Movimientos)
+                .HasForeignKey(m => m.IdPreparacionTraslado).OnDelete(DeleteBehavior.Restrict);
 
 
 
