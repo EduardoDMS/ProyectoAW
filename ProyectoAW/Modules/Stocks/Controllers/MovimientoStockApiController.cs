@@ -97,8 +97,8 @@ public class MovimientoStockApiController : ControllerBase
 
     //Existencias Service 
     [Authorize(Policy = "Stocks.Ver")]
-    [HttpGet("existencias")]
-    public async Task<IActionResult> Listar([FromQuery] int idAlmacen)
+    [HttpGet("existencias/{idAlmacen:int}")]
+    public async Task<IActionResult> Listar(int idAlmacen)
     {
         if (idAlmacen <= 0)
             return BadRequest(new Respuesta
